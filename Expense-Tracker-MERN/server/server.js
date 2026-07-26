@@ -8,6 +8,7 @@ connectDB();
 
 const errorHandler = require('./middleware/errorHandler');
 const healthRoutes = require('./routes/health');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -15,11 +16,12 @@ const PORT = process.env.PORT || 5000;
 // Regular Middlewares
 app.use(express.json());
 app.use(cors({
-  origin: process.env.CLIENT_URL
+  origin: process.env.CLIENT_URL || 'http://localhost:5173'
 }));
 
 // API Routes
 app.use('/api', healthRoutes);
+app.use('/api/auth', authRoutes);
 
 // A simple POST route to test express.json() middleware (from Part 2)
 app.post('/api/test-expense', (req, res) => {

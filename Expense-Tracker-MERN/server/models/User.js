@@ -12,7 +12,28 @@ const userSchema = new mongoose.Schema({
   },
   passwordHash: {
     type: String,
-    required: true
+    required: false
+  },
+  authProvider: {
+    type: String,
+    enum: ['local', 'google', 'apple'],
+    default: 'local'
+  },
+  googleId: {
+    type: String
+  },
+  appleId: {
+    type: String
+  },
+  isVerified: {
+    type: Boolean,
+    default: false
+  },
+  verificationCode: {
+    type: String
+  },
+  verificationExpires: {
+    type: Date
   }
 }, { timestamps: true }); // timestamps automatically adds createdAt and updatedAt
 

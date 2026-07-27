@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import AddExpense from '../components/AddExpense';
 import ExpenseList from '../components/ExpenseList';
+import Navbar from '../components/Navbar';
 
 function Expenses() {
   const [refresh, setRefresh] = useState(0);
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-slate-50">
+      <Navbar />
+      <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
         <h1 className="text-3xl font-bold text-slate-900">Expenses Dashboard</h1>
         
         {/* We will add the Expense List below this later */}

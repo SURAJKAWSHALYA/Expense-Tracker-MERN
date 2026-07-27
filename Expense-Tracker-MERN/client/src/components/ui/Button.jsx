@@ -40,7 +40,6 @@ export default function Button({
       className={clsx(base, variants[variant], sizes[size], isDisabled && 'cursor-not-allowed opacity-80', className)}
       {...props}
     >
-      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       <span className={clsx(loading && 'opacity-0', 'flex items-center gap-2')}>
         {children}
       </span>

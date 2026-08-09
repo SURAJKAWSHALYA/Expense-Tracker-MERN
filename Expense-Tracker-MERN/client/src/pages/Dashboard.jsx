@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import Navbar from '../components/Navbar';
+import Sidebar from '../components/Sidebar';
 import SummaryCard from '../components/SummaryCard';
 import MonthlyBarChart from '../components/charts/MonthlyBarChart';
-import MonthlyLineChart from '../components/charts/MonthlyLineChart';
-import CategoryPieChart from '../components/charts/CategoryPieChart';
+import SavingsGauge from '../components/charts/SavingsGauge';
+import CategoryListWidget from '../components/charts/CategoryListWidget';
 import { getAnalyticsSummary, getCategoryBreakdown, getMonthlyData } from '../services/analyticsService';
 
 // Using some simple SVG icons (you can replace these with heroicons or react-icons later)
@@ -67,17 +67,38 @@ function Dashboard() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+      <div className="min-h-screen bg-indigo-950 dark:bg-[#020617] flex">
+        <Sidebar />
+        <div className="flex-1 ml-64 p-4 md:p-6 transition-all duration-300 h-screen overflow-hidden">
+          <div className="bg-slate-50 dark:bg-slate-900/50 backdrop-blur-xl border border-indigo-100 dark:border-white/10 rounded-[32px] w-full h-full p-6 md:p-8 shadow-2xl relative animate-pulse">
+            <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded w-48 mb-2"></div>
+            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-64 mb-10"></div>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+              {[1,2,3,4].map(i => (
+                <div key={i} className="h-32 bg-slate-200 dark:bg-slate-700 rounded-3xl"></div>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="h-80 bg-slate-200 dark:bg-slate-700 rounded-3xl xl:col-span-1"></div>
+              <div className="h-80 bg-slate-200 dark:bg-slate-700 rounded-3xl xl:col-span-1"></div>
+              <div className="h-80 bg-slate-200 dark:bg-slate-700 rounded-3xl md:col-span-2 xl:col-span-1"></div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-4 bg-red-100 text-red-700 rounded-lg m-6">
-        <h3 className="font-bold">Error</h3>
-        <p>{error}</p>
+      <div className="min-h-screen bg-indigo-950 dark:bg-[#020617] flex">
+        <Sidebar />
+        <div className="flex-1 ml-64 p-4 md:p-6 transition-all duration-300 h-screen">
+          <div className="p-6 bg-red-100/10 border border-red-500/20 text-red-500 rounded-2xl m-6 max-w-lg shadow-sm">
+            <h3 className="font-bold text-lg mb-1">Unable to load dashboard data.</h3>
+            <p className="text-red-400 text-sm">{error}. Please try again later.</p>
+          </div>
+        </div>
       </div>
     );
   }
@@ -86,63 +107,83 @@ function Dashboard() {
   const hasTransactions = summary.totalIncome > 0 || summary.totalExpense > 0;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar />
-      <div className="p-6 md:p-8 max-w-7xl mx-auto w-full">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-800">Dashboard</h1>
-          <p className="text-slate-500 mt-1">Welcome back! Here's your financial overview.</p>
-        </div>
+    <div className="min-h-screen bg-indigo-950 dark:bg-[#020617] flex">
+      {/* Fixed Sidebar */}
+      <Sidebar />
+      
+      {/* Main Content Area - Rounded container matching the UI image */}
+      <div className="flex-1 ml-64 p-4 md:p-6 transition-all duration-300 h-screen overflow-hidden">
+        <div className="bg-slate-50 dark:bg-slate-900/50 backdrop-blur-xl border border-indigo-100 dark:border-white/10 rounded-[32px] w-full h-full p-6 md:p-8 overflow-y-auto shadow-2xl relative custom-scrollbar">
+          
+          {/* Header Row */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Dashboard</h1>
+              <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome back! Here's your financial overview.</p>
+            </div>
+            <button className="px-5 py-2.5 bg-indigo-950 dark:bg-yellow-400 text-white dark:text-slate-950 rounded-xl font-medium text-sm hover:opacity-90 transition-opacity shadow-lg shadow-indigo-950/20 dark:shadow-yellow-400/20">
+              Add Custom Widget
+            </button>
+          </div>
 
-        {!hasTransactions ? (
-          <div className="bg-blue-50 p-6 rounded-xl border border-blue-100 text-center">
-            <h2 className="text-xl font-semibold text-blue-800 mb-2">Welcome to Expense Tracker!</h2>
-            <p className="text-blue-600 mb-4">You don't have any transactions yet. Add some income or expenses to see your dashboard come alive.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <SummaryCard 
-              title="Total Balance" 
-              amount={summary.totalBalance} 
-              icon={<WalletIcon />} 
-              bgColor="bg-blue-50"
-              textColor="text-blue-700"
-            />
-            <SummaryCard 
-              title="Total Income" 
-              amount={summary.totalIncome} 
-              icon={<TrendingUpIcon />} 
-              bgColor="bg-emerald-50"
-              textColor="text-emerald-700"
-            />
-            <SummaryCard 
-              title="Total Expense" 
-              amount={summary.totalExpense} 
-              icon={<TrendingDownIcon />} 
-              bgColor="bg-rose-50"
-              textColor="text-rose-700"
-            />
-            <SummaryCard 
-              title="Total Savings" 
-              amount={summary.totalSavings} 
-              icon={<PiggyBankIcon />} 
-              bgColor="bg-purple-50"
-              textColor="text-purple-700"
-            />
-          </div>
-        )}
-        
-        {hasTransactions && (
-          <>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
-              <MonthlyBarChart data={monthlyData} />
-              <CategoryPieChart data={categoryData} />
+          {!hasTransactions ? (
+            <div className="bg-indigo-50 dark:bg-white/5 p-8 rounded-3xl border border-indigo-100 dark:border-white/10 text-center shadow-inner">
+              <h2 className="text-2xl font-semibold text-indigo-900 dark:text-yellow-400 mb-2">No transactions yet.</h2>
+              <p className="text-indigo-600 dark:text-slate-300 mb-6">Start adding your income and expenses to see your analytics come alive.</p>
+              <button className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Add Transaction</button>
             </div>
-            <div className="mt-8">
-              <MonthlyLineChart data={monthlyData} />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
+              <SummaryCard 
+                title="Total Balance" 
+                amount={summary.totalBalance} 
+                icon={<WalletIcon />} 
+                bgColor="bg-white dark:bg-white/5"
+                textColor="text-slate-700 dark:text-white"
+              />
+              <SummaryCard 
+                title="Total Income" 
+                amount={summary.totalIncome} 
+                icon={<TrendingUpIcon />} 
+                bgColor="bg-white dark:bg-white/5"
+                textColor="text-slate-700 dark:text-white"
+              />
+              <SummaryCard 
+                title="Total Expense" 
+                amount={summary.totalExpense} 
+                icon={<TrendingDownIcon />} 
+                bgColor="bg-white dark:bg-white/5"
+                textColor="text-slate-700 dark:text-white"
+              />
+              <SummaryCard 
+                title="Total Savings" 
+                amount={summary.totalSavings} 
+                icon={<PiggyBankIcon />} 
+                bgColor="bg-white dark:bg-white/5"
+                textColor="text-slate-700 dark:text-white"
+              />
             </div>
-          </>
-        )}
+          )}
+          
+          {hasTransactions && (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {/* Savings Gauge */}
+              <div className="xl:col-span-1">
+                <SavingsGauge summary={summary} />
+              </div>
+              
+              {/* Category Breakdown */}
+              <div className="xl:col-span-1">
+                <CategoryListWidget data={categoryData} />
+              </div>
+              
+              {/* Monthly Bar Chart */}
+              <div className="md:col-span-2 xl:col-span-1">
+                <MonthlyBarChart data={monthlyData} />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

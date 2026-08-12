@@ -7,9 +7,12 @@ import Dashboard from './pages/Dashboard';
 import Register from './pages/Register';
 import VerifyEmail from './pages/VerifyEmail';
 import Expenses from './pages/Expenses';
+import Transactions from './pages/Transactions';
+import Income from './pages/Income';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import EditExpense from './pages/EditExpense';
+import PlaceholderPage from './pages/PlaceholderPage';
 
 function AppRoutes() {
   const location = useLocation();
@@ -30,6 +33,11 @@ function AppRoutes() {
           <Route path="/register" element={<Register />} />
           <Route path="/verify" element={<VerifyEmail />} />
           <Route path="/expenses" element={<Expenses />} />
+          <Route path="/income" element={<Income />} />
+          <Route path="/transactions" element={<Transactions />} />
+          <Route path="/analytics" element={<PlaceholderPage title="Analytics & Reports" />} />
+          <Route path="/budgets" element={<PlaceholderPage title="Your Budgets" />} />
+          <Route path="/goals" element={<PlaceholderPage title="Savings Goals" />} />
           <Route path="/edit-expense/:id" element={<EditExpense />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />

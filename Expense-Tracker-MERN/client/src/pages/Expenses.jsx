@@ -1,29 +1,249 @@
-import { useState } from 'react';
-import AddExpense from '../components/AddExpense';
-import ExpenseList from '../components/ExpenseList';
-import Navbar from '../components/Navbar';
+import React, { useState, useEffect } from 'react';
+import DashboardLayout from '../layouts/DashboardLayout';
+import { getTransactions, deleteTransaction } from '../services/transactionService';
+import TransactionList from '../components/TransactionList';
+import AddTransactionModal from '../components/AddTransactionModal';
+import { Download, Filter, Plus, ArrowDown, Calendar, Search, PieChart as PieChartIcon } from 'lucide-react';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
-function Expenses() {
-  const [refresh, setRefresh] = useState(0);
+export default function Expenses() {
+  const [data, setData] = useState({ transactions: [], count: 0, page: 1, pages: 1 });
+  const [monthlyTotal, setMonthlyTotal] = useState(0);
+  const [dailyAverage, setDailyAverage] = useState(0);
+  const [totalExpenses, setTotalExpenses] = useState(0);
+  const [categories, setCategories] = useState([]);
+  
+  const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editTx, setEditTx] = useState(null);
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
+
+  const [filters, setFilters] = useState({
+    page: 1,
+    limit: 10,
+    type: 'expense',
+    dateRange: 'All',
+    category: 'All',
+    search: '',
+    sortBy: 'date',
+    sortOrder: 'desc'
+  });
+
+  const [showFilters, setShowFilters] = useState(false);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      // 1. Fetch filtered transactions
+      const res = await getTransactions(filters);
+      setData({
+        transactions: res.data,
+        count: res.total,
+        page: res.page,
+        pages: res.pages
+      });
+
+      // 2. Fetch all-time expense stats separately
+      const statsRes = await getTransactions({ type: 'expense', limit: 1000 });
+      const allTx = statsRes.data;
+      
+      setTotalExpenses(allTx.reduce((sum, tx) => sum + tx.amount, 0));
+
+      const currentMonth = new Date().getMonth();
+      const currentYear = new Date().getFullYear();
+      let currentDay = new Date().getDate();
+
+      const mTotal = allTx.reduce((sum, tx) => {
+        const txDate = new Date(tx.date);
+        if (txDate.getMonth() === currentMonth && txDate.getFullYear() === currentYear) {
+          return sum + tx.amount;
+        }
+        return sum;
+      }, 0);
+      setMonthlyTotal(mTotal);
+      setDailyAverage(mTotal / currentDay); // average up to current day
+
+      const catMap = {};
+      allTx.forEach(tx => {
+        const cat = tx.category?.name || 'Other';
+        catMap[cat] = (catMap[cat] || 0) + tx.amount;
+      });
+      const catData = Object.keys(catMap).map(key => ({
+        name: key,
+        value: catMap[key]
+      }));
+      setCategories(catData);
+
+    } catch (err) {
+      console.error("Failed to fetch expenses:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [filters]);
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters(prev => ({ ...prev, [name]: value, page: 1 }));
+  };
+
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= data.pages) {
+      setFilters(prev => ({ ...prev, page: newPage }));
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteConfirm) return;
+    try {
+      await deleteTransaction(deleteConfirm);
+      setDeleteConfirm(null);
+      fetchData();
+    } catch (err) {
+      console.error("Error deleting", err);
+    }
+  };
+
+  const COLORS = ['#8b5cf6', '#f43f5e', '#f59e0b', '#06b6d4', '#10b981', '#b2ff05'];
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar />
-      <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
-        <h1 className="text-3xl font-bold text-slate-900">Expenses Dashboard</h1>
+    <DashboardLayout>
+      <div className="flex flex-col gap-6 pb-12">
         
-        {/* We will add the Expense List below this later */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-1">
-            <AddExpense onExpenseAdded={() => setRefresh((prev) => prev + 1)} />
+        {/* Header section */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+          <div>
+            <h1 className="text-3xl font-black tracking-tight text-white">Expenses</h1>
+            <p className="text-fintech-muted mt-1">Monitor and analyze your spending.</p>
           </div>
-          <div className="md:col-span-2">
-            <ExpenseList refreshTrigger={refresh} />
+          <button 
+            onClick={() => { setEditTx({ type: 'expense' }); setIsModalOpen(true); }}
+            className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-fintech-primary hover:bg-fintech-primary/90 text-white rounded-xl font-bold transition-all shadow-lg shadow-fintech-primary/20"
+          >
+            <Plus size={18} /> Add Expense
+          </button>
+        </div>
+
+        {/* Top Widgets */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="glass-card p-6 rounded-2xl flex flex-col justify-between min-h-[140px]">
+            <div className="flex justify-between items-start mb-2">
+              <p className="text-xs text-fintech-muted font-bold uppercase tracking-wider">Total Expenses</p>
+              <div className="p-2 bg-fintech-primary/20 text-fintech-primary rounded-lg"><ArrowDown size={16} /></div>
+            </div>
+            <p className="text-3xl font-black text-white">${totalExpenses.toLocaleString()}</p>
+          </div>
+          <div className="glass-card p-6 rounded-2xl flex flex-col justify-between min-h-[140px]">
+            <div className="flex justify-between items-start mb-2">
+              <p className="text-xs text-fintech-muted font-bold uppercase tracking-wider">This Month</p>
+              <div className="p-2 bg-white/5 text-slate-300 rounded-lg"><Calendar size={16} /></div>
+            </div>
+            <p className="text-3xl font-black text-white">${monthlyTotal.toLocaleString()}</p>
+          </div>
+          <div className="glass-card p-6 rounded-2xl flex flex-col justify-between min-h-[140px]">
+            <div className="flex justify-between items-start mb-2">
+              <p className="text-xs text-fintech-muted font-bold uppercase tracking-wider">Daily Avg (MTD)</p>
+              <div className="p-2 bg-white/5 text-slate-300 rounded-lg"><ArrowDown size={16} /></div>
+            </div>
+            <p className="text-3xl font-black text-slate-300">${dailyAverage.toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
+          </div>
+          <div className="glass-card p-6 rounded-2xl flex items-center gap-4 min-h-[140px]">
+            <div className="h-24 w-24">
+              {categories.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={categories} innerRadius={25} outerRadius={40} paddingAngle={5} dataKey="value" stroke="none">
+                      {categories.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip contentStyle={{ backgroundColor: '#160d24', border: 'none', borderRadius: '8px', color: '#fff' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-white/5 rounded-full"><PieChartIcon size={24} className="text-fintech-muted" /></div>
+              )}
+            </div>
+            <div>
+              <p className="text-xs text-fintech-muted font-bold uppercase tracking-wider mb-2">Top Spend</p>
+              <p className="text-sm font-bold text-white capitalize">{categories.length > 0 ? categories.sort((a,b)=>b.value-a.value)[0].name : 'N/A'}</p>
+            </div>
           </div>
         </div>
+
+        {/* Transactions Section */}
+        <div className="glass-card p-4 rounded-2xl">
+          <div className="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
+            <h3 className="text-lg font-bold text-white">Expense History</h3>
+            <div className="flex gap-2 w-full md:w-auto">
+              <div className="relative w-full md:w-64">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-fintech-muted"><Search size={14} /></div>
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  value={filters.search}
+                  onChange={(e) => setFilters(p => ({...p, search: e.target.value, page: 1}))}
+                  className="w-full bg-white/5 border border-white/10 rounded-lg py-1.5 pl-9 pr-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-fintech-primary"
+                />
+              </div>
+              <button onClick={() => setShowFilters(!showFilters)} className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-fintech-muted hover:text-white transition-colors">
+                <Filter size={16} />
+              </button>
+            </div>
+          </div>
+
+          {showFilters && (
+            <div className="flex gap-4 mb-6 pt-4 border-t border-white/5">
+              <div className="w-48">
+                <label className="block text-[10px] font-bold text-fintech-muted uppercase mb-1">Date Range</label>
+                <select name="dateRange" value={filters.dateRange} onChange={handleFilterChange} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-white focus:outline-none appearance-none">
+                  <option value="All" className="text-slate-800">All Time</option>
+                  <option value="This Month" className="text-slate-800">This Month</option>
+                  <option value="This Year" className="text-slate-800">This Year</option>
+                </select>
+              </div>
+            </div>
+          )}
+
+          <TransactionList 
+            transactions={data.transactions} 
+            loading={loading}
+            onEdit={(tx) => { setEditTx(tx); setIsModalOpen(true); }}
+            onDelete={(id) => setDeleteConfirm(id)}
+          />
+
+          {!loading && data.pages > 1 && (
+            <div className="flex justify-between items-center mt-6 pt-4 border-t border-white/5">
+              <span className="text-sm text-fintech-muted">Page {data.page} of {data.pages}</span>
+              <div className="flex gap-2">
+                <button onClick={() => handlePageChange(data.page - 1)} disabled={data.page === 1} className="px-3 py-1 bg-white/5 rounded-lg text-sm font-bold text-white disabled:opacity-30">Prev</button>
+                <button onClick={() => handlePageChange(data.page + 1)} disabled={data.page === data.pages} className="px-3 py-1 bg-white/5 rounded-lg text-sm font-bold text-white disabled:opacity-30">Next</button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+
+      <AddTransactionModal 
+        isOpen={isModalOpen} 
+        onClose={(refresh) => { setIsModalOpen(false); if(refresh) fetchData(); }} 
+        initialData={editTx}
+      />
+
+      {/* Delete Confirmation Modal */}
+      {deleteConfirm && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDeleteConfirm(null)}></div>
+          <div className="relative bg-fintech-card border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+            <h3 className="text-xl font-bold text-white mb-2">Delete Expense?</h3>
+            <div className="flex gap-3 mt-6">
+              <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-2 rounded-xl font-bold text-white bg-white/5 hover:bg-white/10">Cancel</button>
+              <button onClick={handleDelete} className="flex-1 py-2 rounded-xl font-bold text-white bg-red-500/80 hover:bg-red-500">Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </DashboardLayout>
   );
 }
-
-export default Expenses;

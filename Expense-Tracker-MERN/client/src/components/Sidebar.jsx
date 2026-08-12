@@ -6,54 +6,63 @@ import {
   Receipt, 
   Settings, 
   LogOut,
-  Wallet
+  Wallet,
+  Target,
+  ArrowDownUp,
+  CreditCard,
+  User
 } from 'lucide-react';
 import clsx from 'clsx';
 
-export default function Sidebar() {
-  const { user, logout } = useAuth();
+export default function Sidebar({ onClose }) {
+  const { logout } = useAuth();
 
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Expenses', path: '/expenses', icon: Receipt },
+    { name: 'Transactions', path: '/transactions', icon: ArrowDownUp },
+    { name: 'Income', path: '/income', icon: ArrowDownUp },
+    { name: 'Expenses', path: '/expenses', icon: ArrowDownUp },
     { name: 'Analytics', path: '/analytics', icon: PieChart },
+    { name: 'Budgets', path: '/budgets', icon: CreditCard },
+    { name: 'Goals', path: '/goals', icon: Target },
+    { name: 'Profile', path: '/profile', icon: User },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
 
   return (
-    <div className="w-64 h-screen fixed top-0 left-0 flex flex-col justify-between 
-      bg-indigo-950 text-indigo-100 
-      dark:bg-[#020617] dark:border-r dark:border-white/10 dark:text-slate-300
-      transition-colors duration-300 z-50">
+    <div className="w-64 h-screen flex flex-col justify-between 
+      bg-indigo-900 text-indigo-100 
+      dark:bg-fintech-dark dark:border-r dark:border-white/5 dark:text-fintech-muted
+      transition-colors duration-300">
       
       <div>
         {/* Logo */}
-        <div className="p-6 flex items-center gap-3">
-          <div className="p-2 bg-indigo-500 rounded-lg dark:bg-yellow-400/20 text-white dark:text-yellow-400">
-            <Wallet size={24} />
+        <div className="p-8 flex items-center gap-3 mt-4 justify-center">
+          <div className="p-2.5 bg-gradient-to-br from-fintech-primary to-purple-500 dark:from-fintech-accent dark:to-green-400 rounded-xl text-white dark:text-fintech-dark shadow-lg shadow-fintech-primary/30">
+            <Wallet size={28} />
           </div>
-          <span className="text-xl font-bold text-white tracking-tight">CoinKeeper</span>
+          <span className="text-2xl font-bold text-white tracking-tight">CoinKeeper</span>
         </div>
 
         {/* Navigation */}
-        <div className="px-4 mt-4">
-          <p className="text-xs uppercase tracking-wider font-semibold text-indigo-400/60 dark:text-slate-500 mb-4 px-2">Navigation</p>
+        <div className="px-6 mt-6 overflow-y-auto custom-scrollbar h-[calc(100vh-250px)]">
           <nav className="space-y-1">
             {navItems.map((item) => (
               <NavLink
                 key={item.name}
                 to={item.path}
+                onClick={onClose}
                 className={({ isActive }) => clsx(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-200",
+                  "flex items-center gap-4 px-4 py-3.5 rounded-2xl font-medium transition-all duration-200",
                   isActive 
-                    ? "bg-indigo-900 text-white dark:bg-yellow-400/10 dark:text-yellow-400" 
-                    : "hover:bg-indigo-900/50 hover:text-white dark:hover:bg-white/5 dark:hover:text-slate-100"
+                    ? "bg-indigo-800 text-white shadow-md dark:bg-white/5 dark:text-fintech-accent" 
+                    : "hover:bg-indigo-800/50 hover:text-white dark:hover:bg-white/5 dark:hover:text-slate-200"
                 )}
               >
                 {({ isActive }) => (
                   <>
-                    <item.icon size={20} className={isActive ? "text-indigo-400 dark:text-yellow-400" : "opacity-70"} />
-                    {item.name}
+                    <item.icon size={20} className={isActive ? "text-indigo-300 dark:text-fintech-accent" : "opacity-70"} />
+                    <span className={isActive ? "font-semibold" : ""}>{item.name}</span>
                   </>
                 )}
               </NavLink>
@@ -62,24 +71,14 @@ export default function Sidebar() {
         </div>
       </div>
 
-      {/* User Account / Bottom */}
-      <div className="p-4 m-4 rounded-2xl bg-indigo-900/50 dark:bg-white/5 border border-indigo-800/50 dark:border-white/5">
-        <p className="text-[10px] uppercase tracking-wider font-semibold text-indigo-400/60 dark:text-slate-500 mb-3">User Account</p>
-        <div className="flex items-center gap-3 mb-4">
-          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-600 dark:from-yellow-400 dark:to-orange-500 flex items-center justify-center text-white font-bold text-sm shadow-inner shrink-0">
-            {user?.fullName?.charAt(0) || 'U'}
-          </div>
-          <div className="overflow-hidden min-w-0">
-            <p className="text-sm font-semibold text-white truncate">{user?.fullName || 'User'}</p>
-            <p className="text-xs text-indigo-300 dark:text-slate-400 truncate">{user?.email || 'user@example.com'}</p>
-          </div>
-        </div>
+      {/* Bottom Action */}
+      <div className="p-6 mb-4">
         <button 
           onClick={logout}
-          className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:text-white hover:bg-indigo-800 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/10 transition-colors"
+          className="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-medium text-indigo-200 hover:text-white hover:bg-indigo-800 dark:text-fintech-muted dark:hover:text-white dark:hover:bg-white/10 transition-colors"
         >
-          <LogOut size={16} />
-          Sign out
+          <LogOut size={20} className="opacity-70" />
+          <span>Sign out</span>
         </button>
       </div>
     </div>

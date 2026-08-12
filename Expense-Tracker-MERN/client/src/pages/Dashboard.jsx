@@ -1,192 +1,295 @@
 import React, { useState, useEffect } from 'react';
-import Sidebar from '../components/Sidebar';
-import SummaryCard from '../components/SummaryCard';
-import MonthlyBarChart from '../components/charts/MonthlyBarChart';
-import SavingsGauge from '../components/charts/SavingsGauge';
-import CategoryListWidget from '../components/charts/CategoryListWidget';
+import { Link } from 'react-router-dom';
+import DashboardLayout from '../layouts/DashboardLayout';
 import { getAnalyticsSummary, getCategoryBreakdown, getMonthlyData } from '../services/analyticsService';
+import API from '../services/api';
+import { CreditCard, ArrowDown, ArrowUp, Target, Plus, Receipt, Search, Wallet, TrendingUp } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
-// Using some simple SVG icons (you can replace these with heroicons or react-icons later)
-const WalletIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-  </svg>
-);
-const TrendingUpIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-  </svg>
-);
-const TrendingDownIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
-  </svg>
-);
-const PiggyBankIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-  </svg>
-);
-
-function Dashboard() {
+export default function Dashboard() {
   const [summary, setSummary] = useState({
     totalIncome: 0,
     totalExpense: 0,
     totalBalance: 0,
     totalSavings: 0
   });
-  const [categoryData, setCategoryData] = useState([]);
   const [monthlyData, setMonthlyData] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [recentTx, setRecentTx] = useState([]);
+  const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        // Execute all 3 API calls at the same time for better performance
-        const [summaryRes, categoryRes, monthlyRes] = await Promise.all([
-          getAnalyticsSummary(),
-          getCategoryBreakdown(),
-          getMonthlyData()
+        const [sumRes, catRes, monthRes, txRes, budgetRes] = await Promise.all([
+          getAnalyticsSummary().catch(() => ({ data: summary })),
+          getCategoryBreakdown().catch(() => ({ data: [] })),
+          getMonthlyData().catch(() => ({ data: [] })),
+          API.get('/transactions?limit=5').catch(() => ({ data: [] })),
+          API.get('/budgets').catch(() => ({ data: { data: [] } }))
         ]);
-
-        if (summaryRes.success) setSummary(summaryRes.data);
-        if (categoryRes.success) setCategoryData(categoryRes.data);
-        if (monthlyRes.success) setMonthlyData(monthlyRes.data);
+        
+        if (sumRes?.data) setSummary(sumRes.data);
+        if (catRes?.data) setCategories(catRes.data);
+        if (monthRes?.data) {
+          const formatted = monthRes.data.map(m => ({
+            name: new Date(m.year, m.month - 1).toLocaleString('default', { month: 'short' }),
+            income: m.income,
+            expense: m.expense
+          }));
+          setMonthlyData(formatted);
+        }
+        if (txRes?.data) setRecentTx(txRes.data);
+        if (budgetRes?.data?.data) setBudgets(budgetRes.data.data);
 
       } catch (err) {
-        setError(err.response?.data?.message || 'Failed to load dashboard data');
+        console.error("Dashboard data fetch error:", err);
       } finally {
         setLoading(false);
       }
     };
-
     fetchData();
   }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-indigo-950 dark:bg-[#020617] flex">
-        <Sidebar />
-        <div className="flex-1 ml-64 p-4 md:p-6 transition-all duration-300 h-screen overflow-hidden">
-          <div className="bg-slate-50 dark:bg-slate-900/50 backdrop-blur-xl border border-indigo-100 dark:border-white/10 rounded-[32px] w-full h-full p-6 md:p-8 shadow-2xl relative animate-pulse">
-            <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded w-48 mb-2"></div>
-            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-64 mb-10"></div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-              {[1,2,3,4].map(i => (
-                <div key={i} className="h-32 bg-slate-200 dark:bg-slate-700 rounded-3xl"></div>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              <div className="h-80 bg-slate-200 dark:bg-slate-700 rounded-3xl xl:col-span-1"></div>
-              <div className="h-80 bg-slate-200 dark:bg-slate-700 rounded-3xl xl:col-span-1"></div>
-              <div className="h-80 bg-slate-200 dark:bg-slate-700 rounded-3xl md:col-span-2 xl:col-span-1"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-indigo-950 dark:bg-[#020617] flex">
-        <Sidebar />
-        <div className="flex-1 ml-64 p-4 md:p-6 transition-all duration-300 h-screen">
-          <div className="p-6 bg-red-100/10 border border-red-500/20 text-red-500 rounded-2xl m-6 max-w-lg shadow-sm">
-            <h3 className="font-bold text-lg mb-1">Unable to load dashboard data.</h3>
-            <p className="text-red-400 text-sm">{error}. Please try again later.</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Check if it's a new user with no transactions
-  const hasTransactions = summary.totalIncome > 0 || summary.totalExpense > 0;
+  const COLORS = ['#b2ff05', '#8b5cf6', '#06b6d4', '#f43f5e', '#f59e0b', '#10b981'];
 
   return (
-    <div className="min-h-screen bg-indigo-950 dark:bg-[#020617] flex">
-      {/* Fixed Sidebar */}
-      <Sidebar />
-      
-      {/* Main Content Area - Rounded container matching the UI image */}
-      <div className="flex-1 ml-64 p-4 md:p-6 transition-all duration-300 h-screen overflow-hidden">
-        <div className="bg-slate-50 dark:bg-slate-900/50 backdrop-blur-xl border border-indigo-100 dark:border-white/10 rounded-[32px] w-full h-full p-6 md:p-8 overflow-y-auto shadow-2xl relative custom-scrollbar">
+    <DashboardLayout>
+      {loading ? (
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-fintech-accent"></div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-8 pb-12">
           
-          {/* Header Row */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
+          <div className="flex justify-between items-end">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Dashboard</h1>
-              <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome back! Here's your financial overview.</p>
+              <p className="text-fintech-muted font-medium mb-1">Good morning</p>
+              <h1 className="text-3xl lg:text-4xl font-black tracking-tight text-slate-800 dark:text-white uppercase leading-none">
+                Your Total<br/><span className="text-fintech-primary dark:text-fintech-accent">Balance</span>
+              </h1>
             </div>
-            <button className="px-5 py-2.5 bg-indigo-950 dark:bg-yellow-400 text-white dark:text-slate-950 rounded-xl font-medium text-sm hover:opacity-90 transition-opacity shadow-lg shadow-indigo-950/20 dark:shadow-yellow-400/20">
-              Add Custom Widget
-            </button>
           </div>
 
-          {!hasTransactions ? (
-            <div className="bg-indigo-50 dark:bg-white/5 p-8 rounded-3xl border border-indigo-100 dark:border-white/10 text-center shadow-inner">
-              <h2 className="text-2xl font-semibold text-indigo-900 dark:text-yellow-400 mb-2">No transactions yet.</h2>
-              <p className="text-indigo-600 dark:text-slate-300 mb-6">Start adding your income and expenses to see your analytics come alive.</p>
-              <button className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Add Transaction</button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
-              <SummaryCard 
-                title="Total Balance" 
-                amount={summary.totalBalance} 
-                icon={<WalletIcon />} 
-                bgColor="bg-white dark:bg-white/5"
-                textColor="text-slate-700 dark:text-white"
-              />
-              <SummaryCard 
-                title="Total Income" 
-                amount={summary.totalIncome} 
-                icon={<TrendingUpIcon />} 
-                bgColor="bg-white dark:bg-white/5"
-                textColor="text-slate-700 dark:text-white"
-              />
-              <SummaryCard 
-                title="Total Expense" 
-                amount={summary.totalExpense} 
-                icon={<TrendingDownIcon />} 
-                bgColor="bg-white dark:bg-white/5"
-                textColor="text-slate-700 dark:text-white"
-              />
-              <SummaryCard 
-                title="Total Savings" 
-                amount={summary.totalSavings} 
-                icon={<PiggyBankIcon />} 
-                bgColor="bg-white dark:bg-white/5"
-                textColor="text-slate-700 dark:text-white"
-              />
-            </div>
-          )}
-          
-          {hasTransactions && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {/* Savings Gauge */}
-              <div className="xl:col-span-1">
-                <SavingsGauge summary={summary} />
+          {/* Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            {/* Balance Card */}
+            <div className="col-span-1 md:col-span-2 glass-card p-6 relative overflow-hidden bg-gradient-to-br from-fintech-card to-[#23123b] shadow-2xl shadow-fintech-primary/10">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-fintech-primary/20 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+              <div className="flex justify-between items-start mb-6">
+                <div>
+                  <p className="text-xs font-semibold tracking-wider text-fintech-muted uppercase">Available Funds</p>
+                  <p className="text-4xl font-black mt-2 text-white">${summary.totalBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                </div>
+                <div className="bg-white/10 px-3 py-1 rounded-full border border-white/10 text-xs font-medium text-white backdrop-blur-md">
+                  {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
+                </div>
               </div>
               
-              {/* Category Breakdown */}
-              <div className="xl:col-span-1">
-                <CategoryListWidget data={categoryData} />
-              </div>
-              
-              {/* Monthly Bar Chart */}
-              <div className="md:col-span-2 xl:col-span-1">
-                <MonthlyBarChart data={monthlyData} />
+              <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/10">
+                <div>
+                  <p className="text-[10px] text-fintech-muted uppercase font-bold tracking-wider mb-1">Income</p>
+                  <p className="text-sm font-bold text-fintech-accent flex items-center gap-1">
+                    <ArrowUp size={12} /> ${summary.totalIncome.toLocaleString()}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-fintech-muted uppercase font-bold tracking-wider mb-1">Expenses</p>
+                  <p className="text-sm font-bold text-red-400 flex items-center gap-1">
+                    <ArrowDown size={12} /> ${summary.totalExpense.toLocaleString()}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-fintech-muted uppercase font-bold tracking-wider mb-1">Saved</p>
+                  <p className="text-sm font-bold text-white flex items-center gap-1">
+                    <Wallet size={12} /> ${summary.totalSavings.toLocaleString()}
+                  </p>
+                </div>
               </div>
             </div>
-          )}
+
+            {/* Quick Stats */}
+            <div className="glass-card p-5 flex flex-col justify-between">
+              <div className="flex justify-between items-start">
+                <div className="p-2 bg-fintech-accent/20 text-fintech-accent rounded-xl">
+                  <ArrowUp size={20} />
+                </div>
+                <span className="text-xs font-bold text-fintech-accent bg-fintech-accent/10 px-2 py-1 rounded-lg">+12%</span>
+              </div>
+              <div>
+                <p className="text-xs text-fintech-muted font-bold tracking-wider uppercase mb-1">Total Income</p>
+                <p className="text-2xl font-bold text-white">${summary.totalIncome.toLocaleString()}</p>
+              </div>
+            </div>
+
+            <div className="glass-card p-5 flex flex-col justify-between">
+              <div className="flex justify-between items-start">
+                <div className="p-2 bg-red-500/20 text-red-400 rounded-xl">
+                  <ArrowDown size={20} />
+                </div>
+                <span className="text-xs font-bold text-red-400 bg-red-400/10 px-2 py-1 rounded-lg">+5%</span>
+              </div>
+              <div>
+                <p className="text-xs text-fintech-muted font-bold tracking-wider uppercase mb-1">Total Expense</p>
+                <p className="text-2xl font-bold text-white">${summary.totalExpense.toLocaleString()}</p>
+              </div>
+            </div>
+            
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            {/* Spending Chart */}
+            <div className="lg:col-span-2 glass-card p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="font-bold tracking-widest text-sm uppercase text-slate-400">Spending Overview</h3>
+                <div className="flex gap-2">
+                  <button className="px-3 py-1 rounded-md text-xs font-bold bg-fintech-accent text-fintech-dark">M</button>
+                  <button className="px-3 py-1 rounded-md text-xs font-bold text-fintech-muted hover:bg-white/5">Y</button>
+                </div>
+              </div>
+              <div className="h-64 w-full">
+                {monthlyData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={monthlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8}/>
+                          <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#8b8599' }} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#8b8599' }} tickFormatter={(val) => `$${val}`} />
+                      <Tooltip 
+                        contentStyle={{ backgroundColor: '#160d24', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#fff' }}
+                        itemStyle={{ color: '#fff' }}
+                      />
+                      <Area type="monotone" dataKey="expense" stroke="#8b5cf6" strokeWidth={3} fillOpacity={1} fill="url(#colorExpense)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full flex items-center justify-center text-sm text-fintech-muted">No data available</div>
+                )}
+              </div>
+            </div>
+
+            {/* Expense Categories */}
+            <div className="glass-card p-6 flex flex-col">
+              <h3 className="font-bold tracking-widest text-sm uppercase text-slate-400 mb-6">Categories</h3>
+              <div className="flex-1 flex flex-col justify-center relative">
+                {categories.length > 0 ? (
+                  <>
+                    <div className="h-48 w-full mb-4">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={categories}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={60}
+                            outerRadius={80}
+                            paddingAngle={5}
+                            dataKey="totalAmount"
+                            stroke="none"
+                          >
+                            {categories.map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip contentStyle={{ backgroundColor: '#160d24', border: 'none', borderRadius: '8px', color: '#fff' }} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="space-y-3">
+                      {categories.slice(0, 3).map((cat, i) => (
+                        <div key={cat._id} className="flex justify-between items-center text-sm">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }}></div>
+                            <span className="text-slate-300 capitalize">{cat.name}</span>
+                          </div>
+                          <span className="font-bold text-white">${cat.totalAmount}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex-1 flex items-center justify-center text-sm text-fintech-muted">No expenses yet</div>
+                )}
+              </div>
+            </div>
+
+          </div>
+
+          {/* Bottom Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            {/* Recent Transactions */}
+            <div className="glass-card p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="font-bold tracking-widest text-sm uppercase text-slate-400">Recent Activity</h3>
+                <Link to="/transactions" className="text-xs font-bold text-fintech-primary hover:text-fintech-accent transition-colors">View All</Link>
+              </div>
+              <div className="space-y-4">
+                {recentTx.length > 0 ? recentTx.map(tx => (
+                  <div key={tx._id} className="flex items-center justify-between p-3 bg-white/5 rounded-2xl hover:bg-white/10 transition-colors">
+                    <div className="flex items-center gap-4">
+                      <div className={`p-3 rounded-xl ${tx.type === 'income' ? 'bg-fintech-accent/20 text-fintech-accent' : 'bg-fintech-primary/20 text-fintech-primary'}`}>
+                        {tx.type === 'income' ? <ArrowUp size={20} /> : <Receipt size={20} />}
+                      </div>
+                      <div>
+                        <p className="font-bold text-white">{tx.title}</p>
+                        <p className="text-xs text-fintech-muted mt-0.5">{tx.category?.name || 'General'} • {new Date(tx.date).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+                    <span className={`font-bold ${tx.type === 'income' ? 'text-fintech-accent' : 'text-white'}`}>
+                      {tx.type === 'income' ? '+' : '-'}${tx.amount.toLocaleString()}
+                    </span>
+                  </div>
+                )) : (
+                  <p className="text-center text-fintech-muted py-4 text-sm">No recent activity.</p>
+                )}
+              </div>
+            </div>
+
+            {/* Budget Summary */}
+            <div className="glass-card p-6">
+              <h3 className="font-bold tracking-widest text-sm uppercase text-slate-400 mb-6">Your Budgets</h3>
+              <div className="space-y-6">
+                {budgets.length > 0 ? budgets.slice(0,3).map(b => (
+                  <div key={b.id}>
+                    <div className="flex justify-between items-center mb-2">
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 bg-white/10 rounded-lg"><Target size={14} className="text-fintech-accent" /></div>
+                        <span className="font-bold text-white text-sm capitalize">{b.category}</span>
+                      </div>
+                      <span className="text-xs font-bold text-fintech-muted">${b.spent} / ${b.limit}</span>
+                    </div>
+                    <div className="w-full bg-white/5 rounded-full h-2">
+                      <div 
+                        className="bg-fintech-primary h-2 rounded-full" 
+                        style={{ width: `${Math.min((b.spent / b.limit) * 100, 100)}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                )) : (
+                  <div className="flex flex-col items-center justify-center py-6 text-center">
+                    <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3 text-fintech-muted">
+                      <Target size={24} />
+                    </div>
+                    <p className="text-sm font-medium text-white mb-1">No Budgets Set</p>
+                    <p className="text-xs text-fintech-muted">Create a budget to track spending.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+          </div>
+
         </div>
-      </div>
-    </div>
+      )}
+    </DashboardLayout>
   );
 }
-
-export default Dashboard;

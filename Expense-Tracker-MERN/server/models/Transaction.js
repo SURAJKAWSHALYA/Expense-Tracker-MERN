@@ -6,6 +6,11 @@ const transactionSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
+  title: {
+    type: String,
+    required: true,
+    trim: true
+  },
   category: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Category',
@@ -22,7 +27,25 @@ const transactionSchema = new mongoose.Schema({
   },
   date: {
     type: Date,
-    required: true
+    required: true,
+    default: Date.now
+  },
+  description: {
+    type: String,
+    trim: true
+  },
+  paymentMethod: {
+    type: String,
+    default: 'Cash'
+  },
+  status: {
+    type: String,
+    enum: ['completed', 'pending'],
+    default: 'completed'
+  },
+  isRecurring: {
+    type: Boolean,
+    default: false
   },
   note: {
     type: String

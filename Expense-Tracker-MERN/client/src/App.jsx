@@ -9,6 +9,10 @@ import VerifyEmail from './pages/VerifyEmail';
 import Expenses from './pages/Expenses';
 import Transactions from './pages/Transactions';
 import Income from './pages/Income';
+import Categories from './pages/Categories';
+import Budgets from './pages/Budgets';
+import Goals from './pages/Goals';
+import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import EditExpense from './pages/EditExpense';
@@ -35,9 +39,10 @@ function AppRoutes() {
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/income" element={<Income />} />
           <Route path="/transactions" element={<Transactions />} />
-          <Route path="/analytics" element={<PlaceholderPage title="Analytics & Reports" />} />
-          <Route path="/budgets" element={<PlaceholderPage title="Your Budgets" />} />
-          <Route path="/goals" element={<PlaceholderPage title="Savings Goals" />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/analytics" element={<Analytics />} />
+          <Route path="/budgets" element={<Budgets />} />
+          <Route path="/goals" element={<Goals />} />
           <Route path="/edit-expense/:id" element={<EditExpense />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />

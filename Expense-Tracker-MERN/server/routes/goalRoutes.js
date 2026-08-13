@@ -1,10 +1,17 @@
 const express = require('express');
 const router = express.Router();
-const { getGoals, createGoal } = require('../controllers/goalController');
+const { getGoals, createGoal, updateGoal, deleteGoal, addMoney } = require('../controllers/goalController');
 const { protect } = require('../middleware/authMiddleware');
 
 router.route('/')
     .get(protect, getGoals)
     .post(protect, createGoal);
+
+router.route('/:id')
+    .put(protect, updateGoal)
+    .delete(protect, deleteGoal);
+
+router.route('/:id/add-money')
+    .put(protect, addMoney);
 
 module.exports = router;

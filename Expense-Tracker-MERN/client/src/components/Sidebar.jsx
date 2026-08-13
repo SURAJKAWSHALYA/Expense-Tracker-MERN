@@ -22,6 +22,7 @@ export default function Sidebar({ onClose }) {
     { name: 'Transactions', path: '/transactions', icon: ArrowDownUp },
     { name: 'Income', path: '/income', icon: ArrowDownUp },
     { name: 'Expenses', path: '/expenses', icon: ArrowDownUp },
+    { name: 'Categories', path: '/categories', icon: PieChart },
     { name: 'Analytics', path: '/analytics', icon: PieChart },
     { name: 'Budgets', path: '/budgets', icon: CreditCard },
     { name: 'Goals', path: '/goals', icon: Target },

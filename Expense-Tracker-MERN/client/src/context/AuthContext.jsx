@@ -57,6 +57,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     authService.logout();
     setUser(null);
+    window.location.href = '/login';
   };
 
   return (

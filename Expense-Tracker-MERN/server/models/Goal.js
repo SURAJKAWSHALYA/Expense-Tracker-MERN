@@ -20,6 +20,13 @@ const goalSchema = new mongoose.Schema({
   },
   deadline: {
     type: Date
+  },
+  description: {
+    type: String
+  },
+  icon: {
+    type: String,
+    default: 'Target'
   }
 }, { timestamps: true });
 

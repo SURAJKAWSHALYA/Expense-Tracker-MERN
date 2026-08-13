@@ -1,166 +1,149 @@
 const Transaction = require('../models/Transaction');
+const Budget = require('../models/Budget');
+const Category = require('../models/Category');
 const mongoose = require('mongoose');
+const moment = require('moment');
 
-// @desc    Get Analytics Summary (Income, Expense, Balance)
-// @route   GET /api/analytics/summary
+// @desc    Get all analytics data
+// @route   GET /api/analytics
 // @access  Private
-const getSummary = async (req, res) => {
-  try {
-    const summary = await Transaction.aggregate([
-      { 
-        // Filter by logged-in user
-        $match: { user: req.user._id } 
-      },
-      {
-        // Group by transaction type (income/expense) and sum the amounts
-        $group: {
-          _id: '$type',
-          totalAmount: { $sum: '$amount' }
+const getAnalyticsData = async (req, res) => {
+    try {
+        const { timeRange } = req.query; // '7d', '30d', '3m', '6m', '1y', 'all'
+        
+        let startDate = new Date(0); // Epoch
+        const endDate = new Date();
+        
+        if (timeRange === '7d') startDate = moment().subtract(7, 'days').toDate();
+        else if (timeRange === '30d') startDate = moment().subtract(30, 'days').toDate();
+        else if (timeRange === '3m') startDate = moment().subtract(3, 'months').toDate();
+        else if (timeRange === '6m') startDate = moment().subtract(6, 'months').toDate();
+        else if (timeRange === '1y') startDate = moment().subtract(1, 'years').toDate();
+        else startDate = moment().subtract(1, 'years').toDate(); // default to 1 year if 'all' not specified or invalid
+
+        if (timeRange === 'all') startDate = new Date(0);
+
+        const matchStage = {
+            user: req.user._id,
+            date: { $gte: startDate, $lte: endDate }
+        };
+
+        // 1. SUMMARY & OVERVIEW
+        const summaryAggr = await Transaction.aggregate([
+            { $match: matchStage },
+            { $group: {
+                _id: '$type',
+                total: { $sum: '$amount' }
+            }}
+        ]);
+
+        let totalIncome = 0;
+        let totalExpense = 0;
+        summaryAggr.forEach(item => {
+            if (item._id === 'income') totalIncome = item.total;
+            if (item._id === 'expense') totalExpense = item.total;
+        });
+
+        const netSavings = totalIncome - totalExpense;
+        const savingsRate = totalIncome > 0 ? ((netSavings / totalIncome) * 100).toFixed(2) : 0;
+        const daysDiff = Math.max(1, moment(endDate).diff(moment(startDate), 'days'));
+        const avgDailySpending = totalExpense / daysDiff;
+
+        // 2. CATEGORY DISTRIBUTION (EXPENSES ONLY)
+        const categoryAggr = await Transaction.aggregate([
+            { $match: { ...matchStage, type: 'expense' } },
+            { $group: {
+                _id: '$category',
+                amount: { $sum: '$amount' },
+                count: { $sum: 1 }
+            }},
+            { $lookup: {
+                from: 'categories',
+                localField: '_id',
+                foreignField: '_id',
+                as: 'catInfo'
+            }},
+            { $unwind: { path: '$catInfo', preserveNullAndEmptyArrays: true } },
+            { $project: {
+                name: { $ifNull: ['$catInfo.name', 'Uncategorized'] },
+                color: { $ifNull: ['$catInfo.color', '#ccc'] },
+                amount: 1,
+                count: 1
+            }},
+            { $sort: { amount: -1 } }
+        ]);
+
+        const topCategory = categoryAggr.length > 0 ? categoryAggr[0].name : 'N/A';
+
+        // 3. DAILY SPENDING
+        const dailyAggr = await Transaction.aggregate([
+            { $match: matchStage },
+            { $group: {
+                _id: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
+                income: { $sum: { $cond: [{ $eq: ['$type', 'income'] }, '$amount', 0] } },
+                expense: { $sum: { $cond: [{ $eq: ['$type', 'expense'] }, '$amount', 0] } }
+            }},
+            { $sort: { _id: 1 } }
+        ]);
+        const dailyData = dailyAggr.map(d => ({ date: d._id, income: d.income, expense: d.expense }));
+
+        // 4. MONTHLY (INCOME VS EXPENSE)
+        const monthlyAggr = await Transaction.aggregate([
+            { $match: matchStage },
+            { $group: {
+                _id: {
+                    month: { $month: "$date" },
+                    year: { $year: "$date" }
+                },
+                income: { $sum: { $cond: [{ $eq: ['$type', 'income'] }, '$amount', 0] } },
+                expense: { $sum: { $cond: [{ $eq: ['$type', 'expense'] }, '$amount', 0] } }
+            }},
+            { $sort: { '_id.year': 1, '_id.month': 1 } }
+        ]);
+        const monthlyData = monthlyAggr.map(m => {
+            const monthName = moment(`${m._id.year}-${m._id.month}`, 'YYYY-MM').format('MMM YY');
+            return { month: monthName, income: m.income, expense: m.expense };
+        });
+
+        // 5. INSIGHTS GENERATION
+        const insights = [];
+        if (savingsRate > 20) {
+            insights.push(`Great job! You saved ${savingsRate}% of your income in this period.`);
+        } else if (savingsRate < 0) {
+            insights.push(`Warning: You spent more than you earned during this period.`);
         }
-      }
-    ]);
 
-    let totalIncome = 0;
-    let totalExpense = 0;
-
-    // Loop through the aggregation result to assign totals
-    summary.forEach((item) => {
-      if (item._id === 'income') {
-        totalIncome = item.totalAmount;
-      } else if (item._id === 'expense') {
-        totalExpense = item.totalAmount;
-      }
-    });
-
-    const totalBalance = totalIncome - totalExpense;
-    const totalSavings = totalBalance > 0 ? totalBalance : 0;
-
-    res.status(200).json({
-      success: true,
-      data: {
-        totalIncome,
-        totalExpense,
-        totalBalance,
-        totalSavings
-      }
-    });
-  } catch (error) {
-    console.error('getSummary Error:', error);
-    res.status(500).json({ message: 'Server Error in Analytics Summary', error: error.message });
-  }
-};
-
-// @desc    Get Category Breakdown for Expenses
-// @route   GET /api/analytics/categories
-// @access  Private
-const getCategoryBreakdown = async (req, res) => {
-  try {
-    const categoryData = await Transaction.aggregate([
-      { 
-        $match: { 
-          user: req.user._id,
-          type: 'expense' // We usually break down expenses by category
-        } 
-      },
-      {
-        // Group by category ID and sum amounts
-        $group: {
-          _id: '$category',
-          totalAmount: { $sum: '$amount' }
+        if (categoryAggr.length > 0) {
+            const topPercentage = ((categoryAggr[0].amount / totalExpense) * 100).toFixed(0);
+            insights.push(`You spent ${topPercentage}% of your total expenses on ${categoryAggr[0].name}.`);
         }
-      },
-      {
-        // Join with Category collection to get category names and colors
-        $lookup: {
-          from: 'categories', // The collection name in MongoDB (pluralized by default)
-          localField: '_id',
-          foreignField: '_id',
-          as: 'categoryInfo'
+        
+        if (categoryAggr.length > 1) {
+            insights.push(`${categoryAggr[1].name} is your second-highest expense category.`);
         }
-      },
-      {
-        // Unwind the array created by $lookup into an object
-        $unwind: '$categoryInfo'
-      },
-      {
-        // Select which fields to return
-        $project: {
-          _id: 1,
-          totalAmount: 1,
-          name: '$categoryInfo.name',
-          color: '$categoryInfo.color'
-        }
-      },
-      {
-        // Sort by amount descending
-        $sort: { totalAmount: -1 }
-      }
-    ]);
 
-    res.status(200).json({
-      success: true,
-      data: categoryData
-    });
-  } catch (error) {
-    console.error('getCategoryBreakdown Error:', error);
-    res.status(500).json({ message: 'Server Error in Category Breakdown', error: error.message });
-  }
-};
-
-// @desc    Get Monthly Income vs Expense Data
-// @route   GET /api/analytics/monthly
-// @access  Private
-const getMonthlyData = async (req, res) => {
-  try {
-    const monthlyData = await Transaction.aggregate([
-      { 
-        $match: { user: req.user._id } 
-      },
-      {
-        // Group by month and year, calculating separate sums for income and expense
-        $group: {
-          _id: {
-            month: { $month: '$date' },
-            year: { $year: '$date' }
-          },
-          income: {
-            $sum: {
-              $cond: [{ $eq: ['$type', 'income'] }, '$amount', 0]
+        res.status(200).json({
+            success: true,
+            data: {
+                summary: {
+                    totalIncome,
+                    totalExpense,
+                    netSavings,
+                    avgDailySpending,
+                    savingsRate: parseFloat(savingsRate),
+                    topCategory
+                },
+                categoryData: categoryAggr,
+                dailyData,
+                monthlyData,
+                insights
             }
-          },
-          expense: {
-            $sum: {
-              $cond: [{ $eq: ['$type', 'expense'] }, '$amount', 0]
-            }
-          }
-        }
-      },
-      {
-        // Sort chronologically
-        $sort: { '_id.year': 1, '_id.month': 1 }
-      }
-    ]);
+        });
 
-    // Format the output for the frontend charts
-    const formattedData = monthlyData.map(item => ({
-      month: item._id.month,
-      year: item._id.year,
-      income: item.income,
-      expense: item.expense
-    }));
-
-    res.status(200).json({
-      success: true,
-      data: formattedData
-    });
-  } catch (error) {
-    console.error('getMonthlyData Error:', error);
-    res.status(500).json({ message: 'Server Error in Monthly Analytics', error: error.message });
-  }
+    } catch (error) {
+        console.error('getAnalyticsData Error:', error);
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
 };
 
-module.exports = {
-  getSummary,
-  getCategoryBreakdown,
-  getMonthlyData
-};
+module.exports = { getAnalyticsData };

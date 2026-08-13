@@ -1,0 +1,12 @@
+- [x] 1. Backend: Update `Budget.js`, `Category.js`, and `Goal.js` models.
+- [x] 2. Backend: Create `categoryController.js` and `categoryRoutes.js`, update `server.js`.
+- [x] 3. Backend: Update `budgetController.js` (including calculated spent).
+- [x] 4. Backend: Update `goalController.js` (add money logic).
+- [x] 5. Backend: Rewrite `analyticsController.js` to return detailed stats for charts.
+- [x] 6. Frontend: Create API services (`categoryService`, `budgetService`, `goalService`, `analyticsService`).
+- [x] 7. Frontend: Build `Categories.jsx` and related modals.
+- [x] 8. Frontend: Build `Budgets.jsx` and related modals.
+- [x] 9. Frontend: Build `Goals.jsx` and related modals.
+- [x] 10. Frontend: Build `Analytics.jsx` and charts.
+- [x] 11. Frontend: Connect everything to `Dashboard.jsx`.
+- [x] 12. Frontend: Update `App.jsx` and verify all features.

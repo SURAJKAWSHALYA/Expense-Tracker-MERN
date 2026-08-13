@@ -12,7 +12,11 @@ const categorySchema = new mongoose.Schema({
   },
   icon: {
     type: String,
-    default: 'default-icon.png'
+    default: 'LayoutDashboard'
+  },
+  color: {
+    type: String,
+    default: '#8b5cf6'
   }
 }, { timestamps: true });
 

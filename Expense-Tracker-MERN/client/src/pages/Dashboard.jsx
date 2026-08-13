@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../layouts/DashboardLayout';
-import { getAnalyticsSummary, getCategoryBreakdown, getMonthlyData } from '../services/analyticsService';
+import { getAnalytics } from '../services/analyticsService';
+import { getBudgets } from '../services/budgetService';
 import API from '../services/api';
 import { CreditCard, ArrowDown, ArrowUp, Target, Plus, Receipt, Search, Wallet, TrendingUp } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
@@ -11,7 +12,7 @@ export default function Dashboard() {
     totalIncome: 0,
     totalExpense: 0,
     totalBalance: 0,
-    totalSavings: 0
+    netSavings: 0
   });
   const [monthlyData, setMonthlyData] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -23,26 +24,24 @@ export default function Dashboard() {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const [sumRes, catRes, monthRes, txRes, budgetRes] = await Promise.all([
-          getAnalyticsSummary().catch(() => ({ data: summary })),
-          getCategoryBreakdown().catch(() => ({ data: [] })),
-          getMonthlyData().catch(() => ({ data: [] })),
+        const [analytics, txRes, budgetRes] = await Promise.all([
+          getAnalytics('30d').catch(() => null),
           API.get('/transactions?limit=5').catch(() => ({ data: [] })),
-          API.get('/budgets').catch(() => ({ data: { data: [] } }))
+          getBudgets().catch(() => [])
         ]);
         
-        if (sumRes?.data) setSummary(sumRes.data);
-        if (catRes?.data) setCategories(catRes.data);
-        if (monthRes?.data) {
-          const formatted = monthRes.data.map(m => ({
-            name: new Date(m.year, m.month - 1).toLocaleString('default', { month: 'short' }),
-            income: m.income,
-            expense: m.expense
-          }));
-          setMonthlyData(formatted);
+        if (analytics) {
+            setSummary({
+                totalIncome: analytics.summary.totalIncome,
+                totalExpense: analytics.summary.totalExpense,
+                totalBalance: analytics.summary.totalIncome - analytics.summary.totalExpense,
+                netSavings: analytics.summary.netSavings,
+            });
+            setCategories(analytics.categoryData || []);
+            setMonthlyData(analytics.monthlyData || []);
         }
         if (txRes?.data) setRecentTx(txRes.data);
-        if (budgetRes?.data?.data) setBudgets(budgetRes.data.data);
+        if (budgetRes) setBudgets(budgetRes);
 
       } catch (err) {
         console.error("Dashboard data fetch error:", err);
@@ -105,7 +104,7 @@ export default function Dashboard() {
                 <div>
                   <p className="text-[10px] text-fintech-muted uppercase font-bold tracking-wider mb-1">Saved</p>
                   <p className="text-sm font-bold text-white flex items-center gap-1">
-                    <Wallet size={12} /> ${summary.totalSavings.toLocaleString()}
+                    <Wallet size={12} /> ${summary.netSavings.toLocaleString()}
                   </p>
                 </div>
               </div>
@@ -161,7 +160,7 @@ export default function Dashboard() {
                           <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
-                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#8b8599' }} />
+                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#8b8599' }} />
                       <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#8b8599' }} tickFormatter={(val) => `$${val}`} />
                       <Tooltip 
                         contentStyle={{ backgroundColor: '#160d24', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#fff' }}
@@ -254,23 +253,22 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Budget Summary */}
             <div className="glass-card p-6">
               <h3 className="font-bold tracking-widest text-sm uppercase text-slate-400 mb-6">Your Budgets</h3>
               <div className="space-y-6">
                 {budgets.length > 0 ? budgets.slice(0,3).map(b => (
-                  <div key={b.id}>
+                  <div key={b._id}>
                     <div className="flex justify-between items-center mb-2">
                       <div className="flex items-center gap-2">
                         <div className="p-1.5 bg-white/10 rounded-lg"><Target size={14} className="text-fintech-accent" /></div>
-                        <span className="font-bold text-white text-sm capitalize">{b.category}</span>
+                        <span className="font-bold text-white text-sm capitalize">{b.name}</span>
                       </div>
-                      <span className="text-xs font-bold text-fintech-muted">${b.spent} / ${b.limit}</span>
+                      <span className="text-xs font-bold text-fintech-muted">${b.spent} / ${b.limitAmount}</span>
                     </div>
                     <div className="w-full bg-white/5 rounded-full h-2">
                       <div 
                         className="bg-fintech-primary h-2 rounded-full" 
-                        style={{ width: `${Math.min((b.spent / b.limit) * 100, 100)}%` }}
+                        style={{ width: `${Math.min((b.spent / b.limitAmount) * 100, 100)}%` }}
                       ></div>
                     </div>
                   </div>

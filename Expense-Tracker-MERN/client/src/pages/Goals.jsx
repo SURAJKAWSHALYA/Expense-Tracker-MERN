@@ -1,0 +1,211 @@
+import React, { useState, useEffect } from 'react';
+import DashboardLayout from '../layouts/DashboardLayout';
+import { getGoals, createGoal, updateGoal, deleteGoal, addMoneyToGoal } from '../services/goalService';
+import GoalModal from '../components/GoalModal';
+import AddMoneyModal from '../components/AddMoneyModal';
+import { Plus, Edit2, Trash2, TrendingUp, CheckCircle } from 'lucide-react';
+import * as Icons from 'lucide-react';
+
+export default function Goals() {
+    const [goals, setGoals] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
+    const [isAddMoneyOpen, setIsAddMoneyOpen] = useState(false);
+    const [editGoal, setEditGoal] = useState(null);
+    const [selectedGoal, setSelectedGoal] = useState(null);
+    const [deleteConfirm, setDeleteConfirm] = useState(null);
+
+    const fetchGoals = async () => {
+        setLoading(true);
+        try {
+            const data = await getGoals();
+            setGoals(data);
+        } catch (err) {
+            console.error("Failed to load goals:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchGoals();
+    }, []);
+
+    const handleSaveGoal = async (data) => {
+        try {
+            if (editGoal) {
+                await updateGoal(editGoal._id, data);
+            } else {
+                await createGoal(data);
+            }
+            setIsGoalModalOpen(false);
+            fetchGoals();
+        } catch (err) {
+            console.error("Error saving goal:", err);
+            alert(err.response?.data?.message || 'Error saving goal');
+        }
+    };
+
+    const handleAddMoney = async (id, amount) => {
+        try {
+            await addMoneyToGoal(id, amount);
+            setIsAddMoneyOpen(false);
+            fetchGoals();
+        } catch (err) {
+            console.error("Error adding money:", err);
+            alert(err.response?.data?.message || 'Error adding money');
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!deleteConfirm) return;
+        try {
+            await deleteGoal(deleteConfirm._id);
+            setDeleteConfirm(null);
+            fetchGoals();
+        } catch (err) {
+            console.error("Error deleting goal:", err);
+        }
+    };
+
+    return (
+        <DashboardLayout>
+            <div className="flex flex-col gap-6 pb-12">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                    <div>
+                        <h1 className="text-3xl font-black tracking-tight text-white">Savings Goals</h1>
+                        <p className="text-fintech-muted mt-1">Track your progress towards financial targets.</p>
+                    </div>
+                    <button 
+                        onClick={() => { setEditGoal(null); setIsGoalModalOpen(true); }}
+                        className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-fintech-accent hover:bg-fintech-accent/90 text-fintech-dark rounded-xl font-bold transition-all shadow-lg shadow-fintech-accent/20"
+                    >
+                        <Plus size={18} /> Create Goal
+                    </button>
+                </div>
+
+                {loading ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {[1,2,3,4].map(i => <div key={i} className="h-56 bg-white/5 rounded-2xl animate-pulse"></div>)}
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        {goals.map(goal => {
+                            const progress = Math.min((goal.currentAmount / goal.targetAmount) * 100, 100);
+                            const isCompleted = progress >= 100;
+                            const IconComponent = Icons[goal.icon] || Icons.Target;
+
+                            const deadline = new Date(goal.deadline);
+                            const now = new Date();
+                            const daysLeft = Math.ceil((deadline - now) / (1000 * 60 * 60 * 24));
+                            const remaining = goal.targetAmount - goal.currentAmount;
+
+                            return (
+                                <div key={goal._id} className="glass-card rounded-2xl p-6 relative overflow-hidden group">
+                                    <div className="flex justify-between items-start mb-6">
+                                        <div className="flex items-center gap-4">
+                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${isCompleted ? 'bg-fintech-accent text-fintech-dark' : 'bg-white/10 text-fintech-accent'}`}>
+                                                <IconComponent size={24} />
+                                            </div>
+                                            <div>
+                                                <h3 className="text-lg font-bold text-white leading-tight">{goal.name}</h3>
+                                                {goal.description && <p className="text-xs text-fintech-muted">{goal.description}</p>}
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button onClick={() => { setEditGoal(goal); setIsGoalModalOpen(true); }} className="p-1.5 bg-white/5 text-fintech-muted hover:text-white rounded-lg">
+                                                <Edit2 size={14} />
+                                            </button>
+                                            <button onClick={() => setDeleteConfirm(goal)} className="p-1.5 bg-white/5 text-fintech-muted hover:text-red-400 rounded-lg">
+                                                <Trash2 size={14} />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        <div className="flex justify-between items-end">
+                                            <div>
+                                                <p className="text-xs text-fintech-muted font-bold uppercase mb-1">Saved</p>
+                                                <p className="text-2xl font-black text-white">${goal.currentAmount.toLocaleString()}</p>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-xs text-fintech-muted font-bold uppercase mb-1">Target</p>
+                                                <p className="text-sm font-bold text-slate-300">${goal.targetAmount.toLocaleString()}</p>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div className="flex justify-between text-xs font-bold mb-2">
+                                                <span className="text-fintech-accent">{progress.toFixed(1)}%</span>
+                                                <span className="text-fintech-muted">${remaining > 0 ? remaining.toLocaleString() : 0} left</span>
+                                            </div>
+                                            <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+                                                <div 
+                                                    className={`h-full rounded-full transition-all duration-1000 ${isCompleted ? 'bg-fintech-accent' : 'bg-fintech-primary'}`} 
+                                                    style={{ width: `${progress}%` }}
+                                                ></div>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex justify-between items-center pt-4 border-t border-white/5">
+                                            <div className="flex items-center gap-1.5 text-xs text-fintech-muted">
+                                                {isCompleted ? (
+                                                    <><CheckCircle size={14} className="text-fintech-accent" /> Goal Reached!</>
+                                                ) : (
+                                                    <>{daysLeft > 0 ? `${daysLeft} days left` : 'Past due'}</>
+                                                )}
+                                            </div>
+                                            {!isCompleted && (
+                                                <button 
+                                                    onClick={() => { setSelectedGoal(goal); setIsAddMoneyOpen(true); }}
+                                                    className="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-fintech-accent text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
+                                                >
+                                                    <TrendingUp size={14} /> Add Money
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+                
+                {!loading && goals.length === 0 && (
+                    <div className="py-16 text-center text-fintech-muted bg-white/5 rounded-2xl border border-white/5 border-dashed">
+                        <p>No savings goals yet. Create one to start saving!</p>
+                    </div>
+                )}
+            </div>
+
+            <GoalModal 
+                isOpen={isGoalModalOpen}
+                onClose={() => setIsGoalModalOpen(false)}
+                initialData={editGoal}
+                onSave={handleSaveGoal}
+            />
+
+            <AddMoneyModal
+                isOpen={isAddMoneyOpen}
+                onClose={() => setIsAddMoneyOpen(false)}
+                goal={selectedGoal}
+                onSave={handleAddMoney}
+            />
+
+            {deleteConfirm && (
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+                    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDeleteConfirm(null)}></div>
+                    <div className="relative bg-fintech-card border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+                        <h3 className="text-xl font-bold text-white mb-2">Delete Goal?</h3>
+                        <p className="text-sm text-fintech-muted mb-4">Are you sure you want to delete <span className="font-bold text-white">{deleteConfirm.name}</span>?</p>
+                        
+                        <div className="flex gap-3">
+                            <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-2 rounded-xl font-bold text-white bg-white/5 hover:bg-white/10">Cancel</button>
+                            <button onClick={handleDelete} className="flex-1 py-2 rounded-xl font-bold text-white bg-red-500/80 hover:bg-red-500">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </DashboardLayout>
+    );
+}

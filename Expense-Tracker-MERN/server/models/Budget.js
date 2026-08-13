@@ -6,6 +6,10 @@ const budgetSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
+  name: {
+    type: String,
+    required: true
+  },
   category: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Category',
@@ -15,9 +19,22 @@ const budgetSchema = new mongoose.Schema({
     type: Number,
     required: true
   },
-  monthYear: {
-    type: String, // Format: 'YYYY-MM'
+  period: {
+    type: String,
+    enum: ['monthly', 'yearly', 'custom'],
+    default: 'monthly'
+  },
+  startDate: {
+    type: Date,
     required: true
+  },
+  endDate: {
+    type: Date,
+    required: true
+  },
+  alertPercentage: {
+    type: Number,
+    default: 80
   }
 }, { timestamps: true });
 

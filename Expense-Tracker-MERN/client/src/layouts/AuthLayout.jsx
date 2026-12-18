@@ -41,7 +41,7 @@ export default function AuthLayout({ children, title, subtitle }) {
         </div>
 
         <Link to="/" className="relative z-10 inline-flex items-center hover:opacity-90 transition-opacity w-max">
-          <BrandLogo variant="full" size="lg" surface="auto" />
+          <BrandLogo variant="compact" size="lg" surface="auto" showTagline />
         </Link>
 
         <div className="relative z-10 w-full flex-1 flex items-center justify-center py-4">
@@ -92,7 +92,7 @@ export default function AuthLayout({ children, title, subtitle }) {
           
           {/* Mobile Header (Hidden on Desktop) */}
           <Link to="/" className="mb-8 flex items-center justify-center lg:hidden hover:opacity-90 transition-opacity w-full">
-            <BrandLogo variant="full" size="md" surface="auto" />
+            <BrandLogo variant="compact" size="md" surface="auto" showTagline />
           </Link>
 
           <motion.div

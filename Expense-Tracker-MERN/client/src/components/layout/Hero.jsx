@@ -37,7 +37,7 @@ export default function Hero() {
         className="flex max-w-2xl flex-col gap-8 relative z-10"
       >
         <div className="mb-2">
-          <BrandLogo variant="full" size="xl" surface="auto" />
+          <BrandLogo variant="compact" size="lg" surface="auto" showTagline />
         </div>
 
         <div className="space-y-5">

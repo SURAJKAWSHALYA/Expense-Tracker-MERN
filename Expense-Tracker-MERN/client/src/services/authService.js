@@ -15,6 +15,15 @@ const login = async (userData) => {
   return response.data;
 };
 
+// Activate Development Demo Account (1-click demo login + auto-seed)
+const demoLogin = async (options = {}) => {
+  const response = await API.post('/auth/demo-login', options);
+  if (response.data.token) {
+    localStorage.setItem('token', response.data.token);
+  }
+  return response.data;
+};
+
 // Google Login
 const googleLogin = async (tokenData) => {
   const response = await API.post('/auth/google', tokenData);
@@ -92,6 +101,7 @@ const changePassword = async (passwordData) => {
 const authService = {
   register,
   login,
+  demoLogin,
   googleLogin,
   appleLogin,
   logout,

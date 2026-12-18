@@ -5,8 +5,12 @@ import GoalModal from '../components/GoalModal';
 import AddMoneyModal from '../components/AddMoneyModal';
 import { Plus, Edit2, Trash2, TrendingUp, CheckCircle } from 'lucide-react';
 import * as Icons from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { formatCurrency } from '../utils/currency';
 
 export default function Goals() {
+    const { user } = useAuth();
+    const currency = user?.currency || 'LKR';
     const [goals, setGoals] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
@@ -73,12 +77,12 @@ export default function Goals() {
             <div className="flex flex-col gap-6 pb-12">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
                     <div>
-                        <h1 className="text-3xl font-black tracking-tight text-white">Savings Goals</h1>
-                        <p className="text-fintech-muted mt-1">Track your progress towards financial targets.</p>
+                        <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Savings Goals</h1>
+                        <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Track your progress towards financial targets.</p>
                     </div>
                     <button 
                         onClick={() => { setEditGoal(null); setIsGoalModalOpen(true); }}
-                        className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-fintech-accent hover:bg-fintech-accent/90 text-fintech-dark rounded-xl font-bold transition-all shadow-lg shadow-fintech-accent/20"
+                        className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-[#6D4AFF] hover:bg-[#5B38EB] text-white dark:bg-fintech-accent dark:hover:bg-fintech-accent/90 dark:text-fintech-dark rounded-xl font-bold transition-all shadow-lg shadow-[#6D4AFF]/20 dark:shadow-fintech-accent/20"
                     >
                         <Plus size={18} /> Create Goal
                     </button>
@@ -86,7 +90,7 @@ export default function Goals() {
 
                 {loading ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {[1,2,3,4].map(i => <div key={i} className="h-56 bg-white/5 rounded-2xl animate-pulse"></div>)}
+                        {[1,2,3,4].map(i => <div key={i} className="h-56 bg-[#E8E5F0]/70 dark:bg-white/5 rounded-2xl animate-pulse"></div>)}
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -104,19 +108,19 @@ export default function Goals() {
                                 <div key={goal._id} className="glass-card rounded-2xl p-6 relative overflow-hidden group">
                                     <div className="flex justify-between items-start mb-6">
                                         <div className="flex items-center gap-4">
-                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${isCompleted ? 'bg-fintech-accent text-fintech-dark' : 'bg-white/10 text-fintech-accent'}`}>
+                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${isCompleted ? 'bg-[#ECFCCB] text-[#16A34A] dark:bg-fintech-accent dark:text-fintech-dark' : 'bg-[#F0EBFF] text-[#6D4AFF] dark:bg-white/10 dark:text-fintech-accent'}`}>
                                                 <IconComponent size={24} />
                                             </div>
                                             <div>
-                                                <h3 className="text-lg font-bold text-white leading-tight">{goal.name}</h3>
-                                                {goal.description && <p className="text-xs text-fintech-muted">{goal.description}</p>}
+                                                <h3 className="text-lg font-bold text-[#171326] dark:text-white leading-tight">{goal.name}</h3>
+                                                {goal.description && <p className="text-xs text-[#6B667A] dark:text-fintech-muted">{goal.description}</p>}
                                             </div>
                                         </div>
-                                        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button onClick={() => { setEditGoal(goal); setIsGoalModalOpen(true); }} className="p-1.5 bg-white/5 text-fintech-muted hover:text-white rounded-lg">
+                                        <div className="flex gap-2 opacity-80 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                                            <button onClick={() => { setEditGoal(goal); setIsGoalModalOpen(true); }} className="p-1.5 bg-[#F5F6FA] text-[#6B667A] hover:text-[#6D4AFF] dark:bg-white/5 dark:text-fintech-muted dark:hover:text-white rounded-lg">
                                                 <Edit2 size={14} />
                                             </button>
-                                            <button onClick={() => setDeleteConfirm(goal)} className="p-1.5 bg-white/5 text-fintech-muted hover:text-red-400 rounded-lg">
+                                            <button onClick={() => setDeleteConfirm(goal)} className="p-1.5 bg-[#F5F6FA] text-[#6B667A] hover:text-[#DC2626] dark:bg-white/5 dark:text-fintech-muted dark:hover:text-red-400 rounded-lg">
                                                 <Trash2 size={14} />
                                             </button>
                                         </div>
@@ -125,32 +129,32 @@ export default function Goals() {
                                     <div className="space-y-4">
                                         <div className="flex justify-between items-end">
                                             <div>
-                                                <p className="text-xs text-fintech-muted font-bold uppercase mb-1">Saved</p>
-                                                <p className="text-2xl font-black text-white">${goal.currentAmount.toLocaleString()}</p>
+                                                <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase mb-1">Saved</p>
+                                                <p className="text-2xl font-black text-[#171326] dark:text-white">{formatCurrency(goal.currentAmount, currency)}</p>
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-xs text-fintech-muted font-bold uppercase mb-1">Target</p>
-                                                <p className="text-sm font-bold text-slate-300">${goal.targetAmount.toLocaleString()}</p>
+                                                <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase mb-1">Target</p>
+                                                <p className="text-sm font-bold text-[#6B667A] dark:text-slate-300">{formatCurrency(goal.targetAmount, currency)}</p>
                                             </div>
                                         </div>
 
                                         <div>
                                             <div className="flex justify-between text-xs font-bold mb-2">
-                                                <span className="text-fintech-accent">{progress.toFixed(1)}%</span>
-                                                <span className="text-fintech-muted">${remaining > 0 ? remaining.toLocaleString() : 0} left</span>
+                                                <span className={isCompleted ? 'text-[#16A34A] dark:text-fintech-accent' : 'text-[#6D4AFF] dark:text-fintech-accent'}>{progress.toFixed(1)}%</span>
+                                                <span className="text-[#6B667A] dark:text-fintech-muted">{formatCurrency(remaining > 0 ? remaining : 0, currency)} left</span>
                                             </div>
-                                            <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+                                            <div className="h-3 bg-[#F0EBFF] dark:bg-white/10 rounded-full overflow-hidden">
                                                 <div 
-                                                    className={`h-full rounded-full transition-all duration-1000 ${isCompleted ? 'bg-fintech-accent' : 'bg-fintech-primary'}`} 
+                                                    className={`h-full rounded-full transition-all duration-1000 ${isCompleted ? 'bg-[#84CC16] dark:bg-fintech-accent' : 'bg-[#6D4AFF] dark:bg-fintech-primary'}`} 
                                                     style={{ width: `${progress}%` }}
                                                 ></div>
                                             </div>
                                         </div>
 
-                                        <div className="flex justify-between items-center pt-4 border-t border-white/5">
-                                            <div className="flex items-center gap-1.5 text-xs text-fintech-muted">
+                                        <div className="flex justify-between items-center pt-4 border-t border-[#E8E5F0] dark:border-white/5">
+                                            <div className="flex items-center gap-1.5 text-xs text-[#6B667A] dark:text-fintech-muted">
                                                 {isCompleted ? (
-                                                    <><CheckCircle size={14} className="text-fintech-accent" /> Goal Reached!</>
+                                                    <><CheckCircle size={14} className="text-[#16A34A] dark:text-fintech-accent" /> Goal Reached!</>
                                                 ) : (
                                                     <>{daysLeft > 0 ? `${daysLeft} days left` : 'Past due'}</>
                                                 )}
@@ -158,7 +162,7 @@ export default function Goals() {
                                             {!isCompleted && (
                                                 <button 
                                                     onClick={() => { setSelectedGoal(goal); setIsAddMoneyOpen(true); }}
-                                                    className="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-fintech-accent text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
+                                                    className="px-3 py-1.5 bg-[#F0EBFF] hover:bg-[#E5DCFF] text-[#6D4AFF] dark:bg-white/5 dark:hover:bg-white/10 dark:text-fintech-accent text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
                                                 >
                                                     <TrendingUp size={14} /> Add Money
                                                 </button>
@@ -172,7 +176,7 @@ export default function Goals() {
                 )}
                 
                 {!loading && goals.length === 0 && (
-                    <div className="py-16 text-center text-fintech-muted bg-white/5 rounded-2xl border border-white/5 border-dashed">
+                    <div className="py-16 text-center text-[#6B667A] dark:text-fintech-muted bg-white dark:bg-white/5 rounded-2xl border border-[#E8E5F0] dark:border-white/5 border-dashed">
                         <p>No savings goals yet. Create one to start saving!</p>
                     </div>
                 )}
@@ -194,14 +198,14 @@ export default function Goals() {
 
             {deleteConfirm && (
                 <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-                    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDeleteConfirm(null)}></div>
-                    <div className="relative bg-fintech-card border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-                        <h3 className="text-xl font-bold text-white mb-2">Delete Goal?</h3>
-                        <p className="text-sm text-fintech-muted mb-4">Are you sure you want to delete <span className="font-bold text-white">{deleteConfirm.name}</span>?</p>
+                    <div className="fixed inset-0 bg-[#171326]/35 dark:bg-black/60 backdrop-blur-sm" onClick={() => setDeleteConfirm(null)}></div>
+                    <div className="relative bg-white dark:bg-fintech-card border border-[#E8E5F0] dark:border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+                        <h3 className="text-xl font-bold text-[#171326] dark:text-white mb-2">Delete Goal?</h3>
+                        <p className="text-sm text-[#6B667A] dark:text-fintech-muted mb-4">Are you sure you want to delete <span className="font-bold text-[#171326] dark:text-white">{deleteConfirm.name}</span>?</p>
                         
                         <div className="flex gap-3">
-                            <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-2 rounded-xl font-bold text-white bg-white/5 hover:bg-white/10">Cancel</button>
-                            <button onClick={handleDelete} className="flex-1 py-2 rounded-xl font-bold text-white bg-red-500/80 hover:bg-red-500">Delete</button>
+                            <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-2 rounded-xl font-bold text-[#171326] bg-[#F5F6FA] hover:bg-[#F8F7FF] border border-[#E8E5F0] dark:border-transparent dark:text-white dark:bg-white/5 dark:hover:bg-white/10">Cancel</button>
+                            <button onClick={handleDelete} className="flex-1 py-2 rounded-xl font-bold text-white bg-[#DC2626] hover:bg-red-700">Delete</button>
                         </div>
                     </div>
                 </div>

@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   registerUser,
   loginUser,
+  demoLogin,
   googleLogin,
   appleLogin,
   verifyEmail,
@@ -21,6 +22,9 @@ router.post('/register', registerUser);
 
 // POST /api/auth/login
 router.post('/login', loginUser);
+
+// POST /api/auth/demo-login (development-only 1-click demo activation)
+router.post('/demo-login', demoLogin);
 
 // POST /api/auth/google
 router.post('/google', googleLogin);

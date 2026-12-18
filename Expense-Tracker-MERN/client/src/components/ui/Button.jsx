@@ -11,17 +11,17 @@ export default function Button({
   className = '', 
   ...props 
 }) {
-  const base = 'relative inline-flex items-center justify-center gap-2 font-bold transition-all duration-200 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-yellow-400 overflow-hidden';
+  const base = 'relative inline-flex items-center justify-center gap-2 font-bold transition-all duration-200 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D4AFF] dark:focus-visible:outline-yellow-400 overflow-hidden';
   
   const variants = {
-    // Light mode: Deep Indigo. Dark mode: Bright yellow.
-    primary: 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-600/30 hover:bg-indigo-500 dark:bg-yellow-400 dark:text-slate-950 dark:shadow-yellow-400/20 dark:hover:shadow-yellow-400/30 dark:hover:bg-yellow-300 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-700 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:shadow-none',
+    // Light mode: Primary fintech purple. Dark mode: Bright yellow.
+    primary: 'bg-[#6D4AFF] text-white shadow-lg shadow-[#6D4AFF]/20 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#6D4AFF]/30 hover:bg-[#5B38EB] dark:bg-yellow-400 dark:text-slate-950 dark:shadow-yellow-400/20 dark:hover:shadow-yellow-400/30 dark:hover:bg-yellow-300 disabled:bg-[#E8E5F0] disabled:text-[#B8B4C2] dark:disabled:bg-slate-800 dark:disabled:text-slate-700 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:shadow-none',
     
-    // Light mode: clean outline. Dark mode: glass outline.
-    secondary: 'border border-slate-300 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/50 dark:text-white dark:hover:border-slate-500 dark:hover:bg-slate-800 disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-300 dark:disabled:bg-slate-900 dark:disabled:text-slate-700 dark:disabled:border-slate-800',
+    // Light mode: Clean white outline with lavender hover. Dark mode: glass outline.
+    secondary: 'border border-[#E8E5F0] bg-white text-[#171326] hover:border-[#6D4AFF]/50 hover:bg-[#F8F7FF] hover:text-[#6D4AFF] dark:border-slate-700 dark:bg-slate-900/50 dark:text-white dark:hover:border-slate-500 dark:hover:bg-slate-800 disabled:bg-[#F5F6FA] disabled:text-[#B8B4C2] disabled:border-[#E8E5F0] dark:disabled:bg-slate-900 dark:disabled:text-slate-700 dark:disabled:border-slate-800',
     
     // Ghost
-    ghost: 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10 disabled:text-slate-400 disabled:hover:bg-transparent dark:disabled:text-slate-700 dark:disabled:hover:bg-transparent',
+    ghost: 'text-[#6B667A] hover:text-[#171326] hover:bg-[#F8F7FF] dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10 disabled:text-[#B8B4C2] disabled:hover:bg-transparent dark:disabled:text-slate-700 dark:disabled:hover:bg-transparent',
   };
   
   const sizes = {

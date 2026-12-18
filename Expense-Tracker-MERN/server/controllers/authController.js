@@ -1,10 +1,12 @@
 const User = require('../models/User');
+const Transaction = require('../models/Transaction');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const appleSignin = require('apple-signin-auth');
 const { sendVerificationEmail } = require('../utils/emailService');
 const { saveAvatarBuffer, deleteLocalAvatar } = require('../middleware/uploadMiddleware');
+const { DEMO_EMAIL, seedDemoData } = require('../scripts/seedDemoData');
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -25,6 +27,8 @@ const formatUserResponse = (user) => ({
   phone: user.phone || '',
   location: user.location || '',
   currency: user.currency || 'LKR',
+  accountType: user.accountType || (user.isDemo ? 'demo' : 'standard'),
+  isDemo: Boolean(user.isDemo || user.accountType === 'demo'),
   bio: user.bio || '',
   authProvider: user.authProvider || 'local',
   isVerified: Boolean(user.isVerified),
@@ -494,9 +498,58 @@ const changePassword = async (req, res) => {
   }
 };
 
+// @desc    Activate development demo account & seed sample LKR data if needed
+// @route   POST /api/auth/demo-login
+// @access  Public (Development only)
+const demoLogin = async (req, res) => {
+  try {
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(403).json({
+        message: 'Demo mode is only available in development environments.'
+      });
+    }
+
+    const { reset = false } = req.body || {};
+
+    let demoUser = await User.findOne({
+      email: DEMO_EMAIL,
+      isDemo: true,
+      accountType: 'demo'
+    });
+
+    const txCount = demoUser ? await Transaction.countDocuments({ user: demoUser._id }) : 0;
+
+    if (!demoUser || reset === true || txCount === 0) {
+      await seedDemoData({ useExistingConnection: true });
+      demoUser = await User.findOne({
+        email: DEMO_EMAIL,
+        isDemo: true,
+        accountType: 'demo'
+      });
+    }
+
+    if (!demoUser) {
+      return res.status(500).json({ message: 'Failed to initialize demo account.' });
+    }
+
+    const token = generateToken(demoUser._id);
+
+    return res.status(200).json({
+      token,
+      user: formatUserResponse(demoUser),
+      demoActivated: true
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message || 'Failed to activate demo mode.'
+    });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
+  demoLogin,
   googleLogin,
   appleLogin,
   verifyEmail,

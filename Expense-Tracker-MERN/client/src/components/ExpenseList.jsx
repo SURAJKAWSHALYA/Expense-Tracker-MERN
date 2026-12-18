@@ -44,40 +44,40 @@ export default function ExpenseList({ refreshTrigger }) {
     }
   };
 
-  if (loading) return <p className="text-center text-slate-500">Loading expenses...</p>;
+  if (loading) return <p className="text-center text-[#6B667A]">Loading expenses...</p>;
 
   return (
-    <div className="bg-white rounded-lg shadow-md border border-slate-200 overflow-hidden">
+    <div className="bg-white dark:bg-fintech-card rounded-2xl shadow-sm border border-[#E8E5F0] dark:border-white/10 overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200">
-          <thead className="bg-slate-50">
+        <table className="min-w-full divide-y divide-[#E8E5F0] dark:divide-white/5">
+          <thead className="bg-[#F8F7FF] dark:bg-white/5">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Title</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Category</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Amount</th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-[#6B667A] dark:text-fintech-muted uppercase tracking-wider">Date</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-[#6B667A] dark:text-fintech-muted uppercase tracking-wider">Title</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-[#6B667A] dark:text-fintech-muted uppercase tracking-wider">Category</th>
+              <th className="px-6 py-3 text-right text-xs font-medium text-[#6B667A] dark:text-fintech-muted uppercase tracking-wider">Amount</th>
+              <th className="px-6 py-3 text-center text-xs font-medium text-[#6B667A] dark:text-fintech-muted uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-slate-200">
+          <tbody className="bg-white dark:bg-transparent divide-y divide-[#E8E5F0] dark:divide-white/5">
             {expenses.length === 0 ? (
               <tr>
-                <td colSpan="5" className="px-6 py-4 text-center text-slate-500">No expenses found. Add some!</td>
+                <td colSpan="5" className="px-6 py-4 text-center text-[#6B667A] dark:text-fintech-muted">No expenses found. Add some!</td>
               </tr>
             ) : (
               expenses.map((expense) => (
-                <tr key={expense._id} className="hover:bg-slate-50 transition">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
+                <tr key={expense._id} className="hover:bg-[#F8F7FF] dark:hover:bg-white/5 transition">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-[#6B667A] dark:text-slate-300">
                     {new Date(expense.date).toLocaleDateString()}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{expense.title}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{expense.category}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900 text-right font-semibold">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#171326] dark:text-white">{expense.title}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-[#6B667A] dark:text-slate-400">{expense.category}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-[#171326] dark:text-white text-right font-semibold">
                     Rs. {expense.amount.toLocaleString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-center space-x-3">
-                    <Link to={`/edit-expense/${expense._id}`} className="text-blue-600 hover:text-blue-900">Edit</Link>
-                    <button onClick={() => confirmDelete(expense._id)} className="text-red-600 hover:text-red-900">Delete</button>
+                    <Link to={`/edit-expense/${expense._id}`} className="text-[#6D4AFF] hover:text-[#8B5CF6]">Edit</Link>
+                    <button onClick={() => confirmDelete(expense._id)} className="text-[#DC2626] hover:text-red-700">Delete</button>
                   </td>
                 </tr>
               ))
@@ -88,13 +88,13 @@ export default function ExpenseList({ refreshTrigger }) {
 
       {/* Delete Confirmation Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full">
-            <h3 className="text-lg font-bold text-slate-900 mb-2">Delete Expense?</h3>
-            <p className="text-slate-600 mb-6">Are you sure you want to delete this expense? This cannot be undone.</p>
+        <div className="fixed inset-0 bg-[#171326]/35 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-fintech-card border border-[#E8E5F0] dark:border-white/10 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 className="text-lg font-bold text-[#171326] dark:text-white mb-2">Delete Expense?</h3>
+            <p className="text-[#6B667A] dark:text-fintech-muted mb-6">Are you sure you want to delete this expense? This cannot be undone.</p>
             <div className="flex justify-end space-x-3">
-              <button onClick={() => setShowModal(false)} className="px-4 py-2 bg-slate-200 text-slate-800 rounded hover:bg-slate-300">Cancel</button>
-              <button onClick={handleDelete} className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Yes, Delete</button>
+              <button onClick={() => setShowModal(false)} className="px-4 py-2 bg-[#F5F6FA] border border-[#E8E5F0] text-[#171326] rounded-xl hover:bg-[#F8F7FF]">Cancel</button>
+              <button onClick={handleDelete} className="px-4 py-2 bg-[#DC2626] text-white rounded-xl hover:bg-red-700">Yes, Delete</button>
             </div>
           </div>
         </div>

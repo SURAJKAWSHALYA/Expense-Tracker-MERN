@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Transaction = require('../models/Transaction');
 const Category = require('../models/Category');
 
@@ -54,7 +55,7 @@ const getTransactions = async (req, res) => {
     try {
         const { limit, page = 1, type, category, startDate, endDate, search, sortBy = 'date', sortOrder = 'desc', paymentMethod } = req.query;
         
-        let queryObj = { user: req.user.id };
+        let queryObj = { user: req.user._id || new mongoose.Types.ObjectId(req.user.id) };
 
         // Filters
         if (type) queryObj.type = type;
@@ -89,7 +90,7 @@ const getTransactions = async (req, res) => {
         // Specific category filter (if category ID is passed directly)
         if (category && category !== 'All' && category !== '') {
              if (category.match(/^[0-9a-fA-F]{24}$/)) {
-                 queryObj.category = category;
+                 queryObj.category = new mongoose.Types.ObjectId(category);
              } else {
                  // if name is passed
                  const catDoc = await Category.findOne({ name: category, user: req.user.id });

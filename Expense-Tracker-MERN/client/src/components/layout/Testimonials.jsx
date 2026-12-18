@@ -16,7 +16,7 @@ const testimonials = [
     name: 'Marcus Williams',
     role: 'Startup Founder',
     avatar: 'MW',
-    avatarBg: 'from-indigo-400 to-violet-500',
+    avatarBg: 'from-[#6D4AFF] to-[#8B5CF6]',
     rating: 5,
     quote:
       `We use ${BRAND.name} across our entire team to track expenses and manage cash flow. It's the most intuitive finance tool we've ever used. Absolutely love it.`,
@@ -53,11 +53,11 @@ export default function Testimonials() {
       className="mx-auto w-full max-w-7xl px-6 pb-24 md:px-8"
     >
       <motion.div variants={cardVariants} className="mb-14 text-center">
-        <p className="text-sm uppercase tracking-[0.26em] text-indigo-600 dark:text-yellow-400 transition-colors">Loved by users</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl transition-colors">
+        <p className="text-sm uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400 transition-colors">Loved by users</p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#171326] dark:text-white sm:text-4xl transition-colors">
           Real stories, real results
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-slate-700 dark:text-slate-300 transition-colors">
+        <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-[#6B667A] dark:text-slate-300 transition-colors">
           Join over 500,000 people who've taken control of their money with {BRAND.name}.
         </p>
       </motion.div>
@@ -68,15 +68,15 @@ export default function Testimonials() {
             key={t.name}
             variants={cardVariants}
             whileHover={{ y: -6, transition: { duration: 0.25 } }}
-            className="flex flex-col gap-6 rounded-[28px] border border-indigo-200 dark:border-white/10 bg-indigo-50/70 dark:bg-slate-900/40 p-8 shadow-[0_24px_60px_rgba(79,70,229,0.08)] dark:shadow-2xl backdrop-blur-md transition-colors duration-300"
+            className="flex flex-col gap-6 rounded-[28px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/40 p-8 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-2xl backdrop-blur-md transition-colors duration-300"
           >
             <div className="flex gap-0.5">
               {Array.from({ length: t.rating }).map((_, i) => (
-                <Star key={i} size={14} className="fill-indigo-400 text-indigo-400 dark:fill-yellow-400 dark:text-yellow-400 transition-colors" />
+                <Star key={i} size={14} className="fill-[#FACC15] text-[#FACC15] dark:fill-yellow-400 dark:text-yellow-400 transition-colors" />
               ))}
             </div>
 
-            <blockquote className="flex-1 text-base leading-7 text-slate-700 dark:text-slate-300 transition-colors">
+            <blockquote className="flex-1 text-base leading-7 text-[#6B667A] dark:text-slate-300 transition-colors">
               &ldquo;{t.quote}&rdquo;
             </blockquote>
 
@@ -85,8 +85,8 @@ export default function Testimonials() {
                 {t.avatar}
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-950 dark:text-white transition-colors">{t.name}</p>
-                <p className="text-xs text-slate-700 dark:text-slate-400 transition-colors">{t.role}</p>
+                <p className="text-sm font-semibold text-[#171326] dark:text-white transition-colors">{t.name}</p>
+                <p className="text-xs text-[#6B667A] dark:text-slate-400 transition-colors">{t.role}</p>
               </div>
             </div>
           </motion.div>

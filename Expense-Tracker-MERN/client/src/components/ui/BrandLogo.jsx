@@ -36,19 +36,19 @@ const SIZE_CLASSES = {
 
 const SURFACE_CLASSES = {
   auto: {
-    main: 'text-slate-950 dark:text-white',
+    main: 'text-[#171326] dark:text-white',
     region: 'text-amber-500 dark:text-yellow-400',
-    tagline: 'text-slate-500 dark:text-slate-400',
+    tagline: 'text-[#6B667A] dark:text-slate-400',
   },
   dark: {
     main: 'text-white',
     region: 'text-yellow-400',
-    tagline: 'text-indigo-200/80 dark:text-fintech-muted',
+    tagline: 'text-[#F0EBFF]/80 dark:text-fintech-muted',
   },
   light: {
-    main: 'text-slate-950',
+    main: 'text-[#171326]',
     region: 'text-amber-500',
-    tagline: 'text-slate-500',
+    tagline: 'text-[#6B667A]',
   },
 };
 
@@ -69,7 +69,7 @@ export default function BrandLogo({
       <span
         className={clsx(
           'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#0c0918] px-3 py-2 select-none',
-          'shadow-lg shadow-indigo-950/20 dark:shadow-black/40',
+          'shadow-lg shadow-[#6D4AFF]/15 dark:shadow-black/40',
           'ring-1 ring-slate-900/10 dark:ring-white/10',
           sizes.full,
           className
@@ -90,7 +90,7 @@ export default function BrandLogo({
       <span
         className={clsx(
           'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22%] bg-[#0c0918]',
-          'shadow-md shadow-indigo-950/25 dark:shadow-violet-500/20',
+          'shadow-md shadow-[#6D4AFF]/15 dark:shadow-violet-500/20',
           'ring-1 ring-amber-500/45 dark:ring-white/15',
           sizes.icon,
           iconClassName

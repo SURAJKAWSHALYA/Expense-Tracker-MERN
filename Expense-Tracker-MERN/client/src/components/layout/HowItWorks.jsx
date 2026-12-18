@@ -49,34 +49,34 @@ export default function HowItWorks() {
       variants={containerVariants}
       className="mx-auto w-full max-w-7xl px-6 pb-24 md:px-8"
     >
-      <div className="rounded-[32px] border border-indigo-200 dark:border-white/10 bg-indigo-50/70 dark:bg-slate-900/40 p-10 shadow-[0_45px_100px_rgba(79,70,229,0.08)] dark:shadow-2xl backdrop-blur-md sm:p-14 transition-colors duration-300">
+      <div className="rounded-[32px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/40 p-10 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-2xl backdrop-blur-md sm:p-14 transition-colors duration-300">
         <motion.div variants={itemVariants} className="mb-14 text-center">
-          <p className="text-sm uppercase tracking-[0.26em] text-indigo-600 dark:text-yellow-400 transition-colors">Simple process</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl transition-colors">
+          <p className="text-sm uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400 transition-colors">Simple process</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#171326] dark:text-white sm:text-4xl transition-colors">
             Up and running in minutes
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-slate-700 dark:text-slate-300 transition-colors">
+          <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-[#6B667A] dark:text-slate-300 transition-colors">
             Four simple steps separate you from complete financial clarity.
           </p>
         </motion.div>
 
         <div className="relative grid gap-8 lg:grid-cols-4">
-          <div className="absolute top-8 left-0 right-0 hidden h-px bg-gradient-to-r from-transparent via-indigo-200 dark:via-white/20 to-transparent lg:block transition-colors" style={{ top: '2.75rem' }} />
+          <div className="absolute top-8 left-0 right-0 hidden h-px bg-gradient-to-r from-transparent via-[#E8E5F0] dark:via-white/20 to-transparent lg:block transition-colors" style={{ top: '2.75rem' }} />
 
           {steps.map((step) => {
             const Icon = step.icon;
             return (
               <motion.div key={step.step} variants={itemVariants} className="relative flex flex-col items-center gap-5 text-center">
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-fuchsia-500 dark:to-cyan-500 text-white shadow-lg dark:shadow-lg z-10 transition-colors">
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6D4AFF] to-[#8B5CF6] dark:from-fuchsia-500 dark:to-cyan-500 text-white shadow-lg shadow-[#6D4AFF]/20 dark:shadow-lg z-10 transition-colors">
                   <Icon size={22} />
-                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-50/80 dark:bg-slate-950 border border-transparent dark:border-white/20 text-[10px] font-bold text-indigo-600 dark:text-yellow-400 shadow-sm transition-colors">
+                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#FACC15] dark:bg-slate-950 border border-white dark:border-white/20 text-[10px] font-bold text-[#171326] dark:text-yellow-400 shadow-sm transition-colors">
                     {step.step.replace('0', '')}
                   </span>
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-slate-950 dark:text-white transition-colors">{step.title}</h3>
-                  <p className="text-sm leading-6 text-slate-700 dark:text-slate-300 transition-colors">{step.description}</p>
+                  <h3 className="text-lg font-semibold text-[#171326] dark:text-white transition-colors">{step.title}</h3>
+                  <p className="text-sm leading-6 text-[#6B667A] dark:text-slate-300 transition-colors">{step.description}</p>
                 </div>
               </motion.div>
             );

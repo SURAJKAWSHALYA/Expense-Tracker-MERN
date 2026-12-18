@@ -25,16 +25,7 @@ import UserAvatar from '../components/ui/UserAvatar';
 import { useAuth } from '../context/AuthContext';
 import authService from '../services/authService';
 import { validateAvatarFile } from '../utils/avatar';
-
-const CURRENCY_OPTIONS = [
-  { value: 'LKR', label: 'LKR — Sri Lankan Rupee' },
-  { value: 'USD', label: 'USD — US Dollar' },
-  { value: 'EUR', label: 'EUR — Euro' },
-  { value: 'GBP', label: 'GBP — British Pound' },
-  { value: 'AUD', label: 'AUD — Australian Dollar' },
-  { value: 'INR', label: 'INR — Indian Rupee' },
-  { value: 'SGD', label: 'SGD — Singapore Dollar' }
-];
+import { CURRENCY_OPTIONS } from '../utils/currency';
 
 const PROVIDER_LABELS = {
   local: 'Local (Email & Password)',
@@ -378,10 +369,10 @@ export default function Profile() {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">
               Profile &amp; Security
             </h1>
-            <p className="mt-1 text-slate-600 dark:text-fintech-muted">
+            <p className="mt-1 text-[#6B667A] dark:text-fintech-muted">
               Manage your personal information, profile picture, and account security.
             </p>
           </div>
@@ -425,17 +416,17 @@ export default function Profile() {
 
         {pageLoading && !profile ? (
           <div className="space-y-6">
-            <div className="h-44 rounded-[24px] bg-white dark:bg-fintech-card/80 animate-pulse border border-slate-200 dark:border-white/5" />
+            <div className="h-44 rounded-[24px] bg-white dark:bg-fintech-card/80 animate-pulse border border-[#E8E5F0] dark:border-white/5" />
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              <div className="h-96 rounded-[24px] bg-white dark:bg-fintech-card/80 animate-pulse border border-slate-200 dark:border-white/5" />
-              <div className="h-96 rounded-[24px] bg-white dark:bg-fintech-card/80 animate-pulse border border-slate-200 dark:border-white/5" />
-              <div className="h-96 rounded-[24px] bg-white dark:bg-fintech-card/80 animate-pulse border border-slate-200 dark:border-white/5" />
+              <div className="h-96 rounded-[24px] bg-white dark:bg-fintech-card/80 animate-pulse border border-[#E8E5F0] dark:border-white/5" />
+              <div className="h-96 rounded-[24px] bg-white dark:bg-fintech-card/80 animate-pulse border border-[#E8E5F0] dark:border-white/5" />
+              <div className="h-96 rounded-[24px] bg-white dark:bg-fintech-card/80 animate-pulse border border-[#E8E5F0] dark:border-white/5" />
             </div>
           </div>
         ) : (
           <>
             {/* Top Profile Summary Hero Card */}
-            <div className="bg-white dark:bg-fintech-card/80 backdrop-blur-xl rounded-[24px] p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-white/10">
+            <div className="bg-white dark:bg-fintech-card/80 backdrop-blur-xl rounded-[24px] p-6 sm:p-8 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-glass border border-[#E8E5F0] dark:border-white/10">
               <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
                 {/* Avatar Display with Quick Camera Trigger */}
                 <div className="relative group shrink-0">
@@ -443,13 +434,13 @@ export default function Profile() {
                     user={previewUserObj}
                     src={displayedAvatarSrc}
                     size="xl"
-                    className="ring-4 ring-indigo-50 dark:ring-white/10 shadow-lg"
+                    className="ring-4 ring-[#F0EBFF] dark:ring-white/10 shadow-lg"
                   />
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     title="Upload profile picture"
-                    className="absolute -bottom-1 -right-1 h-9 w-9 rounded-full bg-indigo-600 hover:bg-indigo-500 dark:bg-fintech-accent dark:hover:bg-lime-300 text-white dark:text-fintech-dark flex items-center justify-center shadow-lg border-2 border-white dark:border-fintech-card transition-transform hover:scale-105"
+                    className="absolute -bottom-1 -right-1 h-9 w-9 rounded-full bg-[#6D4AFF] hover:bg-[#5B38EB] dark:bg-fintech-accent dark:hover:bg-lime-300 text-white dark:text-fintech-dark flex items-center justify-center shadow-lg border-2 border-white dark:border-fintech-card transition-transform hover:scale-105"
                   >
                     <Camera size={16} />
                   </button>
@@ -465,38 +456,44 @@ export default function Profile() {
                 {/* User Summary Info */}
                 <div className="flex-1 text-center md:text-left min-w-0">
                   <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white truncate">
+                    <h2 className="text-2xl font-bold text-[#171326] dark:text-white truncate">
                       {profile?.fullName || profile?.name || 'User'}
                     </h2>
 
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
                         profile?.isVerified
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
-                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/20'
+                          ? 'bg-[#F0FDF4] text-[#16A34A] dark:bg-emerald-500/15 dark:text-emerald-400 border border-[#16A34A]/20 dark:border-emerald-500/20'
+                          : 'bg-[#FEF9C3] text-[#D97706] dark:bg-amber-500/15 dark:text-amber-400 border border-[#D97706]/20 dark:border-amber-500/20'
                       }`}
                     >
                       <ShieldCheck size={13} />
                       {profile?.isVerified ? 'Verified Account' : 'Pending Verification'}
                     </span>
 
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-fintech-primary/20 dark:text-indigo-200 border border-indigo-200/70 dark:border-fintech-primary/30 capitalize">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-indigo-200 border border-[#6D4AFF]/20 dark:border-fintech-primary/30 capitalize">
                       {authProvider} Sign-In
                     </span>
+
+                    {(profile?.isDemo || profile?.accountType === 'demo') && (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300/80 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30">
+                        DEMO Account
+                      </span>
+                    )}
                   </div>
 
-                  <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 flex items-center justify-center md:justify-start gap-2 break-all">
-                    <Mail size={14} className="text-slate-400 shrink-0" />
+                  <p className="mt-1.5 text-sm text-[#6B667A] dark:text-slate-300 flex items-center justify-center md:justify-start gap-2 break-all">
+                    <Mail size={14} className="text-[#9691A3] shrink-0" />
                     {profile?.email || 'No email available'}
                   </p>
 
                   {profile?.bio && (
-                    <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
+                    <p className="mt-3 text-sm text-[#6B667A] dark:text-slate-300 max-w-2xl">
                       {profile.bio}
                     </p>
                   )}
 
-                  <div className="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-slate-500 dark:text-fintech-muted">
+                  <div className="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-[#6B667A] dark:text-fintech-muted">
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar size={14} />
                       Member since {formatMemberDate(profile?.createdAt)}
@@ -515,7 +512,7 @@ export default function Profile() {
 
                   {/* Quick Avatar Controls & Unsaved Preview Indicator */}
                   {(avatarPreviewUrl || pendingRemoveAvatar) && (
-                    <p className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold">
+                    <p className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#FEF9C3] text-[#D97706] dark:bg-amber-500/15 dark:text-amber-300 text-xs font-semibold">
                       {avatarPreviewUrl
                         ? 'Preview ready — click "Save Changes" below to apply your new picture.'
                         : 'Profile picture marked for removal — click "Save Changes" to confirm.'}
@@ -528,13 +525,13 @@ export default function Profile() {
             {/* Main Content Grid - Full Page 3 Columns on XL */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
               {/* Column 1: Edit Profile & Profile Picture Management */}
-              <div className="bg-white dark:bg-fintech-card/80 backdrop-blur-xl rounded-[24px] p-6 sm:p-7 shadow-sm border border-slate-200 dark:border-white/10 space-y-6 flex flex-col">
-                <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-4">
+              <div className="bg-white dark:bg-fintech-card/80 backdrop-blur-xl rounded-[24px] p-6 sm:p-7 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-glass border border-[#E8E5F0] dark:border-white/10 space-y-6 flex flex-col">
+                <div className="flex items-center justify-between border-b border-[#E8E5F0] dark:border-white/10 pb-4">
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-lg font-bold text-[#171326] dark:text-white">
                       {isEditing ? 'Edit Profile' : 'Personal Information'}
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-fintech-muted mt-0.5">
+                    <p className="text-xs text-[#6B667A] dark:text-fintech-muted mt-0.5">
                       {isEditing
                         ? 'Update your details and preview your profile picture before saving.'
                         : 'Your personal details and preferences.'}
@@ -544,7 +541,7 @@ export default function Profile() {
                     <button
                       type="button"
                       onClick={handleStartEdit}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 dark:text-fintech-accent dark:bg-white/5 dark:hover:bg-white/10 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#6D4AFF] bg-[#F0EBFF] hover:bg-[#E5DCFF] dark:text-fintech-accent dark:bg-white/5 dark:hover:bg-white/10 transition-colors"
                     >
                       <Edit3 size={14} />
                       Edit
@@ -568,8 +565,8 @@ export default function Profile() {
                       }}
                       className={`rounded-2xl border-2 border-dashed p-4 transition-colors ${
                         dragActive
-                          ? 'border-indigo-500 bg-indigo-50/70 dark:border-fintech-accent dark:bg-fintech-accent/5'
-                          : 'border-slate-200 dark:border-white/15 bg-slate-50/70 dark:bg-white/[0.03]'
+                          ? 'border-[#6D4AFF] bg-[#F0EBFF]/70 dark:border-fintech-accent dark:bg-fintech-accent/5'
+                          : 'border-[#E8E5F0] dark:border-white/15 bg-[#F8F7FF] dark:bg-white/[0.03]'
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -579,17 +576,17 @@ export default function Profile() {
                           size="lg"
                         />
                         <div className="flex-1 text-center sm:text-left">
-                          <p className="text-sm font-semibold text-slate-800 dark:text-white">
+                          <p className="text-sm font-semibold text-[#171326] dark:text-white">
                             Profile Picture
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-fintech-muted mt-0.5">
+                          <p className="text-xs text-[#6B667A] dark:text-fintech-muted mt-0.5">
                             JPG, PNG, or WebP up to 2 MB. Drag &amp; drop or choose a file.
                           </p>
                           <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2">
                             <button
                               type="button"
                               onClick={() => fileInputRef.current?.click()}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 dark:bg-fintech-primary dark:hover:bg-fintech-primary/90 transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#6D4AFF] text-white hover:bg-[#5B38EB] dark:bg-fintech-primary dark:hover:bg-fintech-primary/90 transition-colors"
                             >
                               <Upload size={13} />
                               {hasExistingOrPreviewAvatar ? 'Change Picture' : 'Upload Picture'}
@@ -598,7 +595,7 @@ export default function Profile() {
                               <button
                                 type="button"
                                 onClick={handleMarkRemoveAvatar}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 dark:text-red-400 dark:bg-red-500/10 dark:hover:bg-red-500/20 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#DC2626] bg-red-50 hover:bg-red-100 dark:text-red-400 dark:bg-red-500/10 dark:hover:bg-red-500/20 transition-colors"
                               >
                                 <Trash2 size={13} />
                                 Remove
@@ -608,7 +605,7 @@ export default function Profile() {
                         </div>
                       </div>
                       {avatarError && (
-                        <p className="mt-2.5 text-xs text-red-500 dark:text-red-400 flex items-center gap-1.5">
+                        <p className="mt-2.5 text-xs text-[#DC2626] dark:text-red-400 flex items-center gap-1.5">
                           <AlertCircle size={13} />
                           {avatarError}
                         </p>
@@ -656,7 +653,7 @@ export default function Profile() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="currency"
-                        className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                        className="text-sm font-medium text-[#171326] dark:text-slate-300"
                       >
                         Preferred Currency
                       </label>
@@ -665,10 +662,10 @@ export default function Profile() {
                         name="currency"
                         value={formData.currency}
                         onChange={(e) => setFormData((prev) => ({ ...prev, currency: e.target.value }))}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 dark:border-white/10 dark:bg-slate-900/50 dark:text-white dark:focus:border-yellow-400 dark:focus:ring-yellow-400/20"
+                        className="w-full rounded-xl border border-[#E8E5F0] bg-white px-4 py-3 text-sm text-[#171326] outline-none focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:border-white/10 dark:bg-slate-900/50 dark:text-white dark:focus:border-yellow-400 dark:focus:ring-yellow-400/20"
                       >
                         {CURRENCY_OPTIONS.map((c) => (
-                          <option key={c.value} value={c.value} className="text-slate-900">
+                          <option key={c.value} value={c.value} className="text-[#171326]">
                             {c.label}
                           </option>
                         ))}
@@ -679,11 +676,11 @@ export default function Profile() {
                       <div className="flex justify-between items-center">
                         <label
                           htmlFor="bio"
-                          className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                          className="text-sm font-medium text-[#171326] dark:text-slate-300"
                         >
                           Bio
                         </label>
-                        <span className="text-[11px] text-slate-400 dark:text-fintech-muted">
+                        <span className="text-[11px] text-[#9691A3] dark:text-fintech-muted">
                           {formData.bio.length}/200
                         </span>
                       </div>
@@ -698,10 +695,10 @@ export default function Profile() {
                           if (formErrors.bio) setFormErrors((prev) => ({ ...prev, bio: '' }));
                         }}
                         placeholder="A short note about your financial goals..."
-                        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 dark:border-white/10 dark:bg-slate-900/50 dark:text-white dark:focus:border-yellow-400 dark:focus:ring-yellow-400/20 resize-none"
+                        className="w-full rounded-xl border border-[#E8E5F0] bg-white px-4 py-3 text-sm text-[#171326] placeholder:text-[#9691A3] outline-none focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:border-white/10 dark:bg-slate-900/50 dark:text-white dark:focus:border-yellow-400 dark:focus:ring-yellow-400/20 resize-none"
                       />
                       {formErrors.bio && (
-                        <p className="text-xs text-red-500 dark:text-red-400">{formErrors.bio}</p>
+                        <p className="text-xs text-[#DC2626] dark:text-red-400">{formErrors.bio}</p>
                       )}
                     </div>
 
@@ -730,59 +727,59 @@ export default function Profile() {
                 ) : (
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/5 p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-fintech-muted flex items-center gap-1.5">
+                      <div className="rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B667A] dark:text-fintech-muted flex items-center gap-1.5">
                           <UserIcon size={12} /> Full Name
                         </p>
-                        <p className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+                        <p className="mt-1.5 text-sm font-semibold text-[#171326] dark:text-white">
                           {profile?.fullName || 'Not set'}
                         </p>
                       </div>
 
-                      <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/5 p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-fintech-muted flex items-center gap-1.5">
+                      <div className="rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B667A] dark:text-fintech-muted flex items-center gap-1.5">
                           <Phone size={12} /> Phone
                         </p>
-                        <p className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+                        <p className="mt-1.5 text-sm font-semibold text-[#171326] dark:text-white">
                           {profile?.phone || 'Not provided'}
                         </p>
                       </div>
 
-                      <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/5 p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-fintech-muted flex items-center gap-1.5">
+                      <div className="rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B667A] dark:text-fintech-muted flex items-center gap-1.5">
                           <MapPin size={12} /> Location
                         </p>
-                        <p className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+                        <p className="mt-1.5 text-sm font-semibold text-[#171326] dark:text-white">
                           {profile?.location || 'Not provided'}
                         </p>
                       </div>
 
-                      <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/5 p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-fintech-muted flex items-center gap-1.5">
+                      <div className="rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B667A] dark:text-fintech-muted flex items-center gap-1.5">
                           <Coins size={12} /> Currency
                         </p>
-                        <p className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+                        <p className="mt-1.5 text-sm font-semibold text-[#171326] dark:text-white">
                           {profile?.currency || 'LKR'}
                         </p>
                       </div>
                     </div>
 
-                    <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/5 p-4">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-fintech-muted">
+                    <div className="rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B667A] dark:text-fintech-muted">
                         Bio
                       </p>
-                      <p className="mt-1.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <p className="mt-1.5 text-sm text-[#6B667A] dark:text-slate-300 leading-relaxed">
                         {profile?.bio || 'No bio added yet. Click Edit to add a short personal note.'}
                       </p>
                     </div>
 
                     {/* Direct Profile Picture Actions in View Mode */}
-                    <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/5 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div className="rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
                       <div className="text-center sm:text-left">
-                        <p className="text-sm font-semibold text-slate-800 dark:text-white">
+                        <p className="text-sm font-semibold text-[#171326] dark:text-white">
                           Profile Photo
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-fintech-muted">
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted">
                           JPG, PNG, or WebP up to 2 MB.
                         </p>
                       </div>
@@ -790,7 +787,7 @@ export default function Profile() {
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 dark:bg-fintech-primary dark:hover:bg-fintech-primary/90 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#6D4AFF] text-white hover:bg-[#5B38EB] dark:bg-fintech-primary dark:hover:bg-fintech-primary/90 transition-colors"
                         >
                           <Camera size={14} />
                           {profile?.profilePicture ? 'Change Photo' : 'Upload Photo'}
@@ -799,7 +796,7 @@ export default function Profile() {
                           <button
                             type="button"
                             onClick={handleMarkRemoveAvatar}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 dark:text-red-400 dark:bg-red-500/10 dark:hover:bg-red-500/20 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#DC2626] bg-red-50 hover:bg-red-100 dark:text-red-400 dark:bg-red-500/10 dark:hover:bg-red-500/20 transition-colors"
                           >
                             <Trash2 size={14} />
                             Remove
@@ -809,7 +806,7 @@ export default function Profile() {
                     </div>
 
                     {avatarError && (
-                      <p className="text-xs text-red-500 dark:text-red-400 flex items-center gap-1.5">
+                      <p className="text-xs text-[#DC2626] dark:text-red-400 flex items-center gap-1.5">
                         <AlertCircle size={14} />
                         {avatarError}
                       </p>
@@ -819,56 +816,70 @@ export default function Profile() {
               </div>
 
               {/* Column 2: Account Information */}
-              <div className="bg-white dark:bg-fintech-card/80 backdrop-blur-xl rounded-[24px] p-6 sm:p-7 shadow-sm border border-slate-200 dark:border-white/10 flex flex-col justify-between">
+              <div className="bg-white dark:bg-fintech-card/80 backdrop-blur-xl rounded-[24px] p-6 sm:p-7 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-glass border border-[#E8E5F0] dark:border-white/10 flex flex-col justify-between">
                 <div>
-                  <div className="border-b border-slate-100 dark:border-white/10 pb-4 mb-5">
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  <div className="border-b border-[#E8E5F0] dark:border-white/10 pb-4 mb-5">
+                    <h3 className="text-lg font-bold text-[#171326] dark:text-white">
                       Account Information
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-fintech-muted mt-0.5">
+                    <p className="text-xs text-[#6B667A] dark:text-fintech-muted mt-0.5">
                       Verified identity and authentication metadata.
                     </p>
                   </div>
 
-                  <dl className="divide-y divide-slate-100 dark:divide-white/5 text-sm">
+                  <dl className="divide-y divide-[#E8E5F0] dark:divide-white/5 text-sm">
                     <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <dt className="text-slate-500 dark:text-fintech-muted font-medium">Name</dt>
-                      <dd className="font-semibold text-slate-900 dark:text-white">
+                      <dt className="text-[#6B667A] dark:text-fintech-muted font-medium">Name</dt>
+                      <dd className="font-semibold text-[#171326] dark:text-white">
                         {profile?.fullName || 'N/A'}
                       </dd>
                     </div>
                     <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <dt className="text-slate-500 dark:text-fintech-muted font-medium">Email</dt>
-                      <dd className="font-semibold text-slate-900 dark:text-white break-all">
+                      <dt className="text-[#6B667A] dark:text-fintech-muted font-medium">Email</dt>
+                      <dd className="font-semibold text-[#171326] dark:text-white break-all">
                         {profile?.email || 'N/A'}
                       </dd>
                     </div>
                     <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <dt className="text-slate-500 dark:text-fintech-muted font-medium">
+                      <dt className="text-[#6B667A] dark:text-fintech-muted font-medium">
                         Account Created
                       </dt>
-                      <dd className="font-semibold text-slate-900 dark:text-white">
+                      <dd className="font-semibold text-[#171326] dark:text-white">
                         {formatMemberDate(profile?.createdAt)}
                       </dd>
                     </div>
                     <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <dt className="text-slate-500 dark:text-fintech-muted font-medium">
+                      <dt className="text-[#6B667A] dark:text-fintech-muted font-medium">
                         Login Provider
                       </dt>
-                      <dd className="font-semibold text-slate-900 dark:text-white">
+                      <dd className="font-semibold text-[#171326] dark:text-white">
                         {PROVIDER_LABELS[authProvider] || authProvider}
                       </dd>
                     </div>
                     <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <dt className="text-slate-500 dark:text-fintech-muted font-medium">
+                      <dt className="text-[#6B667A] dark:text-fintech-muted font-medium">
+                        Account Type
+                      </dt>
+                      <dd className="font-semibold text-[#171326] dark:text-white">
+                        {profile?.isDemo || profile?.accountType === 'demo' ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                            DEMO Account
+                          </span>
+                        ) : (
+                          'Standard Account'
+                        )}
+                      </dd>
+                    </div>
+                    <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                      <dt className="text-[#6B667A] dark:text-fintech-muted font-medium">
                         Account Status
                       </dt>
                       <dd>
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
                             profile?.isVerified
-                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                              : 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                              ? 'bg-[#F0FDF4] text-[#16A34A] dark:bg-emerald-500/15 dark:text-emerald-400'
+                              : 'bg-[#FEF9C3] text-[#D97706] dark:bg-amber-500/15 dark:text-amber-400'
                           }`}
                         >
                           {profile?.isVerified ? 'Verified' : 'Unverified'}
@@ -878,12 +889,12 @@ export default function Profile() {
                   </dl>
                 </div>
 
-                <div className="mt-6 rounded-2xl bg-indigo-50/70 dark:bg-white/[0.04] border border-indigo-100 dark:border-white/5 p-4">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-fintech-accent">
+                <div className="mt-6 rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-fintech-accent">
                     <ShieldCheck size={14} />
                     Account Protection
                   </div>
-                  <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="mt-1.5 text-xs text-[#6B667A] dark:text-slate-300 leading-relaxed">
                     Your profile data and financial records are isolated to your authenticated
                     account and protected by JWT session validation.
                   </p>
@@ -891,16 +902,16 @@ export default function Profile() {
               </div>
 
               {/* Column 3: Security & Password */}
-              <div className="md:col-span-2 xl:col-span-1 bg-white dark:bg-fintech-card/80 backdrop-blur-xl rounded-[24px] p-6 sm:p-7 shadow-sm border border-slate-200 dark:border-white/10">
-                  <div className="flex items-start gap-3 border-b border-slate-100 dark:border-white/10 pb-4 mb-5">
-                    <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 dark:bg-fintech-primary/20 dark:text-fintech-accent shrink-0">
+              <div className="md:col-span-2 xl:col-span-1 bg-white dark:bg-fintech-card/80 backdrop-blur-xl rounded-[24px] p-6 sm:p-7 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-glass border border-[#E8E5F0] dark:border-white/10">
+                  <div className="flex items-start gap-3 border-b border-[#E8E5F0] dark:border-white/10 pb-4 mb-5">
+                    <div className="p-2.5 rounded-xl bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-fintech-accent shrink-0">
                       <KeyRound size={20} />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                      <h3 className="text-lg font-bold text-[#171326] dark:text-white">
                         Security &amp; Password
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-fintech-muted mt-0.5">
+                      <p className="text-xs text-[#6B667A] dark:text-fintech-muted mt-0.5">
                         Keep your account credentials secure.
                       </p>
                     </div>
@@ -1003,12 +1014,12 @@ export default function Profile() {
                       </Button>
                     </form>
                   ) : (
-                    <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 p-5 space-y-2">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-white">
-                        <Lock size={16} className="text-indigo-600 dark:text-fintech-accent shrink-0" />
+                    <div className="rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/10 p-5 space-y-2">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-[#171326] dark:text-white">
+                        <Lock size={16} className="text-[#6D4AFF] dark:text-fintech-accent shrink-0" />
                         Managed by {authProvider === 'google' ? 'Google' : 'Apple'}
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#6B667A] dark:text-slate-300 leading-relaxed">
                         You signed in with{' '}
                         <span className="font-semibold capitalize">{authProvider}</span>. Password
                         changes are disabled here because your login credentials and security

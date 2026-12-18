@@ -2,42 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ck-bg-app: #F5F6FA;
+  --ck-bg-sidebar: #FFFFFF;
+  --ck-bg-header: #FFFFFF;
+  --ck-bg-card: #FFFFFF;
+  --ck-bg-card-secondary: #F8F7FF;
+  --ck-border-card: #E8E5F0;
+  --ck-primary: #6D4AFF;
+  --ck-secondary: #8B5CF6;
+  --ck-primary-soft: #F0EBFF;
+  --ck-yellow: #FACC15;
+  --ck-lime: #84CC16;
+  --ck-text-primary: #171326;
+  --ck-text-secondary: #6B667A;
+  --ck-text-muted: #9691A3;
+  --ck-text-disabled: #B8B4C2;
+  --ck-success: #16A34A;
+  --ck-warning: #D97706;
+  --ck-danger: #DC2626;
+  --ck-info: #2563EB;
+}
+
 html {
   scroll-behavior: smooth;
-  /* Default to dark mode colors for scrollbars etc */
   color-scheme: light;
 }
 
 html.dark {
   color-scheme: dark;
+  --ck-bg-app: #0d0714;
+  --ck-bg-sidebar: #0d0714;
+  --ck-bg-header: #0d0714;
+  --ck-bg-card: #160d24;
+  --ck-bg-card-secondary: rgba(255, 255, 255, 0.05);
+  --ck-border-card: rgba(255, 255, 255, 0.08);
+  --ck-primary: #8b5cf6;
+  --ck-lime: #b2ff05;
+  --ck-text-primary: #ffffff;
+  --ck-text-secondary: #cbd5e1;
+  --ck-text-muted: #8b8599;
 }
 
 body {
   min-height: 100vh;
-  @apply bg-surface text-slate-900 transition-colors duration-300;
+  background-color: var(--ck-bg-app);
+  color: var(--ck-text-primary);
+  @apply transition-colors duration-300;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   overflow-x: hidden;
+}
+
+/* Subtle lavender atmospheric depth for Light Mode */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 16% 18%, rgba(109, 74, 255, 0.05), transparent 34%),
+    radial-gradient(circle at 84% 78%, rgba(250, 204, 21, 0.04), transparent 32%);
+  opacity: 1;
+  pointer-events: none;
+  z-index: -1;
 }
 
 html.dark body {
   @apply bg-fintech-dark text-fintech-text;
 }
 
-/* Base glowing background for dark mode only */
+/* Base glowing background for dark mode */
 html.dark body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
   background-image: 
     radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.1), transparent 25%), 
     radial-gradient(circle at 80% 70%, rgba(178, 255, 5, 0.05), transparent 25%);
-  opacity: 1;
-  pointer-events: none;
-  z-index: -1;
 }
 
 .glass-card {
-  @apply bg-fintech-card/80 backdrop-blur-xl border border-white/5 rounded-3xl shadow-glass;
+  @apply bg-white border border-[#E8E5F0] rounded-3xl shadow-[0_8px_28px_rgba(23,19,38,0.045)] transition-colors duration-300;
+}
+
+html.dark .glass-card {
+  @apply bg-fintech-card/80 backdrop-blur-xl border-white/5 shadow-glass;
 }
 
 /* Custom Scrollbar */
@@ -49,9 +94,16 @@ html.dark body::before {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-white/10 rounded-full;
+  @apply bg-[#D7D2E5] rounded-full;
 }
 ::-webkit-scrollbar-thumb:hover {
+  @apply bg-[#8B5CF6]/60;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  @apply bg-white/10 rounded-full;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
   @apply bg-white/20;
 }
 
@@ -60,7 +112,7 @@ html.dark body::before {
 }
 
 ::selection {
-  @apply bg-indigo-500/30 text-indigo-900;
+  @apply bg-[#F0EBFF] text-[#6D4AFF];
 }
 
 html.dark ::selection {

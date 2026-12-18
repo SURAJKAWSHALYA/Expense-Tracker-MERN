@@ -84,19 +84,19 @@ export default function VerifyEmail() {
         className="flex flex-col gap-4"
       >
         {message && (
-          <motion.div variants={itemVariants} className="p-3 text-sm text-green-700 bg-green-100 dark:bg-green-900/30 dark:text-green-400 rounded-lg">
+          <motion.div variants={itemVariants} className="p-3 text-sm text-[#16A34A] bg-[#F0FDF4] dark:bg-green-900/30 dark:text-green-400 rounded-lg">
             {message}
           </motion.div>
         )}
         
         {error && (
-          <motion.div variants={itemVariants} className="p-3 text-sm text-red-700 bg-red-100 dark:bg-red-900/30 dark:text-red-400 rounded-lg">
+          <motion.div variants={itemVariants} className="p-3 text-sm text-[#DC2626] bg-[#FEF2F2] dark:bg-red-900/30 dark:text-red-400 rounded-lg">
             {error}
           </motion.div>
         )}
 
         {!email && (
-          <motion.div variants={itemVariants} className="p-3 text-sm text-amber-700 bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 rounded-lg">
+          <motion.div variants={itemVariants} className="p-3 text-sm text-[#D97706] bg-[#FEF9C3] dark:bg-amber-900/30 dark:text-amber-400 rounded-lg">
             Please register first to verify an email address.
             <Link to="/register" className="ml-2 font-semibold underline">Go to register</Link>
           </motion.div>
@@ -128,13 +128,13 @@ export default function VerifyEmail() {
           </motion.div>
         </form>
 
-        <motion.p variants={itemVariants} className="mt-4 text-center text-sm text-slate-700 dark:text-slate-400">
+        <motion.p variants={itemVariants} className="mt-4 text-center text-sm text-[#6B667A] dark:text-slate-400">
           Didn't receive the code?{' '}
           <button 
             type="button"
             onClick={handleResend}
             disabled={resending || !email || message.includes('successfully')}
-            className="font-semibold text-indigo-600 hover:text-indigo-700 dark:text-yellow-400 dark:hover:text-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="font-semibold text-[#6D4AFF] hover:text-[#8B5CF6] dark:text-yellow-400 dark:hover:text-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {resending ? 'Sending...' : 'Resend Code'}
           </button>

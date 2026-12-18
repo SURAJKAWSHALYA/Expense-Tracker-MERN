@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useAuth } from './context/AuthContext';
 
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
@@ -20,11 +21,12 @@ import PlaceholderPage from './pages/PlaceholderPage';
 
 function AppRoutes() {
   const location = useLocation();
+  const { user } = useAuth();
 
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
-        key={location.pathname}
+        key={`${location.pathname}:${user?._id || 'guest'}`}
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -18 }}

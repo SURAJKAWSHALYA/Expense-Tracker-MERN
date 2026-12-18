@@ -15,7 +15,7 @@ const getBudgets = async (req, res) => {
                         type: 'expense',
                         date: {
                             $gte: budget.startDate,
-                            $lt: budget.endDate
+                            $lte: budget.endDate
                         }
                     }
                 },

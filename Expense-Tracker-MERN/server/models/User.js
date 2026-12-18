@@ -37,6 +37,15 @@ const userSchema = new mongoose.Schema({
     default: 'LKR',
     trim: true
   },
+  accountType: {
+    type: String,
+    enum: ['standard', 'demo'],
+    default: 'standard'
+  },
+  isDemo: {
+    type: Boolean,
+    default: false
+  },
   bio: {
     type: String,
     default: '',

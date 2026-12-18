@@ -70,9 +70,39 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (userData) => {
+    localStorage.removeItem('coinkeeper_return_token');
     const data = await authService.login(userData);
     setUser({ token: data.token, ...data.user });
     return data;
+  };
+
+  const activateDemoMode = async (options = {}) => {
+    const existingToken = localStorage.getItem('token');
+    const alreadyDemo = Boolean(user?.isDemo || user?.accountType === 'demo');
+    if (existingToken && !alreadyDemo) {
+      localStorage.setItem('coinkeeper_return_token', existingToken);
+    }
+    const data = await authService.demoLogin(options);
+    setUser({ token: data.token, ...data.user });
+    return data;
+  };
+
+  const exitDemoMode = async () => {
+    const returnToken = localStorage.getItem('coinkeeper_return_token');
+    if (returnToken) {
+      localStorage.setItem('token', returnToken);
+      localStorage.removeItem('coinkeeper_return_token');
+      try {
+        const restored = await refreshUser();
+        if (restored) {
+          return { returnedToAccount: true, user: restored };
+        }
+      } catch {
+        // Fall through to clean logout if previous session expired
+      }
+    }
+    logout();
+    return { returnedToAccount: false };
   };
 
   const register = async (userData) => {
@@ -81,18 +111,21 @@ export const AuthProvider = ({ children }) => {
   };
 
   const googleLogin = async (tokenData) => {
+    localStorage.removeItem('coinkeeper_return_token');
     const data = await authService.googleLogin(tokenData);
     setUser({ token: data.token, ...data.user });
     return data;
   };
 
   const appleLogin = async (identityToken, userObj) => {
+    localStorage.removeItem('coinkeeper_return_token');
     const data = await authService.appleLogin(identityToken, userObj);
     setUser({ token: data.token, ...data.user });
     return data;
   };
 
   const verifyEmail = async (email, code) => {
+    localStorage.removeItem('coinkeeper_return_token');
     const data = await authService.verifyEmail({ email, code });
     if (data.token) {
       setUser({ token: data.token, ...data.user });
@@ -106,17 +139,25 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    localStorage.removeItem('coinkeeper_return_token');
     authService.logout();
     setUser(null);
     window.location.href = '/login';
   };
+
+  const isDemoSession = Boolean(user?.isDemo || user?.accountType === 'demo');
+  const canReturnFromDemo = isDemoSession && Boolean(localStorage.getItem('coinkeeper_return_token'));
 
   return (
     <AuthContext.Provider
       value={{
         user,
         loading,
+        isDemoSession,
+        canReturnFromDemo,
         login,
+        activateDemoMode,
+        exitDemoMode,
         register,
         googleLogin,
         appleLogin,

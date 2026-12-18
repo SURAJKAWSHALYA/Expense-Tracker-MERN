@@ -22,18 +22,18 @@ export default function AuthLayout({ children, title, subtitle }) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#020617] p-4 sm:p-8 transition-colors duration-300">
+    <div className="flex min-h-screen items-center justify-center bg-[#F5F6FA] dark:bg-[#020617] p-4 sm:p-8 transition-colors duration-300">
       
       {/* The Full Page Box */}
-      <div className="flex w-full max-w-[92vw] xl:max-w-[1400px] 2xl:max-w-[1600px] max-h-[95vh] h-auto md:h-[90vh] md:max-h-[800px] overflow-hidden rounded-[2.5rem] bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-white/10 shadow-2xl dark:shadow-[0_0_60px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+      <div className="flex w-full max-w-[92vw] xl:max-w-[1400px] 2xl:max-w-[1600px] max-h-[95vh] h-auto md:h-[90vh] md:max-h-[800px] overflow-hidden rounded-[2.5rem] bg-white dark:bg-slate-900/40 border border-[#E8E5F0] dark:border-white/10 shadow-2xl shadow-[#171326]/5 dark:shadow-[0_0_60px_rgba(0,0,0,0.5)] backdrop-blur-xl">
         
         {/* Left side - Branding (Hidden on mobile) */}
-        <div className="hidden w-1/2 flex-col justify-between relative lg:flex p-10 xl:p-12 bg-indigo-50/50 dark:bg-black/20 border-r border-slate-100 dark:border-white/5">
+        <div className="hidden w-1/2 flex-col justify-between relative lg:flex p-10 xl:p-12 bg-[#F8F7FF] dark:bg-black/20 border-r border-[#E8E5F0] dark:border-white/5">
         {/* Background Gradients */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           {/* Light mode blobs */}
-          <div className="absolute -left-[10%] top-[10%] h-[600px] w-[600px] rounded-full bg-indigo-200/40 blur-[100px] dark:hidden" />
-          <div className="absolute -right-[20%] bottom-[10%] h-[500px] w-[500px] rounded-full bg-purple-200/40 blur-[100px] dark:hidden" />
+          <div className="absolute -left-[10%] top-[10%] h-[600px] w-[600px] rounded-full bg-[#F0EBFF]/80 blur-[100px] dark:hidden" />
+          <div className="absolute -right-[20%] bottom-[10%] h-[500px] w-[500px] rounded-full bg-[#FEF9C3]/60 blur-[100px] dark:hidden" />
           
           {/* Dark mode glows */}
           <div className="absolute -left-[10%] top-[20%] h-[500px] w-[500px] rounded-full bg-fuchsia-600/20 blur-[100px] mix-blend-screen hidden dark:block" />
@@ -72,7 +72,7 @@ export default function AuthLayout({ children, title, subtitle }) {
               <img src={womanLaptop} alt="Client using laptop" className="w-full h-auto object-cover aspect-[4/3]" />
               
               {/* Overlay Badge */}
-              <div className="absolute -bottom-4 -left-4 bg-indigo-600 dark:bg-yellow-400 text-white dark:text-slate-950 p-4 rounded-full shadow-lg border-4 border-white dark:border-slate-800 w-24 h-24 flex flex-col items-center justify-center">
+              <div className="absolute -bottom-4 -left-4 bg-[#6D4AFF] dark:bg-yellow-400 text-white dark:text-slate-950 p-4 rounded-full shadow-lg border-4 border-white dark:border-slate-800 w-24 h-24 flex flex-col items-center justify-center">
                 <span className="font-bold text-lg leading-tight">1.5k+</span>
                 <span className="text-[10px] font-medium opacity-90 text-center leading-tight">Trusted<br/>Clients</span>
               </div>
@@ -80,7 +80,7 @@ export default function AuthLayout({ children, title, subtitle }) {
           </div>
         </div>
 
-        <div className="relative z-10 text-sm text-slate-600 dark:text-slate-400">
+        <div className="relative z-10 text-sm text-[#6B667A] dark:text-slate-400">
           © {new Date().getFullYear()} {BRAND.copyrightName}. All rights reserved.
         </div>
       </div>
@@ -101,11 +101,11 @@ export default function AuthLayout({ children, title, subtitle }) {
             transition={{ duration: 0.4 }}
           >
             <div className="mb-6 text-center sm:text-left">
-              <h2 className="text-3xl font-bold tracking-tight text-slate-950 dark:text-white transition-colors">
+              <h2 className="text-3xl font-bold tracking-tight text-[#171326] dark:text-white transition-colors">
                 {title}
               </h2>
               {subtitle && (
-                <p className="mt-2 text-slate-700 dark:text-slate-400 transition-colors">
+                <p className="mt-2 text-[#6B667A] dark:text-slate-400 transition-colors">
                   {subtitle}
                 </p>
               )}

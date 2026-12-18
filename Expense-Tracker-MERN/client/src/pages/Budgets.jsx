@@ -4,8 +4,12 @@ import { getBudgets, createBudget, updateBudget, deleteBudget } from '../service
 import BudgetModal from '../components/BudgetModal';
 import { Plus, Edit2, Trash2, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
 import * as Icons from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { formatCurrency } from '../utils/currency';
 
 export default function Budgets() {
+    const { user } = useAuth();
+    const currency = user?.currency || 'LKR';
     const [budgets, setBudgets] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -64,12 +68,12 @@ export default function Budgets() {
             <div className="flex flex-col gap-6 pb-12">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
                     <div>
-                        <h1 className="text-3xl font-black tracking-tight text-white">Budgets</h1>
-                        <p className="text-fintech-muted mt-1">Manage your spending limits.</p>
+                        <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Budgets</h1>
+                        <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Manage your spending limits.</p>
                     </div>
                     <button 
                         onClick={() => { setEditBudget(null); setIsModalOpen(true); }}
-                        className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-fintech-primary hover:bg-fintech-primary/90 text-white rounded-xl font-bold transition-all shadow-lg shadow-fintech-primary/20"
+                        className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-[#6D4AFF] hover:bg-[#5B38EB] dark:bg-fintech-primary dark:hover:bg-fintech-primary/90 text-white rounded-xl font-bold transition-all shadow-lg shadow-[#6D4AFF]/20 dark:shadow-fintech-primary/20"
                     >
                         <Plus size={18} /> Create Budget
                     </button>
@@ -78,24 +82,24 @@ export default function Budgets() {
                 {/* Overview Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div className="glass-card p-5 rounded-2xl flex flex-col justify-between">
-                        <p className="text-xs text-fintech-muted font-bold uppercase tracking-wider mb-2">Total Budgeted</p>
-                        <p className="text-2xl font-black text-white">${totalBudget.toLocaleString()}</p>
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-2">Total Budgeted</p>
+                        <p className="text-2xl font-black text-[#171326] dark:text-white">{formatCurrency(totalBudget, currency)}</p>
                     </div>
                     <div className="glass-card p-5 rounded-2xl flex flex-col justify-between">
-                        <p className="text-xs text-fintech-muted font-bold uppercase tracking-wider mb-2">Total Spent</p>
-                        <p className="text-2xl font-black text-white">${totalSpent.toLocaleString()}</p>
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-2">Total Spent</p>
+                        <p className="text-2xl font-black text-[#171326] dark:text-white">{formatCurrency(totalSpent, currency)}</p>
                     </div>
                     <div className="glass-card p-5 rounded-2xl flex flex-col justify-between">
-                        <p className="text-xs text-fintech-muted font-bold uppercase tracking-wider mb-2">Remaining</p>
-                        <p className={`text-2xl font-black ${totalRemaining < 0 ? 'text-red-400' : 'text-fintech-accent'}`}>${totalRemaining.toLocaleString()}</p>
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-2">Remaining</p>
+                        <p className={`text-2xl font-black ${totalRemaining < 0 ? 'text-[#DC2626] dark:text-red-400' : 'text-[#16A34A] dark:text-fintech-accent'}`}>{formatCurrency(totalRemaining, currency)}</p>
                     </div>
                     <div className="glass-card p-5 rounded-2xl flex flex-col justify-between">
-                        <p className="text-xs text-fintech-muted font-bold uppercase tracking-wider mb-2">Total Usage</p>
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-2">Total Usage</p>
                         <div className="flex items-center gap-3">
-                            <p className="text-2xl font-black text-white">{totalUsagePercent.toFixed(1)}%</p>
-                            <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                            <p className="text-2xl font-black text-[#171326] dark:text-white">{totalUsagePercent.toFixed(1)}%</p>
+                            <div className="flex-1 h-2 bg-[#F0EBFF] dark:bg-white/10 rounded-full overflow-hidden">
                                 <div 
-                                    className={`h-full rounded-full ${totalUsagePercent >= 100 ? 'bg-red-500' : 'bg-fintech-primary'}`} 
+                                    className={`h-full rounded-full ${totalUsagePercent >= 100 ? 'bg-[#DC2626]' : 'bg-[#6D4AFF] dark:bg-fintech-primary'}`} 
                                     style={{ width: `${Math.min(totalUsagePercent, 100)}%` }}
                                 ></div>
                             </div>
@@ -106,7 +110,7 @@ export default function Budgets() {
                 {/* Budgets List */}
                 {loading ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {[1,2,3,4].map(i => <div key={i} className="h-48 bg-white/5 rounded-2xl animate-pulse"></div>)}
+                        {[1,2,3,4].map(i => <div key={i} className="h-48 bg-[#E8E5F0]/70 dark:bg-white/5 rounded-2xl animate-pulse"></div>)}
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -114,22 +118,22 @@ export default function Budgets() {
                             const isExceeded = budget.status === 'Exceeded';
                             const isWarning = budget.status === 'Warning';
                             
-                            let statusColor = 'bg-fintech-accent'; // Safe
-                            let statusIcon = <CheckCircle size={16} className="text-fintech-accent" />;
+                            let statusColor = 'bg-[#84CC16] dark:bg-fintech-accent'; // Safe
+                            let statusIcon = <CheckCircle size={16} className="text-[#16A34A] dark:text-fintech-accent" />;
                             let statusText = 'Safe';
                             
                             if (isExceeded) {
-                                statusColor = 'bg-red-500';
-                                statusIcon = <XCircle size={16} className="text-red-500" />;
+                                statusColor = 'bg-[#DC2626]';
+                                statusIcon = <XCircle size={16} className="text-[#DC2626]" />;
                                 statusText = 'Exceeded';
                             } else if (isWarning) {
-                                statusColor = 'bg-yellow-500';
-                                statusIcon = <AlertTriangle size={16} className="text-yellow-500" />;
+                                statusColor = 'bg-[#FACC15] dark:bg-yellow-500';
+                                statusIcon = <AlertTriangle size={16} className="text-[#D97706] dark:text-yellow-500" />;
                                 statusText = 'Warning';
                             }
 
                             const IconComponent = budget.category?.icon ? (Icons[budget.category.icon] || Icons.ShoppingBag) : Icons.Folder;
-                            const catColor = budget.category?.color || '#8b5cf6';
+                            const catColor = budget.category?.color || '#6D4AFF';
 
                             return (
                                 <div key={budget._id} className="glass-card rounded-2xl p-6 relative overflow-hidden group">
@@ -141,15 +145,15 @@ export default function Budgets() {
                                                 <IconComponent size={20} />
                                             </div>
                                             <div>
-                                                <h3 className="text-lg font-bold text-white leading-tight">{budget.name}</h3>
-                                                <p className="text-xs text-fintech-muted">{budget.category?.name || 'Uncategorized'}</p>
+                                                <h3 className="text-lg font-bold text-[#171326] dark:text-white leading-tight">{budget.name}</h3>
+                                                <p className="text-xs text-[#6B667A] dark:text-fintech-muted">{budget.category?.name || 'Uncategorized'}</p>
                                             </div>
                                         </div>
-                                        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button onClick={() => { setEditBudget(budget); setIsModalOpen(true); }} className="p-1.5 bg-white/5 text-fintech-muted hover:text-white rounded-lg">
+                                        <div className="flex gap-2 opacity-80 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                                            <button onClick={() => { setEditBudget(budget); setIsModalOpen(true); }} className="p-1.5 bg-[#F5F6FA] text-[#6B667A] hover:text-[#6D4AFF] dark:bg-white/5 dark:text-fintech-muted dark:hover:text-white rounded-lg">
                                                 <Edit2 size={14} />
                                             </button>
-                                            <button onClick={() => setDeleteConfirm(budget)} className="p-1.5 bg-white/5 text-fintech-muted hover:text-red-400 rounded-lg">
+                                            <button onClick={() => setDeleteConfirm(budget)} className="p-1.5 bg-[#F5F6FA] text-[#6B667A] hover:text-[#DC2626] dark:bg-white/5 dark:text-fintech-muted dark:hover:text-red-400 rounded-lg">
                                                 <Trash2 size={14} />
                                             </button>
                                         </div>
@@ -158,33 +162,33 @@ export default function Budgets() {
                                     <div className="space-y-4">
                                         <div className="flex justify-between items-end">
                                             <div>
-                                                <p className="text-xs text-fintech-muted font-bold uppercase mb-1">Spent</p>
-                                                <p className="text-xl font-bold text-white">${budget.spent.toLocaleString()}</p>
+                                                <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase mb-1">Spent</p>
+                                                <p className="text-xl font-bold text-[#171326] dark:text-white">{formatCurrency(budget.spent, currency)}</p>
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-xs text-fintech-muted font-bold uppercase mb-1">Budget</p>
-                                                <p className="text-sm font-bold text-fintech-muted">${budget.limitAmount.toLocaleString()}</p>
+                                                <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase mb-1">Budget</p>
+                                                <p className="text-sm font-bold text-[#6B667A] dark:text-fintech-muted">{formatCurrency(budget.limitAmount, currency)}</p>
                                             </div>
                                         </div>
 
                                         <div>
                                             <div className="flex justify-between text-xs font-bold mb-2">
-                                                <span className="text-slate-300">{budget.percentageUsed.toFixed(0)}% Used</span>
-                                                <span className={isExceeded ? 'text-red-400' : 'text-fintech-accent'}>
-                                                    {isExceeded ? `Over by $${Math.abs(budget.remaining).toLocaleString()}` : `$${budget.remaining.toLocaleString()} left`}
+                                                <span className="text-[#171326] dark:text-slate-300">{budget.percentageUsed.toFixed(0)}% Used</span>
+                                                <span className={isExceeded ? 'text-[#DC2626] dark:text-red-400' : 'text-[#16A34A] dark:text-fintech-accent'}>
+                                                    {isExceeded ? `Over by ${formatCurrency(Math.abs(budget.remaining), currency)}` : `${formatCurrency(budget.remaining, currency)} left`}
                                                 </span>
                                             </div>
-                                            <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                                                <div className={`h-full rounded-full ${statusColor}`} style={{ width: `${budget.percentageUsed}%` }}></div>
+                                            <div className="h-2 bg-[#F0EBFF] dark:bg-white/10 rounded-full overflow-hidden">
+                                                <div className={`h-full rounded-full ${statusColor}`} style={{ width: `${Math.min(budget.percentageUsed, 100)}%` }}></div>
                                             </div>
                                         </div>
 
-                                        <div className="flex justify-between items-center pt-4 border-t border-white/5">
+                                        <div className="flex justify-between items-center pt-4 border-t border-[#E8E5F0] dark:border-white/5">
                                             <div className="flex items-center gap-1.5">
                                                 {statusIcon}
-                                                <span className="text-xs font-bold text-slate-300">{statusText}</span>
+                                                <span className="text-xs font-bold text-[#171326] dark:text-slate-300">{statusText}</span>
                                             </div>
-                                            <span className="text-xs text-fintech-muted font-medium">{new Date(budget.startDate).toLocaleDateString()} - {new Date(budget.endDate).toLocaleDateString()}</span>
+                                            <span className="text-xs text-[#6B667A] dark:text-fintech-muted font-medium">{new Date(budget.startDate).toLocaleDateString()} - {new Date(budget.endDate).toLocaleDateString()}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -194,7 +198,7 @@ export default function Budgets() {
                 )}
                 
                 {!loading && budgets.length === 0 && (
-                    <div className="py-16 text-center text-fintech-muted bg-white/5 rounded-2xl border border-white/5 border-dashed">
+                    <div className="py-16 text-center text-[#6B667A] dark:text-fintech-muted bg-white dark:bg-white/5 rounded-2xl border border-[#E8E5F0] dark:border-white/5 border-dashed">
                         <p>No budgets found. Create one to start tracking!</p>
                     </div>
                 )}
@@ -209,14 +213,14 @@ export default function Budgets() {
 
             {deleteConfirm && (
                 <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-                    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDeleteConfirm(null)}></div>
-                    <div className="relative bg-fintech-card border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-                        <h3 className="text-xl font-bold text-white mb-2">Delete Budget?</h3>
-                        <p className="text-sm text-fintech-muted mb-4">Are you sure you want to delete <span className="font-bold text-white">{deleteConfirm.name}</span>?</p>
+                    <div className="fixed inset-0 bg-[#171326]/35 dark:bg-black/60 backdrop-blur-sm" onClick={() => setDeleteConfirm(null)}></div>
+                    <div className="relative bg-white dark:bg-fintech-card border border-[#E8E5F0] dark:border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+                        <h3 className="text-xl font-bold text-[#171326] dark:text-white mb-2">Delete Budget?</h3>
+                        <p className="text-sm text-[#6B667A] dark:text-fintech-muted mb-4">Are you sure you want to delete <span className="font-bold text-[#171326] dark:text-white">{deleteConfirm.name}</span>?</p>
                         
                         <div className="flex gap-3">
-                            <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-2 rounded-xl font-bold text-white bg-white/5 hover:bg-white/10">Cancel</button>
-                            <button onClick={handleDelete} className="flex-1 py-2 rounded-xl font-bold text-white bg-red-500/80 hover:bg-red-500">Delete</button>
+                            <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-2 rounded-xl font-bold text-[#171326] bg-[#F5F6FA] hover:bg-[#F8F7FF] border border-[#E8E5F0] dark:border-transparent dark:text-white dark:bg-white/5 dark:hover:bg-white/10">Cancel</button>
+                            <button onClick={handleDelete} className="flex-1 py-2 rounded-xl font-bold text-white bg-[#DC2626] hover:bg-red-700">Delete</button>
                         </div>
                     </div>
                 </div>

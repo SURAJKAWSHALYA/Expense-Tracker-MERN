@@ -9,6 +9,20 @@
     <meta name="theme-color" content="#0d0714" />
     <meta name="description" content="CoinKeeper LK — Smart expense tracking, budgeting, and personal finance insights." />
     <title>CoinKeeper LK — Smart Expense Tracker</title>
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('theme');
+        var resolvedTheme = savedTheme === 'light'
+          ? 'light'
+          : savedTheme === 'system'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : 'dark';
+        document.documentElement.classList.remove('light', 'dark');
+        document.documentElement.classList.add(resolvedTheme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', resolvedTheme === 'dark' ? '#0d0714' : '#F5F6FA');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

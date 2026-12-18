@@ -1,6 +1,20 @@
 const express = require('express');
 const router = express.Router();
-const { registerUser, loginUser, googleLogin, appleLogin, verifyEmail, resendVerificationCode } = require('../controllers/authController');
+const {
+  registerUser,
+  loginUser,
+  googleLogin,
+  appleLogin,
+  verifyEmail,
+  resendVerificationCode,
+  getProfile,
+  updateProfile,
+  uploadProfilePicture,
+  removeProfilePicture,
+  changePassword
+} = require('../controllers/authController');
+const { protect } = require('../middleware/authMiddleware');
+const { handleAvatarUpload } = require('../middleware/uploadMiddleware');
 
 // POST /api/auth/register
 router.post('/register', registerUser);
@@ -19,5 +33,12 @@ router.post('/verify', verifyEmail);
 
 // POST /api/auth/resend-code
 router.post('/resend-code', resendVerificationCode);
+
+// Authenticated profile & security routes (scoped strictly to req.user)
+router.get('/profile', protect, getProfile);
+router.put('/profile', protect, updateProfile);
+router.post('/profile/avatar', protect, handleAvatarUpload, uploadProfilePicture);
+router.delete('/profile/avatar', protect, removeProfilePicture);
+router.put('/change-password', protect, changePassword);
 
 module.exports = router;

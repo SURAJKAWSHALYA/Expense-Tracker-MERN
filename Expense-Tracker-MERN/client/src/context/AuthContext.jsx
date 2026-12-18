@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import authService from '../services/authService';
 
 const AuthContext = createContext();
@@ -7,15 +7,66 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check if user is logged in on initial load
-  useEffect(() => {
+  const refreshUser = useCallback(async () => {
     const token = localStorage.getItem('token');
-    if (token) {
-      // In a real app, you might decode the JWT or fetch user details here
-      // For now, if a token exists, we consider them logged in.
-      setUser({ token }); 
+    if (!token) {
+      setUser(null);
+      return null;
     }
-    setLoading(false);
+
+    const data = await authService.getProfile();
+    const hydrated = { token, ...data.user };
+    setUser(hydrated);
+    return hydrated;
+  }, []);
+
+  // Hydrate authenticated user profile from backend on initial load
+  useEffect(() => {
+    let active = true;
+
+    const initAuth = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        if (active) setLoading(false);
+        return;
+      }
+
+      try {
+        const data = await authService.getProfile();
+        if (active) {
+          setUser({ token, ...data.user });
+        }
+      } catch (err) {
+        if (active) {
+          if (err?.response?.status === 401) {
+            localStorage.removeItem('token');
+            setUser(null);
+          } else {
+            // Preserve token if server is temporarily unreachable
+            setUser({ token });
+          }
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    initAuth();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateUser = useCallback((updatedFields) => {
+    setUser((prev) => {
+      const token = localStorage.getItem('token') || prev?.token;
+      if (!updatedFields) return prev;
+      return {
+        ...prev,
+        ...updatedFields,
+        ...(token ? { token } : {})
+      };
+    });
   }, []);
 
   const login = async (userData) => {
@@ -61,7 +112,21 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, googleLogin, appleLogin, verifyEmail, resendCode, logout, loading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        googleLogin,
+        appleLogin,
+        verifyEmail,
+        resendCode,
+        logout,
+        updateUser,
+        refreshUser
+      }}
+    >
       {!loading && children}
     </AuthContext.Provider>
   );

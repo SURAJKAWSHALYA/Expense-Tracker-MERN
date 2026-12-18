@@ -3,11 +3,12 @@ import { Link, NavLink } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import RightSidebar from '../components/RightSidebar';
 import BrandLogo from '../components/ui/BrandLogo';
+import UserAvatar from '../components/ui/UserAvatar';
 import { Menu, Search, ChevronDown, Bell, Home, Receipt, PlusCircle, PieChart, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AddTransactionModal from '../components/AddTransactionModal';
 
-export default function DashboardLayout({ children, rightSidebar = true }) {
+export default function DashboardLayout({ children, rightSidebar = true, showFab = true }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const { user } = useAuth();
@@ -36,7 +37,7 @@ export default function DashboardLayout({ children, rightSidebar = true }) {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:ml-64 xl:mr-80 h-screen transition-all duration-300 relative">
+      <div className={`flex-1 flex flex-col min-w-0 lg:ml-64 ${rightSidebar ? 'xl:mr-80' : ''} h-screen transition-all duration-300 relative`}>
         
         {/* Top Header */}
         <header className="h-20 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
@@ -75,21 +76,23 @@ export default function DashboardLayout({ children, rightSidebar = true }) {
               <Bell size={20} />
               <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-fintech-dark"></span>
             </button>
-            <div className="flex items-center gap-3 bg-white dark:bg-white/5 p-1.5 sm:pl-2 sm:pr-4 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-white/10 transition-all">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-fintech-primary to-purple-600 dark:from-fintech-accent dark:to-green-400 flex items-center justify-center text-white dark:text-fintech-dark font-bold text-xs shadow-inner shrink-0">
-                {user?.fullName?.charAt(0) || 'U'}
-              </div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 hidden sm:block">
-                {user?.fullName?.split(' ')[0] || 'User'}
+            <Link
+              to="/profile"
+              title="View profile"
+              className="flex items-center gap-3 bg-white dark:bg-white/5 p-1.5 sm:pl-2 sm:pr-4 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-indigo-200 dark:hover:border-white/15 transition-all"
+            >
+              <UserAvatar user={user} size="sm" />
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 hidden sm:block max-w-[120px] truncate">
+                {user?.fullName?.split(' ')[0] || user?.name?.split(' ')[0] || 'User'}
               </span>
               <ChevronDown size={16} className="text-slate-400 dark:text-fintech-muted hidden sm:block" />
-            </div>
+            </Link>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-6 pb-28 lg:pb-6 relative z-0">
-          <div className="max-w-7xl mx-auto h-full">
+        <main className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-6 pb-28 lg:pb-10 relative z-0">
+          <div className={`${rightSidebar ? 'max-w-7xl mx-auto' : 'w-full'} h-full`}>
             {children}
           </div>
         </main>
@@ -124,12 +127,14 @@ export default function DashboardLayout({ children, rightSidebar = true }) {
         </div>
         
         {/* Desktop FAB */}
-        <button 
-          onClick={() => setIsAddModalOpen(true)}
-          className="hidden lg:flex fixed bottom-8 right-8 xl:right-[350px] w-14 h-14 bg-fintech-accent rounded-full text-fintech-dark shadow-lg shadow-fintech-accent/30 items-center justify-center hover:scale-105 transition-transform z-40"
-        >
-          <PlusCircle size={28} />
-        </button>
+        {showFab && (
+          <button 
+            onClick={() => setIsAddModalOpen(true)}
+            className={`hidden lg:flex fixed bottom-8 ${rightSidebar ? 'right-8 xl:right-[350px]' : 'right-8'} w-14 h-14 bg-fintech-accent rounded-full text-fintech-dark shadow-lg shadow-fintech-accent/30 items-center justify-center hover:scale-105 transition-transform z-40`}
+          >
+            <PlusCircle size={28} />
+          </button>
+        )}
 
       </div>
 

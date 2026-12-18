@@ -2,66 +2,106 @@ import API from './api';
 
 // Register User
 const register = async (userData) => {
-    const response = await API.post('/auth/register', userData);
-    return response.data;
+  const response = await API.post('/auth/register', userData);
+  return response.data;
 };
 
 // Login User
 const login = async (userData) => {
-    const response = await API.post('/auth/login', userData);
-    // If backend returns a token, save it to localStorage
-    if (response.data.token) {
-        localStorage.setItem('token', response.data.token);
-    }
-    return response.data;
+  const response = await API.post('/auth/login', userData);
+  if (response.data.token) {
+    localStorage.setItem('token', response.data.token);
+  }
+  return response.data;
 };
 
 // Google Login
 const googleLogin = async (tokenData) => {
-    const response = await API.post('/auth/google', tokenData);
-    if (response.data.token) {
-        localStorage.setItem('token', response.data.token);
-    }
-    return response.data;
+  const response = await API.post('/auth/google', tokenData);
+  if (response.data.token) {
+    localStorage.setItem('token', response.data.token);
+  }
+  return response.data;
 };
 
 // Apple Login
 const appleLogin = async (identityToken, user) => {
-    const response = await API.post('/auth/apple', { identityToken, user });
-    if (response.data.token) {
-        localStorage.setItem('token', response.data.token);
-    }
-    return response.data;
+  const response = await API.post('/auth/apple', { identityToken, user });
+  if (response.data.token) {
+    localStorage.setItem('token', response.data.token);
+  }
+  return response.data;
 };
 
 // Logout User
 const logout = () => {
-    localStorage.removeItem('token');
+  localStorage.removeItem('token');
 };
 
 // Verify Email
 const verifyEmail = async (data) => {
-    const response = await API.post('/auth/verify', data);
-    if (response.data.token) {
-        localStorage.setItem('token', response.data.token);
-    }
-    return response.data;
+  const response = await API.post('/auth/verify', data);
+  if (response.data.token) {
+    localStorage.setItem('token', response.data.token);
+  }
+  return response.data;
 };
 
 // Resend Verification Code
 const resendVerificationCode = async (data) => {
-    const response = await API.post('/auth/resend-code', data);
-    return response.data;
+  const response = await API.post('/auth/resend-code', data);
+  return response.data;
+};
+
+// Get authenticated user profile
+const getProfile = async () => {
+  const response = await API.get('/auth/profile');
+  return response.data;
+};
+
+// Update authenticated user profile
+const updateProfile = async (profileData) => {
+  const response = await API.put('/auth/profile', profileData);
+  return response.data;
+};
+
+// Upload / replace profile picture
+const uploadProfilePicture = async (file) => {
+  const formData = new FormData();
+  formData.append('avatar', file);
+  const response = await API.post('/auth/profile/avatar', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
+  return response.data;
+};
+
+// Remove profile picture
+const removeProfilePicture = async () => {
+  const response = await API.delete('/auth/profile/avatar');
+  return response.data;
+};
+
+// Change password (local accounts)
+const changePassword = async (passwordData) => {
+  const response = await API.put('/auth/change-password', passwordData);
+  return response.data;
 };
 
 const authService = {
-    register,
-    login,
-    googleLogin,
-    appleLogin,
-    logout,
-    verifyEmail,
-    resendVerificationCode
+  register,
+  login,
+  googleLogin,
+  appleLogin,
+  logout,
+  verifyEmail,
+  resendVerificationCode,
+  getProfile,
+  updateProfile,
+  uploadProfilePicture,
+  removeProfilePicture,
+  changePassword
 };
 
 export default authService;

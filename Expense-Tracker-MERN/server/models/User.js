@@ -3,16 +3,44 @@ const mongoose = require('mongoose');
 const userSchema = new mongoose.Schema({
   fullName: {
     type: String,
-    required: true
+    required: true,
+    trim: true
   },
   email: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
+    lowercase: true,
+    trim: true
   },
   passwordHash: {
     type: String,
     required: false
+  },
+  profilePicture: {
+    type: String,
+    default: '',
+    trim: true
+  },
+  phone: {
+    type: String,
+    default: '',
+    trim: true
+  },
+  location: {
+    type: String,
+    default: '',
+    trim: true
+  },
+  currency: {
+    type: String,
+    default: 'LKR',
+    trim: true
+  },
+  bio: {
+    type: String,
+    default: '',
+    trim: true
   },
   authProvider: {
     type: String,

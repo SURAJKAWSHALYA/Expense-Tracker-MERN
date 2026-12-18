@@ -22,9 +22,11 @@ API.interceptors.response.use((response) => {
     return response;
 }, (error) => {
     if (error.response && error.response.status === 401) {
-        // Clear token and redirect to login
-        localStorage.removeItem('token');
-        window.location.href = '/login';
+        const isAuthRoute = window.location.pathname === '/login' || window.location.pathname === '/register';
+        if (!isAuthRoute) {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
     }
     return Promise.reject(error);
 });

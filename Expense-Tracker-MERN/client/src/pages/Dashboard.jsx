@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../layouts/DashboardLayout';
+import { useAuth } from '../context/AuthContext';
 import { getAnalytics } from '../services/analyticsService';
 import { getBudgets } from '../services/budgetService';
 import API from '../services/api';
@@ -8,6 +9,7 @@ import { CreditCard, ArrowDown, ArrowUp, Target, Plus, Receipt, Search, Wallet, 
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const [summary, setSummary] = useState({
     totalIncome: 0,
     totalExpense: 0,
@@ -65,7 +67,9 @@ export default function Dashboard() {
           
           <div className="flex justify-between items-end">
             <div>
-              <p className="text-fintech-muted font-medium mb-1">Good morning</p>
+              <p className="text-fintech-muted font-medium mb-1">
+                Good morning{user?.fullName ? `, ${user.fullName.split(' ')[0]}` : ''}
+              </p>
               <h1 className="text-3xl lg:text-4xl font-black tracking-tight text-slate-800 dark:text-white uppercase leading-none">
                 Your Total<br/><span className="text-fintech-primary dark:text-fintech-accent">Balance</span>
               </h1>

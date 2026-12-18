@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import RightSidebar from '../components/RightSidebar';
+import BrandLogo from '../components/ui/BrandLogo';
 import { Menu, Search, ChevronDown, Bell, Home, Receipt, PlusCircle, PieChart, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AddTransactionModal from '../components/AddTransactionModal';
@@ -38,17 +39,25 @@ export default function DashboardLayout({ children, rightSidebar = true }) {
       <div className="flex-1 flex flex-col min-w-0 lg:ml-64 xl:mr-80 h-screen transition-all duration-300 relative">
         
         {/* Top Header */}
-        <header className="h-20 px-6 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-4 flex-1">
+        <header className="h-20 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
             <button 
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-fintech-muted dark:hover:bg-white/5"
+              aria-label="Open navigation menu"
+              className="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-fintech-muted dark:hover:bg-white/5 shrink-0"
             >
               <Menu size={24} />
             </button>
 
+            <Link
+              to="/dashboard"
+              className="lg:hidden flex items-center shrink-0 hover:opacity-90 transition-opacity"
+            >
+              <BrandLogo size="sm" surface="auto" />
+            </Link>
+
             {/* Search Bar */}
-            <div className="relative max-w-md w-full hidden sm:block group">
+            <div className="relative max-w-md w-full hidden sm:block group min-w-0">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-fintech-primary dark:group-focus-within:text-fintech-accent transition-colors">
                 <Search size={18} />
               </div>
@@ -61,12 +70,12 @@ export default function DashboardLayout({ children, rightSidebar = true }) {
           </div>
 
           {/* Right Header actions */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <button className="p-2.5 rounded-full bg-white dark:bg-white/5 text-slate-500 dark:text-fintech-muted hover:text-fintech-primary dark:hover:text-fintech-accent shadow-sm relative transition-colors">
               <Bell size={20} />
               <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-fintech-dark"></span>
             </button>
-            <div className="flex items-center gap-3 bg-white dark:bg-white/5 pl-2 pr-4 py-1.5 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-white/10 transition-all">
+            <div className="flex items-center gap-3 bg-white dark:bg-white/5 p-1.5 sm:pl-2 sm:pr-4 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-white/10 transition-all">
               <div className="h-8 w-8 rounded-full bg-gradient-to-br from-fintech-primary to-purple-600 dark:from-fintech-accent dark:to-green-400 flex items-center justify-center text-white dark:text-fintech-dark font-bold text-xs shadow-inner shrink-0">
                 {user?.fullName?.charAt(0) || 'U'}
               </div>

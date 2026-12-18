@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, Activity, FileText } from 'lucide-react';
+import { Activity, FileText } from 'lucide-react';
 import Button from '../ui/Button';
+import BrandLogo from '../ui/BrandLogo';
+import { BRAND } from '../../config/brand';
 
 export default function Hero() {
   const floatAnimation1 = {
@@ -34,9 +36,8 @@ export default function Hero() {
         transition={{ duration: 0.7, ease: 'easeOut' }}
         className="flex max-w-2xl flex-col gap-8 relative z-10"
       >
-        <div className="flex items-center gap-3 text-slate-950 dark:text-white mb-2 transition-colors">
-          <Sparkles size={28} className="text-indigo-600 dark:text-yellow-400" />
-          <span className="text-2xl font-bold tracking-tight">CoinKeeper LK</span>
+        <div className="mb-2">
+          <BrandLogo variant="full" size="xl" surface="auto" />
         </div>
 
         <div className="space-y-5">
@@ -45,7 +46,7 @@ export default function Hero() {
             <span className="bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-fuchsia-400 dark:to-cyan-400 bg-clip-text text-transparent drop-shadow-sm">
               Financial Future
             </span>
-            <br />with CoinKeeper LK
+            <br />with {BRAND.name}
           </h1>
           <p className="max-w-xl text-lg leading-8 text-slate-700 dark:text-slate-300 transition-colors">
             Track, budget, and manage all your accounts from one elegant dashboard - built for financial clarity in Sri Lanka.

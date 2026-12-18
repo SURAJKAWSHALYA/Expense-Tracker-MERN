@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Activity, ShieldCheck, LayoutGrid, Bell, PieChart, RefreshCw } from 'lucide-react';
+import { BRAND } from '../../config/brand';
 
 const features = [
   {
@@ -72,7 +73,7 @@ export default function Features() {
           Powerful features, beautifully simple
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-slate-700 dark:text-slate-300 transition-colors">
-          CoinKeeper LK combines smart automation with an elegant interface so managing your finances feels effortless.
+          {BRAND.name} combines smart automation with an elegant interface so managing your finances feels effortless.
         </p>
       </motion.div>
 

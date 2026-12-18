@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
+import { BRAND } from '../../config/brand';
 
 const testimonials = [
   {
@@ -9,7 +10,7 @@ const testimonials = [
     avatarBg: 'from-pink-400 to-rose-500',
     rating: 5,
     quote:
-      'CoinKeeper LK completely changed how I manage irregular income. I finally feel in control of my finances — and my savings have grown 40% in three months.',
+      `${BRAND.name} completely changed how I manage irregular income. I finally feel in control of my finances — and my savings have grown 40% in three months.`,
   },
   {
     name: 'Marcus Williams',
@@ -18,7 +19,7 @@ const testimonials = [
     avatarBg: 'from-indigo-400 to-violet-500',
     rating: 5,
     quote:
-      "We use CoinKeeper LK across our entire team to track expenses and manage cash flow. It's the most intuitive finance tool we've ever used. Absolutely love it.",
+      `We use ${BRAND.name} across our entire team to track expenses and manage cash flow. It's the most intuitive finance tool we've ever used. Absolutely love it.`,
   },
   {
     name: 'Priya Patel',
@@ -27,7 +28,7 @@ const testimonials = [
     avatarBg: 'from-emerald-400 to-teal-500',
     rating: 5,
     quote:
-      "The budget alerts and visual breakdowns helped me pay off my student loan two years early. CoinKeeper LK is the finance app I didn't know I needed.",
+      `The budget alerts and visual breakdowns helped me pay off my student loan two years early. ${BRAND.name} is the finance app I didn't know I needed.`,
   },
 ];
 
@@ -57,7 +58,7 @@ export default function Testimonials() {
           Real stories, real results
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-slate-700 dark:text-slate-300 transition-colors">
-          Join over 500,000 people who've taken control of their money with CoinKeeper LK.
+          Join over 500,000 people who've taken control of their money with {BRAND.name}.
         </p>
       </motion.div>
 

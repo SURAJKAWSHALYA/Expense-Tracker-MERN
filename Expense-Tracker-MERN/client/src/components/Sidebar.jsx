@@ -1,18 +1,17 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { 
   LayoutDashboard, 
   PieChart, 
-  Receipt, 
   Settings, 
   LogOut,
-  Wallet,
   Target,
   ArrowDownUp,
   CreditCard,
   User
 } from 'lucide-react';
 import clsx from 'clsx';
+import BrandLogo from './ui/BrandLogo';
 
 export default function Sidebar({ onClose }) {
   const { logout } = useAuth();
@@ -38,11 +37,14 @@ export default function Sidebar({ onClose }) {
       
       <div>
         {/* Logo */}
-        <div className="p-8 flex items-center gap-3 mt-4 justify-center">
-          <div className="p-2.5 bg-gradient-to-br from-fintech-primary to-purple-500 dark:from-fintech-accent dark:to-green-400 rounded-xl text-white dark:text-fintech-dark shadow-lg shadow-fintech-primary/30">
-            <Wallet size={28} />
-          </div>
-          <span className="text-2xl font-bold text-white tracking-tight">CoinKeeper</span>
+        <div className="px-4 pt-8 pb-4 mt-2 flex items-center justify-center">
+          <Link
+            to="/dashboard"
+            onClick={onClose}
+            className="inline-flex items-center hover:opacity-90 transition-opacity focus:outline-none"
+          >
+            <BrandLogo variant="full" size="lg" surface="dark" />
+          </Link>
         </div>
 
         {/* Navigation */}

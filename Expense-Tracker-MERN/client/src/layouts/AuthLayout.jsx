@@ -1,6 +1,7 @@
-import { Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import BrandLogo from '../components/ui/BrandLogo';
+import { BRAND } from '../config/brand';
 
 import womanCards from '../assets/images/woman-cards.png';
 import manCard from '../assets/images/man-card.png';
@@ -39,9 +40,8 @@ export default function AuthLayout({ children, title, subtitle }) {
           <div className="absolute -right-[10%] bottom-[10%] h-[400px] w-[400px] rounded-full bg-cyan-500/20 blur-[80px] mix-blend-screen hidden dark:block" />
         </div>
 
-        <Link to="/" className="relative z-10 flex items-center gap-3 text-slate-950 dark:text-white hover:opacity-80 transition-opacity w-max">
-          <Sparkles size={24} className="text-indigo-600 dark:text-yellow-400" />
-          <span className="text-2xl font-bold tracking-tight">CoinKeeper LK</span>
+        <Link to="/" className="relative z-10 inline-flex items-center hover:opacity-90 transition-opacity w-max">
+          <BrandLogo variant="full" size="lg" surface="auto" />
         </Link>
 
         <div className="relative z-10 w-full flex-1 flex items-center justify-center py-4">
@@ -80,8 +80,8 @@ export default function AuthLayout({ children, title, subtitle }) {
           </div>
         </div>
 
-        <div className="relative z-10 text-sm text-slate-700 dark:text-slate-700">
-          © {new Date().getFullYear()} CoinKeeper LK. All rights reserved.
+        <div className="relative z-10 text-sm text-slate-600 dark:text-slate-400">
+          © {new Date().getFullYear()} {BRAND.copyrightName}. All rights reserved.
         </div>
       </div>
 
@@ -91,9 +91,8 @@ export default function AuthLayout({ children, title, subtitle }) {
         <div className="mx-auto w-full max-w-[420px] my-auto sm:my-0">
           
           {/* Mobile Header (Hidden on Desktop) */}
-          <Link to="/" className="mb-8 flex items-center justify-center gap-3 lg:hidden text-slate-950 dark:text-white hover:opacity-80 transition-opacity w-full">
-            <Sparkles size={28} className="text-indigo-600 dark:text-yellow-400" />
-            <span className="text-2xl font-bold tracking-tight">CoinKeeper LK</span>
+          <Link to="/" className="mb-8 flex items-center justify-center lg:hidden hover:opacity-90 transition-opacity w-full">
+            <BrandLogo variant="full" size="md" surface="auto" />
           </Link>
 
           <motion.div

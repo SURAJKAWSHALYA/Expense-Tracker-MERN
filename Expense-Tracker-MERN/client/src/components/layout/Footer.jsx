@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Sparkles, Twitter, Github, Linkedin } from 'lucide-react';
+import { Twitter, Github, Linkedin } from 'lucide-react';
+import BrandLogo from '../ui/BrandLogo';
+import { BRAND } from '../../config/brand';
 
 const footerLinks = {
   Product: ['Features', 'Pricing', 'Security', 'Changelog'],
@@ -15,7 +17,7 @@ export default function Footer() {
         <div className="flex flex-col gap-6 border-b border-indigo-200 dark:border-white/10 pb-10 md:flex-row md:items-center md:justify-between transition-colors">
           <div>
             <p className="text-xs uppercase tracking-[0.32em] text-indigo-600 dark:text-yellow-400 transition-colors">Ready to get started?</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-950 dark:text-white transition-colors">Build smarter financial habits with CoinKeeper LK.</p>
+            <p className="mt-2 text-2xl font-semibold text-slate-950 dark:text-white transition-colors">Build smarter financial habits with {BRAND.name}.</p>
           </div>
           <Link
             to="/register"
@@ -30,10 +32,9 @@ export default function Footer() {
         <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-4">
-            <div className="flex items-center gap-3 text-slate-950 dark:text-white transition-colors">
-              <Sparkles size={20} className="text-indigo-600 dark:text-yellow-400" />
-              <span className="text-base font-bold tracking-tight">CoinKeeper LK</span>
-            </div>
+            <Link to="/" className="inline-flex items-center transition-opacity hover:opacity-90">
+              <BrandLogo size="sm" surface="auto" />
+            </Link>
             <p className="text-sm leading-6 text-slate-700 dark:text-slate-400 transition-colors">
               Smart expense tracking for individuals and teams. Your money, under control.
             </p>
@@ -75,7 +76,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-indigo-200 dark:border-white/10 pt-8 text-xs text-slate-700 sm:flex-row transition-colors">
-          <p>© {new Date().getFullYear()} CoinKeeper LK. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {BRAND.copyrightName}. All rights reserved.</p>
           <div className="flex gap-5">
             <a href="#" className="hover:text-indigo-600 dark:hover:text-slate-300 transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-indigo-600 dark:hover:text-slate-300 transition-colors">Terms of Service</a>

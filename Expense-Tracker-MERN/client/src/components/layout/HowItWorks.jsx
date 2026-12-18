@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { UserPlus, Link2, BarChart3, Target } from 'lucide-react';
+import { BRAND } from '../../config/brand';
 
 const steps = [
   {
@@ -11,7 +12,7 @@ const steps = [
   {
     step: '02',
     title: 'Connect Your Accounts',
-    description: 'Securely link your bank accounts, cards, and wallets. CoinKeeper LK syncs everything automatically.',
+    description: `Securely link your bank accounts, cards, and wallets. ${BRAND.name} syncs everything automatically.`,
     icon: Link2,
   },
   {

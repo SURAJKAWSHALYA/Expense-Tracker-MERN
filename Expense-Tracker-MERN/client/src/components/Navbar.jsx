@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import authService from '../services/authService';
+import BrandLogo from './ui/BrandLogo';
 
 function Navbar() {
   const location = useLocation();
@@ -24,12 +25,9 @@ function Navbar() {
         <div className="flex justify-between h-16 items-center">
           
           {/* Logo / App Name */}
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-xl">E</span>
-            </div>
-            <span className="font-bold text-xl text-slate-800">Tracker</span>
-          </div>
+          <Link to="/dashboard" className="flex items-center hover:opacity-90 transition-opacity">
+            <BrandLogo size="sm" surface="light" />
+          </Link>
 
           {/* Navigation Links */}
           <div className="hidden md:flex space-x-2">

@@ -6,6 +6,7 @@ import Testimonials from '../components/layout/Testimonials';
 import Pricing from '../components/layout/Pricing';
 import CTA from '../components/layout/CTA';
 import Footer from '../components/layout/Footer';
+import { BRAND } from '../config/brand';
 
 export default function LandingPage() {
   return (
@@ -20,12 +21,12 @@ export default function LandingPage() {
           <div className="rounded-[32px] border border-indigo-200 dark:border-white/10 bg-indigo-50/70 dark:bg-slate-900/40 p-10 shadow-[0_45px_100px_rgba(79,70,229,0.08)] dark:shadow-2xl backdrop-blur-md sm:p-14 transition-colors duration-300">
             <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
               <div className="space-y-6">
-                <p className="text-sm uppercase tracking-[0.26em] text-indigo-600 dark:text-yellow-400 transition-colors">About CoinKeeper LK</p>
+                <p className="text-sm uppercase tracking-[0.26em] text-indigo-600 dark:text-yellow-400 transition-colors">About {BRAND.name}</p>
                 <h2 className="text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl transition-colors">
                   A smarter way to track spending and save with confidence.
                 </h2>
                 <p className="max-w-2xl text-lg leading-8 text-slate-700 dark:text-slate-300 transition-colors">
-                  CoinKeeper LK brings your finances into one elegant view, with powerful tools for budgeting, account monitoring, and personal finance insights — all built around simplicity and clarity.
+                  {BRAND.name} brings your finances into one elegant view, with powerful tools for budgeting, account monitoring, and personal finance insights — all built around simplicity and clarity.
                 </p>
                 <div className="flex flex-wrap gap-4 text-sm">
                   {['No hidden fees', 'Bank-grade security', 'Works offline', 'Open API'].map((item) => (

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Menu, X, Sun, Moon } from 'lucide-react';
+import { Menu, X, Sun, Moon } from 'lucide-react';
 import Button from '../ui/Button';
+import BrandLogo from '../ui/BrandLogo';
 import { useTheme } from '../../context/ThemeContext';
 
 const navItems = [
@@ -38,9 +39,8 @@ export default function Navbar() {
       >
         <div className="flex items-center gap-6">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 text-slate-950 dark:text-white transition-colors hover:opacity-80">
-            <Sparkles size={20} className="text-indigo-600 dark:text-yellow-400" />
-            <span className="text-lg font-bold tracking-tight">CoinKeeper LK</span>
+          <Link to="/" className="flex items-center transition-opacity hover:opacity-90 shrink-0">
+            <BrandLogo size="sm" surface="auto" />
           </Link>
 
           {/* Desktop Nav */}
@@ -79,6 +79,7 @@ export default function Navbar() {
           <div className="ml-auto flex items-center gap-2 md:hidden">
             <button
               onClick={toggleTheme}
+              aria-label="Toggle theme"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-white/5 dark:text-slate-300 transition-colors"
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}

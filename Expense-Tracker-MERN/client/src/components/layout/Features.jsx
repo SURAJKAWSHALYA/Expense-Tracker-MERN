@@ -1,60 +1,83 @@
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Activity, ShieldCheck, LayoutGrid, Bell, PieChart, RefreshCw } from 'lucide-react';
+import {
+  TrendingUp,
+  Receipt,
+  CreditCard,
+  Target,
+  PieChart,
+  ArrowDownUp,
+  Bell,
+} from 'lucide-react';
 import { BRAND } from '../../config/brand';
 
 const features = [
   {
-    title: 'Expense Tracking',
-    description: 'Log and categorize every transaction automatically. Get daily, weekly, and monthly breakdowns at a glance.',
-    icon: Activity,
-    color: 'from-[#6D4AFF] to-[#8B5CF6] dark:from-fuchsia-500 dark:to-pink-600',
-    tag: 'Core',
+    title: 'Income Tracking',
+    description: 'Record salary, freelance, business, and bonus income with category filtering, sorting, and monthly summaries.',
+    icon: TrendingUp,
+    color: 'from-[#16A34A] to-[#84CC16]',
+    tag: 'Income',
+    to: '/features#income',
+  },
+  {
+    title: 'Expense Management',
+    description: 'Log, edit, delete, search, and categorize every expense in LKR or your chosen display currency.',
+    icon: Receipt,
+    color: 'from-[#6D4AFF] to-[#8B5CF6]',
+    tag: 'Expenses',
+    to: '/features#expenses',
   },
   {
     title: 'Budget Planning',
-    description: 'Set smart budgets by category. Get real-time alerts before you overspend and visual progress tracking.',
-    icon: LayoutGrid,
-    color: 'from-sky-500 to-cyan-500 dark:from-cyan-400 dark:to-blue-500',
-    tag: 'Popular',
+    description: 'Create monthly, yearly, or custom-period category budgets with 80%, 100%, and exceeded alerts.',
+    icon: CreditCard,
+    color: 'from-amber-500 to-orange-500',
+    tag: 'Budgets',
+    to: '/features#budgets',
   },
   {
-    title: 'Multi-Account Sync',
-    description: 'Connect all your bank accounts and cards in one place. Transfers, balances, and history — fully synced.',
-    icon: RefreshCw,
-    color: 'from-emerald-500 to-teal-500 dark:from-yellow-400 dark:to-amber-500',
-    tag: 'New',
+    title: 'Savings Goals',
+    description: 'Set target amounts and deadlines, add funds anytime without duplicating transactions, and track completion.',
+    icon: Target,
+    color: 'from-sky-500 to-cyan-500',
+    tag: 'Goals',
+    to: '/features#goals',
   },
   {
-    title: 'Smart Alerts',
-    description: 'Receive instant notifications for unusual spending, upcoming bills, and savings milestones.',
-    icon: Bell,
-    color: 'from-amber-500 to-orange-500 dark:from-amber-400 dark:to-orange-500',
-    tag: 'Smart',
-  },
-  {
-    title: 'Analytics & Reports',
-    description: 'Visualize your financial health with beautiful charts, trend analysis, and downloadable reports.',
+    title: 'Financial Analytics',
+    description: 'Explore Monthly, Yearly, Category, Savings, and Budget Performance reports with 5 interactive chart types and CSV export.',
     icon: PieChart,
-    color: 'from-rose-500 to-pink-600 dark:from-fuchsia-400 dark:to-purple-500',
-    tag: 'Insights',
+    color: 'from-rose-500 to-pink-600',
+    tag: 'Reports',
+    to: '/features#analytics',
   },
   {
-    title: 'Bank-Grade Security',
-    description: '256-bit encryption, biometric auth, and real-time fraud detection keep your money and data safe.',
-    icon: ShieldCheck,
-    color: 'from-[#8B5CF6] to-[#6D4AFF] dark:from-blue-400 dark:to-indigo-500',
-    tag: 'Security',
+    title: 'Transaction History',
+    description: 'Paginated ledger with global search across transactions, categories, payment methods, and statuses.',
+    icon: ArrowDownUp,
+    color: 'from-[#8B5CF6] to-[#6D4AFF]',
+    tag: 'Ledger',
+    to: '/features#transactions',
+  },
+  {
+    title: 'Notifications',
+    description: 'MongoDB-backed notifications for expenses, income, budget thresholds, savings goals, and account security.',
+    icon: Bell,
+    color: 'from-emerald-500 to-teal-500',
+    tag: 'Alerts',
+    to: '/features#notifications',
   },
 ];
 
 const containerVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.1 } },
+  visible: { transition: { staggerChildren: 0.08 } },
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 };
 
 export default function Features() {
@@ -63,17 +86,19 @@ export default function Features() {
       id="services"
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.1 }}
       variants={containerVariants}
       className="mx-auto w-full max-w-7xl px-6 pb-24 md:px-8"
     >
       <motion.div variants={cardVariants} className="mb-14 text-center">
-        <p className="text-sm uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400 transition-colors">Everything you need</p>
+        <p className="text-sm uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400 transition-colors">
+          Available Capabilities
+        </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#171326] dark:text-white sm:text-4xl transition-colors">
-          Powerful features, beautifully simple
+          Built around real money workflows
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-[#6B667A] dark:text-slate-300 transition-colors">
-          {BRAND.name} combines smart automation with an elegant interface so managing your finances feels effortless.
+          {BRAND.name} brings income, expenses, budgets, savings goals, reports, and alerts together in one responsive workspace.
         </p>
       </motion.div>
 
@@ -81,32 +106,32 @@ export default function Features() {
         {features.map((feature) => {
           const Icon = feature.icon;
           return (
-            <motion.article
-              key={feature.title}
-              variants={cardVariants}
-              whileHover={{ y: -8, transition: { duration: 0.25 } }}
-              className="group relative flex h-full flex-col gap-5 overflow-hidden rounded-[28px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/40 p-8 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-2xl backdrop-blur-md transition-colors duration-300"
-            >
-              <span className="absolute right-5 top-5 rounded-full bg-[#F8F7FF] border border-[#E8E5F0] dark:border-transparent dark:bg-white/10 px-3 py-1 text-xs font-semibold text-[#6D4AFF] dark:text-white transition-colors">
-                {feature.tag}
-              </span>
-
-              <div className={`flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br ${feature.color} text-white shadow-lg transition-colors`}>
-                <Icon size={22} />
-              </div>
-
-              <div className="space-y-3">
-                <h3 className="text-xl font-semibold text-[#171326] dark:text-white transition-colors">{feature.title}</h3>
-                <p className="text-base leading-7 text-[#6B667A] dark:text-slate-300 transition-colors">{feature.description}</p>
-              </div>
-
-              <div className="mt-auto">
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#6D4AFF] dark:text-yellow-400 transition group-hover:gap-2 group-hover:text-[#8B5CF6] dark:group-hover:text-yellow-300">
-                  Learn more
-                  <span className="transition-transform group-hover:translate-x-0.5">→</span>
+            <motion.div key={feature.title} variants={cardVariants}>
+              <Link
+                to={feature.to}
+                className="group relative flex h-full flex-col gap-5 overflow-hidden rounded-[28px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/40 p-8 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-2xl backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:border-[#6D4AFF]/40"
+              >
+                <span className="absolute right-5 top-5 rounded-full bg-[#F8F7FF] border border-[#E8E5F0] dark:border-transparent dark:bg-white/10 px-3 py-1 text-xs font-semibold text-[#6D4AFF] dark:text-white transition-colors">
+                  {feature.tag}
                 </span>
-              </div>
-            </motion.article>
+
+                <div className={`flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br ${feature.color} text-white shadow-lg`}>
+                  <Icon size={22} />
+                </div>
+
+                <div className="space-y-3">
+                  <h3 className="text-xl font-semibold text-[#171326] dark:text-white transition-colors">{feature.title}</h3>
+                  <p className="text-base leading-7 text-[#6B667A] dark:text-slate-300 transition-colors">{feature.description}</p>
+                </div>
+
+                <div className="mt-auto">
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#6D4AFF] dark:text-yellow-400 transition group-hover:gap-2 group-hover:text-[#8B5CF6] dark:group-hover:text-yellow-300">
+                    Explore {feature.title}
+                    <span className="transition-transform group-hover:translate-x-0.5">→</span>
+                  </span>
+                </div>
+              </Link>
+            </motion.div>
           );
         })}
       </div>

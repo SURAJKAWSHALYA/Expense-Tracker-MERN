@@ -8,6 +8,8 @@ const {
   appleLogin,
   verifyEmail,
   resendVerificationCode,
+  forgotPassword,
+  resetPassword,
   getProfile,
   updateProfile,
   uploadProfilePicture,
@@ -21,27 +23,52 @@ const {
 } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 const { handleAvatarUpload } = require('../middleware/uploadMiddleware');
+const { createRateLimiter } = require('../middleware/rateLimitMiddleware');
+
+const loginLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: 'Too many login attempts. Please wait a few minutes and try again.',
+});
+
+const registerLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many registration requests. Please wait a few minutes before trying again.',
+});
+
+const recoveryLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Too many password recovery or verification requests. Please try again shortly.',
+});
 
 // POST /api/auth/register
-router.post('/register', registerUser);
+router.post('/register', registerLimiter, registerUser);
 
 // POST /api/auth/login
-router.post('/login', loginUser);
+router.post('/login', loginLimiter, loginUser);
 
 // POST /api/auth/demo-login (development-only 1-click demo activation)
 router.post('/demo-login', demoLogin);
 
 // POST /api/auth/google
-router.post('/google', googleLogin);
+router.post('/google', loginLimiter, googleLogin);
 
 // POST /api/auth/apple
-router.post('/apple', appleLogin);
+router.post('/apple', loginLimiter, appleLogin);
 
 // POST /api/auth/verify
-router.post('/verify', verifyEmail);
+router.post('/verify', recoveryLimiter, verifyEmail);
 
 // POST /api/auth/resend-code
-router.post('/resend-code', resendVerificationCode);
+router.post('/resend-code', recoveryLimiter, resendVerificationCode);
+
+// POST /api/auth/forgot-password
+router.post('/forgot-password', recoveryLimiter, forgotPassword);
+
+// POST /api/auth/reset-password
+router.post('/reset-password', recoveryLimiter, resetPassword);
 
 // Authenticated profile & security routes (scoped strictly to req.user)
 router.get('/profile', protect, getProfile);

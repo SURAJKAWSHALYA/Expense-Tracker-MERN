@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Activity, FileText, Sparkles } from 'lucide-react';
+import { ArrowRight, BarChart3, PieChart, Sparkles, Target, Wallet } from 'lucide-react';
 import Button from '../ui/Button';
 import BrandLogo from '../ui/BrandLogo';
-import { BRAND } from '../../config/brand';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Hero() {
@@ -24,162 +23,134 @@ export default function Hero() {
       setDemoLoading(false);
     }
   };
-  const floatAnimation1 = {
-    y: [0, -15, 0],
-    rotate: [-2, 2, -2],
-    transition: { duration: 6, repeat: Infinity, ease: 'easeInOut' }
-  };
-  
-  const floatAnimation2 = {
-    y: [0, 15, 0],
-    rotate: [2, -2, 2],
-    transition: { duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 1 }
-  };
-  
-  const floatAnimation3 = {
-    y: [0, -10, 0],
-    rotate: [-1, 3, -1],
-    transition: { duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }
-  };
 
   return (
     <section
       id="home"
-      className="relative mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pb-24 pt-10 md:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-20 lg:py-28"
+      className="relative mx-auto flex w-full max-w-7xl flex-col gap-14 px-6 pb-24 pt-10 md:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:py-24"
     >
-      {/* ── Left copy ── */}
+      {/* Left copy */}
       <motion.div
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
-        className="flex max-w-2xl flex-col gap-8 relative z-10"
+        className="flex max-w-2xl flex-col gap-7 relative z-10"
       >
-        <div className="mb-2">
+        <div className="mb-1">
           <BrandLogo variant="compact" size="lg" surface="auto" showTagline />
         </div>
 
         <div className="space-y-5">
-          <h1 className="max-w-[14ch] text-5xl font-bold tracking-tight text-[#171326] dark:text-white sm:text-6xl lg:text-[4.2rem] leading-[1.1] transition-colors">
-            Take Control of Your{' '}
-            <span className="bg-gradient-to-r from-[#6D4AFF] to-[#8B5CF6] dark:from-fuchsia-400 dark:to-cyan-400 bg-clip-text text-transparent drop-shadow-sm">
-              Financial Future
+          <h1 className="max-w-[16ch] text-4xl font-bold tracking-tight text-[#171326] dark:text-white sm:text-5xl lg:text-[3.75rem] leading-[1.1] transition-colors">
+            Take Control of Your Money.{' '}
+            <span className="bg-gradient-to-r from-[#6D4AFF] to-[#8B5CF6] dark:from-yellow-400 dark:to-lime-400 bg-clip-text text-transparent">
+              Build Your Financial Future.
             </span>
-            <br />with {BRAND.name}
           </h1>
           <p className="max-w-xl text-lg leading-8 text-[#6B667A] dark:text-slate-300 transition-colors">
-            Track, budget, and manage all your accounts from one elegant dashboard - built for financial clarity in Sri Lanka.
+            Track your income, manage expenses, understand your spending habits and make smarter financial decisions with CoinKeeper LK.
           </p>
         </div>
 
         {/* CTAs */}
-        <div className="flex flex-wrap items-center gap-4 mt-2">
+        <div className="flex flex-wrap items-center gap-3.5 mt-1">
           <Link to="/register" className="rounded-full w-full sm:w-auto">
-            <Button type="button" id="hero-get-started" className="w-full sm:w-auto">
-              Get Started
+            <Button type="button" id="hero-get-started" className="w-full sm:w-auto gap-2">
+              Get Started Free
+              <ArrowRight size={16} />
             </Button>
           </Link>
+
+          <Link
+            to="/features"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold border border-[#E8E5F0] bg-white hover:bg-[#F8F7FF] text-[#171326] dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10 dark:text-white transition-all shadow-sm"
+          >
+            Explore Features
+          </Link>
+
           <button
             type="button"
             onClick={handleActivateDemo}
             disabled={demoLoading}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold border border-[#6D4AFF]/30 bg-white hover:bg-[#F8F7FF] text-[#6D4AFF] dark:border-fintech-accent/40 dark:bg-white/5 dark:hover:bg-white/10 dark:text-fintech-accent transition-all shadow-sm disabled:opacity-60"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold border border-[#6D4AFF]/30 bg-[#F0EBFF]/70 hover:bg-[#F0EBFF] text-[#6D4AFF] dark:border-fintech-accent/40 dark:bg-fintech-accent/10 dark:hover:bg-fintech-accent/20 dark:text-fintech-accent transition-all disabled:opacity-60"
           >
             <Sparkles size={16} />
-            {demoLoading ? 'Activating Demo...' : 'Activate Demo Data'}
+            {demoLoading ? 'Activating Demo...' : 'Try Demo Account'}
           </button>
         </div>
       </motion.div>
 
-      {/* ── Right side - Floating glass cards ── */}
+      {/* Right side - Interactive Dashboard Preview Illustration */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 0.2 }}
-        className="relative mx-auto w-full max-w-md lg:max-w-[500px] h-[500px] flex items-center justify-center z-10"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.15 }}
+        className="relative mx-auto w-full max-w-md lg:max-w-[500px] z-10"
       >
-        {/* Glows */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="w-[400px] h-[500px] bg-[#6D4AFF]/15 dark:bg-fuchsia-600/30 blur-[100px] rounded-full mix-blend-multiply dark:mix-blend-screen animate-pulse" />
-          <div className="absolute w-[300px] h-[400px] bg-[#FACC15]/20 dark:bg-cyan-500/30 blur-[80px] rounded-full mix-blend-multiply dark:mix-blend-screen translate-x-12 translate-y-12" />
+        <div className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-[#6D4AFF]/15 via-[#8B5CF6]/10 to-[#FACC15]/15 blur-3xl dark:from-fuchsia-600/20 dark:to-lime-400/15" />
+
+        <div className="relative rounded-[28px] border border-[#E8E5F0] dark:border-white/10 bg-white/95 dark:bg-fintech-card/90 p-6 shadow-[0_24px_60px_rgba(23,19,38,0.1)] dark:shadow-2xl backdrop-blur-xl space-y-5">
+          <div className="flex items-center justify-between border-b border-[#E8E5F0] dark:border-white/10 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-fintech-accent">
+                <Wallet size={20} />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#6B667A] dark:text-fintech-muted">
+                  Dashboard Preview
+                </p>
+                <p className="text-sm font-bold text-[#171326] dark:text-white">
+                  Sri Lankan Rupee (LKR) Workspace
+                </p>
+              </div>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#ECFCCB] text-[#16A34A] dark:bg-fintech-accent/20 dark:text-fintech-accent">
+              Live App
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B667A] dark:text-fintech-muted">
+                Income &amp; Expenses
+              </p>
+              <p className="mt-2 text-lg font-black text-[#171326] dark:text-white">Full CRUD</p>
+              <p className="text-xs text-[#16A34A] dark:text-fintech-accent font-semibold mt-0.5">
+                Categories, search &amp; filters
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B667A] dark:text-fintech-muted">
+                Budget Alerts
+              </p>
+              <p className="mt-2 text-lg font-black text-[#171326] dark:text-white">4 Status Tiers</p>
+              <p className="text-xs text-[#D97706] dark:text-yellow-400 font-semibold mt-0.5">
+                80%, 100% &amp; exceeded alerts
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-[#F5F6FA] dark:bg-white/[0.03] border border-[#E8E5F0] dark:border-white/5 p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs font-bold">
+              <span className="flex items-center gap-2 text-[#171326] dark:text-white">
+                <Target size={15} className="text-[#6D4AFF] dark:text-fintech-accent" />
+                Savings Goal Tracking
+              </span>
+              <span className="text-[#6D4AFF] dark:text-fintech-accent">Progress &amp; Targets</span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-[#E8E5F0] dark:bg-white/10 overflow-hidden">
+              <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-[#6D4AFF] to-[#84CC16]" />
+            </div>
+            <div className="flex items-center justify-between pt-1 text-[11px] text-[#6B667A] dark:text-fintech-muted">
+              <span className="flex items-center gap-1.5">
+                <BarChart3 size={13} /> Bar, Line &amp; Area Charts
+              </span>
+              <span className="flex items-center gap-1.5">
+                <PieChart size={13} /> CSV &amp; Printable Reports
+              </span>
+            </div>
+          </div>
         </div>
-
-        {/* Card 1: Total Balance */}
-        <motion.div
-          animate={floatAnimation1}
-          className="absolute z-30 w-64 sm:w-72 rounded-[24px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/60 p-5 sm:p-6 shadow-[0_18px_45px_rgba(23,19,38,0.08)] dark:shadow-2xl backdrop-blur-xl transition-colors"
-          style={{ transform: 'rotate(-4deg)' }}
-        >
-          <p className="text-sm font-medium text-[#6D4AFF] dark:text-amber-500/90 tracking-wide">Total Balance</p>
-          <p className="mt-2 text-3xl font-bold text-[#171326] dark:text-white tracking-tight">1,125,000 <span className="text-lg text-[#9691A3] font-normal">LKR</span></p>
-          <div className="mt-5 flex gap-3">
-            <button className="flex-1 flex justify-center items-center rounded-xl bg-[#F8F7FF] dark:bg-white/10 py-2.5 text-[#6D4AFF] dark:text-slate-300 hover:bg-[#F0EBFF] dark:hover:bg-white/20 transition border border-[#E8E5F0] dark:border-white/5">
-              <Activity size={18} />
-            </button>
-            <button className="flex-1 flex justify-center items-center rounded-xl bg-[#F8F7FF] dark:bg-white/10 py-2.5 text-[#6D4AFF] dark:text-slate-300 hover:bg-[#F0EBFF] dark:hover:bg-white/20 transition border border-[#E8E5F0] dark:border-white/5">
-              <FileText size={18} />
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Card 2: Accounts */}
-        <motion.div
-          animate={floatAnimation2}
-          className="absolute left-2 sm:left-0 top-6 sm:top-10 z-20 w-56 sm:w-64 sm:-translate-x-12 sm:-translate-y-8 rounded-[20px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-800/80 p-4 sm:p-5 shadow-[0_18px_40px_rgba(23,19,38,0.07)] dark:shadow-2xl backdrop-blur-xl transition-colors"
-          style={{ transform: 'rotate(-12deg) scale(0.9)' }}
-        >
-          <div className="flex justify-between items-center mb-4">
-            <p className="text-xs font-semibold text-[#171326] dark:text-white">Accounts</p>
-            <span className="text-[10px] font-semibold text-[#6D4AFF] dark:text-cyan-400">+ Add Account</span>
-          </div>
-          <div className="space-y-3">
-            <div className="flex justify-between items-end border-b border-[#E8E5F0] dark:border-white/10 pb-3">
-              <div>
-                <p className="text-xs text-[#171326] dark:text-white">Commercial Bank</p>
-                <p className="text-[10px] text-[#6B667A] dark:text-slate-400">LKR - 40285</p>
-              </div>
-              <p className="text-sm font-semibold text-[#171326] dark:text-white">72,839.00</p>
-            </div>
-            <div className="flex justify-between items-end">
-              <div>
-                <p className="text-xs text-[#171326] dark:text-white">HNB</p>
-                <p className="text-[10px] text-[#6B667A] dark:text-slate-400">LKR - 0024</p>
-              </div>
-              <p className="text-sm font-semibold text-[#171326] dark:text-white">15,235.50</p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Card 3: Company Balance */}
-        <motion.div
-          animate={floatAnimation3}
-          className="absolute right-2 sm:right-0 bottom-6 sm:bottom-10 z-20 w-56 sm:w-64 sm:translate-x-12 sm:translate-y-12 rounded-[20px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/80 p-4 sm:p-5 shadow-[0_18px_40px_rgba(23,19,38,0.07)] dark:shadow-2xl backdrop-blur-xl transition-colors"
-          style={{ transform: 'rotate(8deg)' }}
-        >
-          <p className="text-sm font-medium text-[#8B5CF6] dark:text-pink-400/90 tracking-wide">Company Balance</p>
-          <p className="mt-2 text-2xl font-bold text-[#171326] dark:text-white tracking-tight">750,000 <span className="text-sm text-[#9691A3] font-normal">LKR</span></p>
-          <div className="mt-4 flex gap-2">
-            <button className="flex-1 flex justify-center items-center rounded-xl bg-[#F8F7FF] dark:bg-white/5 py-2 text-[#6D4AFF] dark:text-slate-300 hover:bg-[#F0EBFF] dark:hover:bg-white/10 transition">
-              <Activity size={16} />
-            </button>
-            <button className="flex-1 flex justify-center items-center rounded-xl bg-[#F8F7FF] dark:bg-white/5 py-2 text-[#6D4AFF] dark:text-slate-300 hover:bg-[#F0EBFF] dark:hover:bg-white/10 transition">
-              <FileText size={16} />
-            </button>
-          </div>
-        </motion.div>
-        
-        {/* Faded Background Element */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.6 }}
-          className="absolute bottom-10 sm:bottom-4 left-1/2 -translate-x-1/2 z-0 w-48 sm:w-60 rounded-[20px] bg-[#F8F7FF] dark:bg-white/5 p-4 backdrop-blur-sm border border-[#E8E5F0] dark:border-white/5 transition-colors"
-          style={{ transform: 'rotate(-15deg) scale(0.85) translate(-20px, 40px)' }}
-        >
-           <div className="space-y-2 opacity-70">
-             <div className="h-6 w-full rounded-md bg-[#F0EBFF] dark:bg-white/10"></div>
-             <div className="h-6 w-full rounded-md bg-[#F0EBFF] dark:bg-white/10"></div>
-             <div className="h-6 w-3/4 rounded-md bg-[#F0EBFF] dark:bg-white/10"></div>
-           </div>
-        </motion.div>
       </motion.div>
     </section>
   );

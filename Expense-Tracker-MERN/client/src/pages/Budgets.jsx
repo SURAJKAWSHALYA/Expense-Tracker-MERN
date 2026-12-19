@@ -15,6 +15,7 @@ export default function Budgets() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editBudget, setEditBudget] = useState(null);
     const [deleteConfirm, setDeleteConfirm] = useState(null);
+    const [feedback, setFeedback] = useState(null);
 
     const fetchBudgets = async () => {
         setLoading(true);
@@ -36,14 +37,16 @@ export default function Budgets() {
         try {
             if (editBudget) {
                 await updateBudget(editBudget._id, data);
+                setFeedback({ type: 'success', text: 'Budget updated successfully.' });
             } else {
                 await createBudget(data);
+                setFeedback({ type: 'success', text: 'Budget created successfully.' });
             }
             setIsModalOpen(false);
             fetchBudgets();
         } catch (err) {
             console.error("Error saving budget:", err);
-            alert(err.response?.data?.message || 'Error saving budget');
+            setFeedback({ type: 'error', text: err.response?.data?.message || 'Error saving budget' });
         }
     };
 
@@ -52,9 +55,11 @@ export default function Budgets() {
         try {
             await deleteBudget(deleteConfirm._id);
             setDeleteConfirm(null);
+            setFeedback({ type: 'success', text: 'Budget deleted.' });
             fetchBudgets();
         } catch (err) {
             console.error("Error deleting budget:", err);
+            setFeedback({ type: 'error', text: err.response?.data?.message || 'Error deleting budget' });
         }
     };
 

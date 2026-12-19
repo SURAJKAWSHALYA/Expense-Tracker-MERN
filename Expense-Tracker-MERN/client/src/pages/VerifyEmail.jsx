@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import AuthLayout from '../layouts/AuthLayout';
 import Input from '../components/ui/Input';
@@ -9,9 +9,12 @@ import { useAuth } from '../context/AuthContext';
 export default function VerifyEmail() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { verifyEmail, resendCode } = useAuth();
-  
-  const email = location.state?.email || '';
+
+  const initialEmail = location.state?.email || searchParams.get('email') || '';
+  const [emailInput, setEmailInput] = useState(initialEmail);
+  const email = emailInput.trim();
 
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,7 +47,10 @@ export default function VerifyEmail() {
   };
 
   const handleResend = async () => {
-    if (!email) return;
+    if (!email) {
+      setError('Please enter your email address first.');
+      return;
+    }
     setResending(true);
     setError('');
     setMessage('');
@@ -53,7 +59,11 @@ export default function VerifyEmail() {
       const res = await resendCode(email);
       setMessage(res.message);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to resend code');
+      if (!err.response) {
+        setError('Network error. Please check your connection and try again.');
+      } else {
+        setError(err.response?.data?.message || 'Failed to resend code.');
+      }
     } finally {
       setResending(false);
     }
@@ -75,7 +85,7 @@ export default function VerifyEmail() {
   return (
     <AuthLayout 
       title="Verify your email" 
-      subtitle={`We've sent a 6-digit verification code to ${email}`}
+      subtitle={email ? `We've sent a 6-digit verification code to ${email}` : 'Enter your registered email and 6-digit verification code.'}
     >
       <motion.div 
         variants={containerVariants} 
@@ -95,10 +105,17 @@ export default function VerifyEmail() {
           </motion.div>
         )}
 
-        {!email && (
-          <motion.div variants={itemVariants} className="p-3 text-sm text-[#D97706] bg-[#FEF9C3] dark:bg-amber-900/30 dark:text-amber-400 rounded-lg">
-            Please register first to verify an email address.
-            <Link to="/register" className="ml-2 font-semibold underline">Go to register</Link>
+        {!initialEmail && (
+          <motion.div variants={itemVariants}>
+            <Input
+              label="Registered Email Address"
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
+              autoComplete="email"
+            />
           </motion.div>
         )}
 
@@ -138,6 +155,12 @@ export default function VerifyEmail() {
           >
             {resending ? 'Sending...' : 'Resend Code'}
           </button>
+        </motion.p>
+
+        <motion.p variants={itemVariants} className="text-center text-xs text-[#9691A3] dark:text-slate-500">
+          <Link to="/login" className="font-medium hover:underline text-[#6D4AFF] dark:text-yellow-400">
+            Back to Sign In
+          </Link>
         </motion.p>
       </motion.div>
     </AuthLayout>

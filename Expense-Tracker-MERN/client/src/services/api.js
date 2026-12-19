@@ -22,10 +22,14 @@ API.interceptors.response.use((response) => {
     return response;
 }, (error) => {
     if (error.response && error.response.status === 401) {
-        const isAuthRoute = window.location.pathname === '/login' || window.location.pathname === '/register';
-        if (!isAuthRoute) {
+        const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password', '/verify'];
+        const isAuthRoute = authRoutes.includes(window.location.pathname);
+        const hadToken = Boolean(localStorage.getItem('token'));
+        if (hadToken) {
             localStorage.removeItem('token');
-            window.location.href = '/login';
+        }
+        if (hadToken && !isAuthRoute) {
+            window.location.href = '/login?expired=1';
         }
     }
     return Promise.reject(error);

@@ -1,30 +1,23 @@
 import { motion } from 'framer-motion';
-import { UserPlus, Link2, BarChart3, Target } from 'lucide-react';
-import { BRAND } from '../../config/brand';
+import { UserPlus, Wallet, BarChart3 } from 'lucide-react';
 
 const steps = [
   {
-    step: '01',
+    step: '1',
     title: 'Create Your Account',
-    description: 'Sign up in under 60 seconds. No credit card required. Just your email and a secure password.',
+    description: 'Sign up with email verification or Google/Apple login, set your preferred display currency, and configure your profile.',
     icon: UserPlus,
   },
   {
-    step: '02',
-    title: 'Connect Your Accounts',
-    description: `Securely link your bank accounts, cards, and wallets. ${BRAND.name} syncs everything automatically.`,
-    icon: Link2,
+    step: '2',
+    title: 'Track Your Income and Expenses',
+    description: 'Log income and expenses across custom categories, set category budgets with alert thresholds, and fund savings goals.',
+    icon: Wallet,
   },
   {
-    step: '03',
-    title: 'Set Your Budgets',
-    description: 'Define spending limits per category. Our AI suggests budgets based on your historical patterns.',
-    icon: Target,
-  },
-  {
-    step: '04',
-    title: 'Track & Grow',
-    description: 'Watch your financial health improve with real-time insights, trend reports, and savings goals.',
+    step: '3',
+    title: 'Analyze and Improve Your Financial Habits',
+    description: 'Review monthly, yearly, category, and budget performance reports with charts, statistical insights, and CSV exports.',
     icon: BarChart3,
   },
 ];
@@ -51,26 +44,26 @@ export default function HowItWorks() {
     >
       <div className="rounded-[32px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/40 p-10 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-2xl backdrop-blur-md sm:p-14 transition-colors duration-300">
         <motion.div variants={itemVariants} className="mb-14 text-center">
-          <p className="text-sm uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400 transition-colors">Simple process</p>
+          <p className="text-sm uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400 transition-colors">
+            How It Works
+          </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#171326] dark:text-white sm:text-4xl transition-colors">
-            Up and running in minutes
+            Three simple steps to financial clarity
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-[#6B667A] dark:text-slate-300 transition-colors">
-            Four simple steps separate you from complete financial clarity.
+            Start tracking in minutes and build consistent money habits over time.
           </p>
         </motion.div>
 
-        <div className="relative grid gap-8 lg:grid-cols-4">
-          <div className="absolute top-8 left-0 right-0 hidden h-px bg-gradient-to-r from-transparent via-[#E8E5F0] dark:via-white/20 to-transparent lg:block transition-colors" style={{ top: '2.75rem' }} />
-
+        <div className="relative grid gap-8 md:grid-cols-3">
           {steps.map((step) => {
             const Icon = step.icon;
             return (
-              <motion.div key={step.step} variants={itemVariants} className="relative flex flex-col items-center gap-5 text-center">
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6D4AFF] to-[#8B5CF6] dark:from-fuchsia-500 dark:to-cyan-500 text-white shadow-lg shadow-[#6D4AFF]/20 dark:shadow-lg z-10 transition-colors">
-                  <Icon size={22} />
-                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#FACC15] dark:bg-slate-950 border border-white dark:border-white/20 text-[10px] font-bold text-[#171326] dark:text-yellow-400 shadow-sm transition-colors">
-                    {step.step.replace('0', '')}
+              <motion.div key={step.step} variants={itemVariants} className="relative flex flex-col items-center gap-5 text-center p-4">
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6D4AFF] to-[#8B5CF6] dark:from-fuchsia-500 dark:to-cyan-500 text-white shadow-lg shadow-[#6D4AFF]/20 z-10">
+                  <Icon size={24} />
+                  <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#FACC15] dark:bg-slate-950 border border-white dark:border-white/20 text-xs font-bold text-[#171326] dark:text-yellow-400 shadow-sm">
+                    {step.step}
                   </span>
                 </div>
 

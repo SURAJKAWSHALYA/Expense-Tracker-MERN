@@ -63,6 +63,18 @@ const resendVerificationCode = async (data) => {
   return response.data;
 };
 
+// Request password reset link
+const forgotPassword = async (email) => {
+  const response = await API.post('/auth/forgot-password', { email });
+  return response.data;
+};
+
+// Complete password reset using single-use token
+const resetPassword = async ({ token, password, confirmPassword }) => {
+  const response = await API.post('/auth/reset-password', { token, password, confirmPassword });
+  return response.data;
+};
+
 // Get authenticated user profile
 const getProfile = async () => {
   const response = await API.get('/auth/profile');
@@ -150,6 +162,8 @@ const authService = {
   logout,
   verifyEmail,
   resendVerificationCode,
+  forgotPassword,
+  resetPassword,
   getProfile,
   updateProfile,
   uploadProfilePicture,

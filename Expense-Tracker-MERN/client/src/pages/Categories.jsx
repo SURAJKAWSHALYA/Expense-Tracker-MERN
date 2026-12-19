@@ -41,10 +41,11 @@ export default function Categories() {
                 await createCategory(data);
             }
             setIsModalOpen(false);
+            setErrorMsg('');
             fetchCategories();
         } catch (err) {
             console.error("Error saving category:", err);
-            alert(err.response?.data?.message || 'Error saving category');
+            setErrorMsg(err.response?.data?.message || 'Error saving category');
         }
     };
 

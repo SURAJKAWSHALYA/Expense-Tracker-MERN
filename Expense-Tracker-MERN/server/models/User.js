@@ -66,11 +66,37 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  subscription: {
+    planId: {
+      type: String,
+      enum: ['free', 'pro', 'premium'],
+      default: 'free'
+    },
+    status: {
+      type: String,
+      enum: ['active', 'pending', 'cancelled', 'failed', 'chargeback'],
+      default: 'active'
+    }
+  },
   verificationCode: {
     type: String
   },
   verificationExpires: {
     type: Date
+  },
+  resetPasswordTokenHash: {
+    type: String
+  },
+  resetPasswordExpires: {
+    type: Date
+  },
+  failedLoginAttempts: {
+    type: Number,
+    default: 0
+  },
+  lockUntil: {
+    type: Date,
+    default: null
   },
   settings: {
     theme: {

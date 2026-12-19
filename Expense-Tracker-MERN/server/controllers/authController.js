@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
 const Category = require('../models/Category');
@@ -5,14 +6,16 @@ const Budget = require('../models/Budget');
 const Goal = require('../models/Goal');
 const Notification = require('../models/Notification');
 const Expense = require('../models/Expense');
+const Subscription = require('../models/Subscription');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const appleSignin = require('apple-signin-auth');
-const { sendVerificationEmail } = require('../utils/emailService');
+const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/emailService');
 const { saveAvatarBuffer, deleteLocalAvatar } = require('../middleware/uploadMiddleware');
 const { DEMO_EMAIL, seedDemoData } = require('../scripts/seedDemoData');
 const { notifyAccountEvent } = require('../services/notificationService');
+const { getPlanById } = require('../config/plans');
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -40,30 +43,42 @@ const normalizeSettings = (raw = {}) => ({
   },
 });
 
-const generateToken = (userId) => {
+const generateToken = (userId, rememberMe = true) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
-    expiresIn: '30d',
+    expiresIn: rememberMe ? '30d' : '24h',
   });
 };
 
-const formatUserResponse = (user) => ({
-  _id: user._id,
-  name: user.fullName,
-  fullName: user.fullName,
-  email: user.email,
-  profilePicture: user.profilePicture || '',
-  phone: user.phone || '',
-  location: user.location || '',
-  currency: user.currency || 'LKR',
-  accountType: user.accountType || (user.isDemo ? 'demo' : 'standard'),
-  isDemo: Boolean(user.isDemo || user.accountType === 'demo'),
-  bio: user.bio || '',
-  authProvider: user.authProvider || 'local',
-  isVerified: Boolean(user.isVerified),
-  settings: normalizeSettings(user.settings),
-  createdAt: user.createdAt,
-  updatedAt: user.updatedAt,
-});
+const formatUserResponse = (user) => {
+  const activePlanId = user.subscription?.planId || 'free';
+  const plan = getPlanById(activePlanId) || getPlanById('free');
+
+  return {
+    _id: user._id,
+    name: user.fullName,
+    fullName: user.fullName,
+    email: user.email,
+    profilePicture: user.profilePicture || '',
+    phone: user.phone || '',
+    location: user.location || '',
+    currency: user.currency || 'LKR',
+    accountType: user.accountType || (user.isDemo ? 'demo' : 'standard'),
+    isDemo: Boolean(user.isDemo || user.accountType === 'demo'),
+    bio: user.bio || '',
+    authProvider: user.authProvider || 'local',
+    isVerified: Boolean(user.isVerified),
+    subscription: {
+      planId: plan.id,
+      planName: plan.name,
+      status: user.subscription?.status || 'active',
+      entitlements: plan.entitlements,
+      limits: plan.limits,
+    },
+    settings: normalizeSettings(user.settings),
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  };
+};
 
 // @desc    Register a new user
 // @route   POST /api/auth/register
@@ -103,7 +118,15 @@ const registerUser = async (req, res) => {
     });
 
     if (user) {
-      await sendVerificationEmail(user.email, verificationCode);
+      try {
+        await sendVerificationEmail(user.email, verificationCode);
+      } catch (mailError) {
+        await User.deleteOne({ _id: user._id });
+        const statusCode = mailError.code === 'EMAIL_AUTH_FAILED' || mailError.code === 'EMAIL_SEND_FAILED' ? 503 : 500;
+        return res.status(statusCode).json({
+          message: mailError.message || 'Unable to send verification email. Please try again shortly.',
+        });
+      }
       res.status(201).json({
         _id: user.id,
         name: user.fullName,
@@ -118,13 +141,37 @@ const registerUser = async (req, res) => {
   }
 };
 
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCK_DURATION_MS = 15 * 60 * 1000;
+
+/**
+ * Synchronize user.subscription with the latest Subscription record in MongoDB.
+ */
+const syncUserSubscriptionState = async (user) => {
+  const latestSub = await Subscription.findOne({ user: user._id }).sort({ createdAt: -1 }).lean();
+  if (latestSub && latestSub.planId && latestSub.status) {
+    if (user.subscription?.planId !== latestSub.planId || user.subscription?.status !== latestSub.status) {
+      user.subscription = {
+        planId: latestSub.planId,
+        status: latestSub.status,
+      };
+      await user.save();
+    }
+  }
+  return latestSub || null;
+};
+
 // @desc    Authenticate a user
 // @route   POST /api/auth/login
 // @access  Public
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    const normalizedEmail = (email || '').trim().toLowerCase();
+    const { email, password, rememberMe } = req.body || {};
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+
+    if (!normalizedEmail || typeof password !== 'string' || !password) {
+      return res.status(400).json({ message: 'Please provide both email and password.' });
+    }
 
     // Check for user email
     const user = await User.findOne({ email: normalizedEmail });
@@ -139,22 +186,56 @@ const loginUser = async (req, res) => {
       });
     }
 
-    // Compare plain password with hashed password
-    if (await bcrypt.compare(password, user.passwordHash)) {
-      // CHECK IF VERIFIED
-      if (!user.isVerified) {
-        return res.status(403).json({ message: 'Please verify your email before logging in.' });
-      }
-
-      const token = generateToken(user._id);
-
-      return res.json({
-        token,
-        user: formatUserResponse(user)
+    if (user.lockUntil && user.lockUntil > new Date()) {
+      const retryMinutes = Math.max(1, Math.ceil((user.lockUntil.getTime() - Date.now()) / 60000));
+      return res.status(429).json({
+        message: `Too many failed login attempts. Try again in ${retryMinutes} minute${retryMinutes > 1 ? 's' : ''}.`,
       });
     }
 
-    return res.status(401).json({ message: 'Invalid email or password' });
+    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+    if (!passwordMatches) {
+      const nextAttempts = (user.failedLoginAttempts || 0) + 1;
+      user.failedLoginAttempts = nextAttempts;
+      if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
+        user.lockUntil = new Date(Date.now() + LOCK_DURATION_MS);
+      }
+      await user.save();
+
+      if (user.lockUntil && user.lockUntil > new Date()) {
+        return res.status(429).json({
+          message: 'Too many failed login attempts. Your account has been temporarily locked for 15 minutes.',
+        });
+      }
+      return res.status(401).json({ message: 'Invalid email or password' });
+    }
+
+    // Reset failure tracking once password verifies
+    if (user.failedLoginAttempts > 0 || user.lockUntil) {
+      user.failedLoginAttempts = 0;
+      user.lockUntil = null;
+      await user.save();
+    }
+
+    // CHECK IF VERIFIED
+    if (!user.isVerified) {
+      return res.status(403).json({
+        message: 'Please verify your email before logging in.',
+        requiresVerification: true,
+        email: user.email,
+      });
+    }
+
+    await syncUserSubscriptionState(user);
+
+    const remember = rememberMe !== false;
+    const token = generateToken(user._id, remember);
+
+    return res.json({
+      token,
+      rememberMe: remember,
+      user: formatUserResponse(user)
+    });
   } catch (error) {
     res.status(500).json({ message: 'Server error during login', error: error.message });
   }
@@ -192,7 +273,15 @@ const googleLogin = async (req, res) => {
       return res.status(400).json({ message: 'No token provided' });
     }
 
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      return res.status(503).json({ message: 'Google Sign-In is not configured on this server.' });
+    }
+
     const normalizedEmail = (email || '').trim().toLowerCase();
+    if (!normalizedEmail) {
+      return res.status(400).json({ message: 'Google account did not provide an email address.' });
+    }
+
     let user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
@@ -204,11 +293,24 @@ const googleLogin = async (req, res) => {
         googleId,
         isVerified: true
       });
-    } else if (!user.profilePicture && picture) {
-      user.profilePicture = picture;
-      await user.save();
+    } else {
+      let dirty = false;
+      if (!user.profilePicture && picture) {
+        user.profilePicture = picture;
+        dirty = true;
+      }
+      if (!user.googleId && googleId) {
+        user.googleId = googleId;
+        dirty = true;
+      }
+      if (!user.isVerified) {
+        user.isVerified = true;
+        dirty = true;
+      }
+      if (dirty) await user.save();
     }
 
+    await syncUserSubscriptionState(user);
     const token = generateToken(user._id);
 
     res.status(200).json({
@@ -226,11 +328,18 @@ const googleLogin = async (req, res) => {
 // @access  Public
 const appleLogin = async (req, res) => {
   try {
-    const { identityToken, user: appleUser } = req.body;
+    if (!process.env.APPLE_CLIENT_ID) {
+      return res.status(503).json({ message: 'Apple Sign-In is not configured on this server.' });
+    }
+
+    const { identityToken, user: appleUser } = req.body || {};
+    if (!identityToken) {
+      return res.status(400).json({ message: 'Missing Apple identity token.' });
+    }
 
     const appleIdTokenClaims = await appleSignin.verifyIdToken(identityToken, {
       audience: process.env.APPLE_CLIENT_ID,
-      ignoreExpiration: true,
+      ignoreExpiration: false,
     });
 
     const normalizedEmail = (appleIdTokenClaims.email || '').trim().toLowerCase();
@@ -238,7 +347,7 @@ const appleLogin = async (req, res) => {
 
     let name = 'Apple User';
     if (appleUser && appleUser.name) {
-      name = `${appleUser.name.firstName} ${appleUser.name.lastName}`.trim();
+      name = `${appleUser.name.firstName || ''} ${appleUser.name.lastName || ''}`.trim() || 'Apple User';
     }
 
     let user = await User.findOne({ email: normalizedEmail });
@@ -251,8 +360,13 @@ const appleLogin = async (req, res) => {
         appleId,
         isVerified: true
       });
+    } else if (!user.appleId && appleId) {
+      user.appleId = appleId;
+      user.isVerified = true;
+      await user.save();
     }
 
+    await syncUserSubscriptionState(user);
     const token = generateToken(user._id);
 
     res.status(200).json({
@@ -317,22 +431,141 @@ const verifyEmail = async (req, res) => {
 // @access  Public
 const resendVerificationCode = async (req, res) => {
   try {
-    const { email } = req.body;
-    const normalizedEmail = (email || '').trim().toLowerCase();
+    const { email } = req.body || {};
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    if (!normalizedEmail || !/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: 'Please provide a valid email address.' });
+    }
+
     const user = await User.findOne({ email: normalizedEmail });
 
-    if (!user) return res.status(400).json({ message: 'User not found' });
-    if (user.isVerified) return res.status(400).json({ message: 'Email already verified' });
+    if (!user) return res.status(400).json({ message: 'No account found for that email address.' });
+    if (user.isVerified) return res.status(400).json({ message: 'Email already verified.' });
 
     const newCode = Math.floor(100000 + Math.random() * 900000).toString();
     user.verificationCode = newCode;
     user.verificationExpires = new Date(Date.now() + 10 * 60 * 1000);
     await user.save();
 
-    await sendVerificationEmail(user.email, newCode);
-    res.status(200).json({ message: 'A new verification code has been sent to your email.' });
+    try {
+      await sendVerificationEmail(user.email, newCode);
+    } catch (mailError) {
+      const statusCode = mailError.code === 'EMAIL_AUTH_FAILED' || mailError.code === 'EMAIL_SEND_FAILED' ? 503 : 500;
+      return res.status(statusCode).json({
+        message: mailError.message || 'Unable to deliver verification email right now. Please try again shortly.',
+      });
+    }
+
+    return res.status(200).json({ message: 'A new verification code has been sent to your email.' });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    return res.status(500).json({ message: 'Unable to process verification code request.' });
+  }
+};
+
+// @desc    Request password reset link (single-use, 15m expiring SHA-256 token)
+// @route   POST /api/auth/forgot-password
+// @access  Public
+const forgotPassword = async (req, res) => {
+  const genericResponse = {
+    message: 'If an account matches that email address, a password reset link has been sent.',
+  };
+
+  try {
+    const { email } = req.body || {};
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+
+    if (!normalizedEmail || !/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: 'Please enter a valid email address.' });
+    }
+
+    const user = await User.findOne({ email: normalizedEmail });
+    if (!user || user.isDemo || user.accountType === 'demo') {
+      return res.status(200).json(genericResponse);
+    }
+
+    // Only local accounts with a passwordHash support password recovery
+    if (user.authProvider && user.authProvider !== 'local' && !user.passwordHash) {
+      return res.status(200).json(genericResponse);
+    }
+
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+    user.resetPasswordTokenHash = tokenHash;
+    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+    await user.save();
+
+    const clientBase = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const resetUrl = `${clientBase}/reset-password?token=${rawToken}`;
+
+    try {
+      await sendPasswordResetEmail(user.email, resetUrl);
+    } catch {
+      // Do not leak mail delivery issues or reset tokens to caller or logs
+    }
+
+    return res.status(200).json(genericResponse);
+  } catch (error) {
+    return res.status(500).json({ message: 'Unable to process password recovery request.' });
+  }
+};
+
+// @desc    Reset password using single-use token
+// @route   POST /api/auth/reset-password
+// @access  Public
+const resetPassword = async (req, res) => {
+  try {
+    const { token, password, confirmPassword } = req.body || {};
+
+    if (!token || typeof token !== 'string' || token.trim().length < 16) {
+      return res.status(400).json({ message: 'Invalid or missing password reset token.' });
+    }
+    if (!password || typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ message: 'New password must be at least 6 characters.' });
+    }
+    if (password.length > 128) {
+      return res.status(400).json({ message: 'New password must not exceed 128 characters.' });
+    }
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return res.status(400).json({ message: 'Passwords do not match.' });
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token.trim()).digest('hex');
+
+    const user = await User.findOne({
+      resetPasswordTokenHash: tokenHash,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        message: 'This password reset link is invalid or has expired. Please request a new one.',
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    user.passwordHash = await bcrypt.hash(password, salt);
+    user.resetPasswordTokenHash = undefined;
+    user.resetPasswordExpires = undefined;
+    user.failedLoginAttempts = 0;
+    user.lockUntil = null;
+    await user.save();
+
+    await notifyAccountEvent(
+      user._id,
+      'password_changed',
+      'Password reset completed',
+      'Your account password was reset using a recovery link.',
+      'warning',
+      '/profile',
+      `password_reset:${user._id}:${Date.now()}`
+    );
+
+    return res.status(200).json({
+      message: 'Your password has been reset successfully. You can now sign in with your new password.',
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Unable to reset password. Please try again.' });
   }
 };
 
@@ -342,13 +575,14 @@ const resendVerificationCode = async (req, res) => {
 const getProfile = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).select(
-      '-passwordHash -verificationCode -verificationExpires'
+      '-passwordHash -verificationCode -verificationExpires -resetPasswordTokenHash -resetPasswordExpires'
     );
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
 
+    await syncUserSubscriptionState(user);
     return res.status(200).json({ user: formatUserResponse(user) });
   } catch (error) {
     return res.status(500).json({ message: 'Failed to load profile', error: error.message });
@@ -868,6 +1102,8 @@ module.exports = {
   appleLogin,
   verifyEmail,
   resendVerificationCode,
+  forgotPassword,
+  resetPassword,
   getProfile,
   updateProfile,
   uploadProfilePicture,

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, ShieldAlert, Sparkles } from 'lucide-react';
 import AuthLayout from '../layouts/AuthLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
@@ -9,28 +9,86 @@ import { useAuth } from '../context/AuthContext';
 import { useGoogleLogin } from '@react-oauth/google';
 import AppleSignin from 'react-apple-signin-auth';
 
+const REMEMBER_EMAIL_KEY = 'coinkeeper_remember_email';
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+const APPLE_CLIENT_ID = import.meta.env.VITE_APPLE_CLIENT_ID;
+
+const isGoogleConfigured = Boolean(GOOGLE_CLIENT_ID && !String(GOOGLE_CLIENT_ID).includes('dummy'));
+const isAppleConfigured = Boolean(APPLE_CLIENT_ID && !String(APPLE_CLIENT_ID).includes('dummy'));
+
+function GoogleSignInButton({ onSuccess, onError, disabled }) {
+  const triggerGoogleLogin = useGoogleLogin({
+    onSuccess,
+    onError,
+  });
+
+  return (
+    <button
+      type="button"
+      onClick={() => triggerGoogleLogin()}
+      disabled={disabled}
+      className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm font-medium text-[#171326] dark:text-slate-200 hover:bg-[#F8F7FF] dark:hover:bg-slate-800 transition-colors shadow-sm disabled:opacity-60"
+    >
+      <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+      </svg>
+      Continue with Google
+    </button>
+  );
+}
+
 export default function Login() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { login, activateDemoMode, googleLogin, appleLogin } = useAuth();
-  
+
+  const savedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY) || '';
+
   const [formData, setFormData] = useState({
-    email: '',
+    email: savedEmail,
     password: '',
   });
-  
+  const [rememberMe, setRememberMe] = useState(true);
   const [errors, setErrors] = useState({});
+  const [authBanner, setAuthBanner] = useState(null);
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
   const [demoError, setDemoError] = useState('');
 
+  const sessionExpired = searchParams.get('expired') === '1';
+  const passwordResetSuccess = searchParams.get('reset') === '1';
+  const rawRedirect = searchParams.get('redirect') || '';
+  const safeRedirect =
+    rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '';
+
+  const resolveDestination = (subData) => {
+    if (safeRedirect) return safeRedirect;
+    const status = subData?.status;
+    if (status === 'pending' || status === 'payment_pending' || status === 'expired') {
+      return `/pricing?subscription=${encodeURIComponent(status)}`;
+    }
+    return '/dashboard';
+  };
+
   const handleActivateDemo = async () => {
     setDemoError('');
+    setAuthBanner(null);
     setDemoLoading(true);
     try {
       await activateDemoMode();
       navigate('/dashboard');
     } catch (err) {
-      setDemoError(err.response?.data?.message || 'Unable to activate demo data.');
+      setDemoError(
+        err.response?.data?.message ||
+          (!err.response
+            ? 'Network error while starting demo mode. Please check your server connection.'
+            : 'Unable to activate demo data.')
+      );
     } finally {
       setDemoLoading(false);
     }
@@ -38,53 +96,63 @@ export default function Login() {
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.email) {
+    const trimmedEmail = formData.email.trim();
+    if (!trimmedEmail) {
       newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email';
+    } else if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
+      newErrors.email = 'Please enter a valid email address';
     }
-    
+
     if (!formData.password) {
       newErrors.password = 'Password is required';
     } else if (formData.password.length < 6) {
       newErrors.password = 'Password must be at least 6 characters';
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const googleAuth = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        setLoading(true);
-        await googleLogin({ accessToken: tokenResponse.access_token });
-        navigate('/dashboard');
-      } catch (err) {
-        setErrors((prev) => ({ 
-          ...prev, 
-          email: err.response?.data?.message || 'Google login failed.' 
-        }));
-      } finally {
-        setLoading(false);
-      }
-    },
-    onError: (error) => {
-      console.error(error);
-      setErrors((prev) => ({ ...prev, email: 'Google login failed or was cancelled.' }));
-    }
-  });
-
-  const handleAppleSuccess = async (response) => {
+  const handleGoogleSuccess = async (tokenResponse) => {
+    setAuthBanner(null);
+    setUnverifiedEmail('');
     try {
       setLoading(true);
-      await appleLogin(response.authorization.id_token, response.user);
-      navigate('/dashboard');
+      const data = await googleLogin({ accessToken: tokenResponse.access_token });
+      navigate(resolveDestination(data?.subscription), { replace: true });
     } catch (err) {
-      setErrors((prev) => ({ 
-        ...prev, 
-        email: err.response?.data?.message || 'Apple login failed.' 
-      }));
+      setAuthBanner({
+        type: 'error',
+        message:
+          err.response?.data?.message ||
+          (!err.response ? 'Network error during Google sign-in.' : 'Google authentication failed.'),
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleError = () => {
+    setAuthBanner({
+      type: 'error',
+      message: 'Google sign-in failed or was cancelled.',
+    });
+  };
+
+  const handleAppleSuccess = async (response) => {
+    setAuthBanner(null);
+    setUnverifiedEmail('');
+    try {
+      setLoading(true);
+      const data = await appleLogin(response.authorization.id_token, response.user);
+      navigate(resolveDestination(data?.subscription), { replace: true });
+    } catch (err) {
+      setAuthBanner({
+        type: 'error',
+        message:
+          err.response?.data?.message ||
+          (!err.response ? 'Network error during Apple sign-in.' : 'Apple authentication failed.'),
+      });
     } finally {
       setLoading(false);
     }
@@ -96,24 +164,61 @@ export default function Login() {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
+    if (authBanner) setAuthBanner(null);
+    if (unverifiedEmail) setUnverifiedEmail('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (validate()) {
-      setLoading(true);
-      try {
-        await login({ email: formData.email, password: formData.password });
-        navigate('/dashboard');
-      } catch (err) {
-        setErrors((prev) => ({ 
-          ...prev, 
-          email: err.response?.data?.message || 'Login failed. Please check your credentials.' 
-        }));
-      } finally {
-        setLoading(false);
+    setAuthBanner(null);
+    setUnverifiedEmail('');
+
+    if (!validate()) return;
+
+    const cleanEmail = formData.email.trim();
+    setLoading(true);
+    try {
+      const data = await login({
+        email: cleanEmail,
+        password: formData.password,
+        rememberMe,
+      });
+
+      if (rememberMe) {
+        localStorage.setItem(REMEMBER_EMAIL_KEY, cleanEmail);
+      } else {
+        localStorage.removeItem(REMEMBER_EMAIL_KEY);
       }
+
+      navigate(resolveDestination(data?.subscription), { replace: true });
+    } catch (err) {
+      const status = err.response?.status;
+      const payload = err.response?.data;
+
+      if (!err.response) {
+        setAuthBanner({
+          type: 'error',
+          message: 'Network error. Please check your connection and try again.',
+        });
+      } else if (status === 403 && payload?.requiresVerification) {
+        setUnverifiedEmail(payload.email || cleanEmail);
+        setAuthBanner({
+          type: 'warning',
+          message: payload.message || 'Please verify your email address before signing in.',
+        });
+      } else if (status === 429) {
+        setAuthBanner({
+          type: 'warning',
+          message: payload?.message || 'Too many login attempts. Please wait before trying again.',
+        });
+      } else {
+        setAuthBanner({
+          type: 'error',
+          message: payload?.message || 'Invalid email or password. Please try again.',
+        });
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -121,78 +226,131 @@ export default function Login() {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
-      transition: { staggerChildren: 0.1 }
-    }
+      transition: { staggerChildren: 0.08 },
+    },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 15 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.4 } }
+    hidden: { opacity: 0, y: 12 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
   };
 
+  const hasSocialProviders = isGoogleConfigured || isAppleConfigured;
+
   return (
-    <AuthLayout 
-      title="Welcome back" 
-      subtitle="Enter your details to access your account."
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Enter your details to access your CoinKeeper LK workspace."
     >
-      <motion.div 
-        variants={containerVariants} 
-        initial="hidden" 
-        animate="show" 
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
         className="flex flex-col gap-4"
       >
-        {/* Social Logins */}
-        <div className="flex flex-col sm:flex-row gap-2">
-          <motion.div variants={itemVariants} className="flex-1">
-            <button 
-              type="button" 
-              onClick={() => googleAuth()}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm font-medium text-[#171326] dark:text-slate-300 hover:bg-[#F8F7FF] dark:hover:bg-slate-800 transition-colors shadow-sm"
-            >
-              <svg className="h-5 w-5" viewBox="0 0 24 24">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-              </svg>
-              Google
-            </button>
-          </motion.div>
-          <motion.div variants={itemVariants} className="flex-1">
-            <AppleSignin
-              authOptions={{
-                clientId: import.meta.env.VITE_APPLE_CLIENT_ID || 'com.example.dummy',
-                scope: 'email name',
-                redirectURI: 'https://example.com',
-                state: 'state',
-                nonce: 'nonce',
-                usePopup: true
-              }}
-              onSuccess={handleAppleSuccess}
-              onError={(error) => console.error(error)}
-              render={(props) => (
-                <button 
-                  {...props} 
-                  type="button" 
-                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm font-medium text-[#171326] dark:text-slate-300 hover:bg-[#F8F7FF] dark:hover:bg-slate-800 transition-colors shadow-sm"
-                >
-                  <svg className="h-5 w-5 dark:fill-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.04 2.26-.74 3.58-.8 1.58.07 2.87.69 3.78 1.83-3.27 1.95-2.73 6.43.51 7.73-.66 1.67-1.55 3.3-2.95 3.41zm-2.85-13.62c-.74.92-1.79 1.48-2.85 1.44-.2-1.25.35-2.42 1.05-3.25.75-.92 1.89-1.53 2.97-1.48.24 1.25-.43 2.37-1.17 3.29z" />
-                  </svg>
-                  Apple
-                </button>
+        {/* Session Expired / Password Reset Banners */}
+        {sessionExpired && !authBanner && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm text-[#D97706] dark:text-amber-300">
+            <Clock className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>Your session expired. Please sign in again to continue.</span>
+          </div>
+        )}
+
+        {passwordResetSuccess && !authBanner && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-lime-500/35 bg-lime-50 dark:bg-lime-500/10 p-3 text-sm text-[#16A34A] dark:text-lime-300">
+            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>Password updated successfully. Sign in with your new password.</span>
+          </div>
+        )}
+
+        {authBanner && (
+          <div
+            role="alert"
+            className={`flex flex-col gap-2 rounded-xl border p-3.5 text-sm ${
+              authBanner.type === 'warning'
+                ? 'border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 text-[#D97706] dark:text-amber-300'
+                : 'border-red-300/60 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-[#DC2626] dark:text-red-300'
+            }`}
+          >
+            <div className="flex items-start gap-2.5">
+              {authBanner.type === 'warning' ? (
+                <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               )}
-            />
-          </motion.div>
-        </div>
+              <span>{authBanner.message}</span>
+            </div>
 
-        <motion.div variants={itemVariants} className="flex items-center gap-4">
-          <div className="flex-1 h-px bg-[#E8E5F0] dark:bg-white/10"></div>
-          <span className="text-xs text-[#6B667A] font-medium">OR</span>
-          <div className="flex-1 h-px bg-[#E8E5F0] dark:bg-white/10"></div>
-        </motion.div>
+            {unverifiedEmail && (
+              <div className="pl-6">
+                <Link
+                  to="/verify"
+                  state={{ email: unverifiedEmail }}
+                  className="inline-flex items-center font-semibold underline hover:opacity-80"
+                >
+                  Verify your email address &rarr;
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {/* Configured OAuth Social Logins */}
+        {hasSocialProviders && (
+          <>
+            <div className="flex flex-col sm:flex-row gap-2">
+              {isGoogleConfigured && (
+                <motion.div variants={itemVariants} className="flex-1">
+                  <GoogleSignInButton
+                    onSuccess={handleGoogleSuccess}
+                    onError={handleGoogleError}
+                    disabled={loading || demoLoading}
+                  />
+                </motion.div>
+              )}
+
+              {isAppleConfigured && (
+                <motion.div variants={itemVariants} className="flex-1">
+                  <AppleSignin
+                    authOptions={{
+                      clientId: APPLE_CLIENT_ID,
+                      scope: 'email name',
+                      redirectURI: window.location.origin + '/login',
+                      state: 'coinkeeper-apple',
+                      nonce: 'coinkeeper-nonce',
+                      usePopup: true,
+                    }}
+                    onSuccess={handleAppleSuccess}
+                    onError={() =>
+                      setAuthBanner({ type: 'error', message: 'Apple sign-in failed or was cancelled.' })
+                    }
+                    render={(props) => (
+                      <button
+                        {...props}
+                        type="button"
+                        disabled={loading || demoLoading}
+                        className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm font-medium text-[#171326] dark:text-slate-200 hover:bg-[#F8F7FF] dark:hover:bg-slate-800 transition-colors shadow-sm disabled:opacity-60"
+                      >
+                        <svg className="h-5 w-5 dark:fill-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.04 2.26-.74 3.58-.8 1.58.07 2.87.69 3.78 1.83-3.27 1.95-2.73 6.43.51 7.73-.66 1.67-1.55 3.3-2.95 3.41zm-2.85-13.62c-.74.92-1.79 1.48-2.85 1.44-.2-1.25.35-2.42 1.05-3.25.75-.92 1.89-1.53 2.97-1.48.24 1.25-.43 2.37-1.17 3.29z" />
+                        </svg>
+                        Apple
+                      </button>
+                    )}
+                  />
+                </motion.div>
+              )}
+            </div>
+
+            <motion.div variants={itemVariants} className="flex items-center gap-4">
+              <div className="flex-1 h-px bg-[#E8E5F0] dark:bg-white/10" />
+              <span className="text-xs text-[#6B667A] font-medium">OR</span>
+              <div className="flex-1 h-px bg-[#E8E5F0] dark:bg-white/10" />
+            </motion.div>
+          </>
+        )}
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
           <motion.div variants={itemVariants}>
             <Input
               label="Email address"
@@ -218,25 +376,33 @@ export default function Login() {
               autoComplete="current-password"
             />
             <div className="flex items-center justify-between mt-1 text-sm">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input 
-                  type="checkbox" 
+              <label className="flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
                   className="rounded border-[#E8E5F0] dark:border-white/20 bg-white dark:bg-slate-900/50 text-[#6D4AFF] dark:text-yellow-400 focus:ring-[#6D4AFF]/20 dark:focus:ring-yellow-400/20"
                 />
-                <span className="text-[#6B667A] dark:text-slate-400 transition-colors">Remember me</span>
+                <span className="text-[#6B667A] dark:text-slate-400 transition-colors">
+                  Remember me
+                </span>
               </label>
-              <a href="#" className="font-medium text-[#6D4AFF] hover:text-[#8B5CF6] dark:text-yellow-400 dark:hover:text-yellow-300 transition-colors">
+              <Link
+                to="/forgot-password"
+                className="font-medium text-[#6D4AFF] hover:text-[#8B5CF6] dark:text-yellow-400 dark:hover:text-yellow-300 transition-colors"
+              >
                 Forgot password?
-              </a>
+              </Link>
             </div>
           </motion.div>
 
           <motion.div variants={itemVariants}>
-            <Button 
-              type="submit" 
-              variant="primary" 
-              className="mt-1 w-full py-2.5" 
+            <Button
+              type="submit"
+              variant="primary"
+              className="mt-1 w-full py-2.5"
               loading={loading}
+              disabled={demoLoading}
             >
               Sign in to your account
             </Button>
@@ -272,15 +438,28 @@ export default function Login() {
           )}
         </motion.div>
 
-        <motion.p variants={itemVariants} className="mt-2 text-center text-sm text-[#6B667A] dark:text-slate-400 transition-colors">
-          Don't have an account?{' '}
-          <Link 
-            to="/register" 
-            className="font-semibold text-[#6D4AFF] hover:text-[#8B5CF6] dark:text-yellow-400 dark:hover:text-yellow-300 transition-colors"
-          >
-            Sign up for free
-          </Link>
-        </motion.p>
+        <motion.div variants={itemVariants} className="mt-1 space-y-2 text-center">
+          <p className="text-sm text-[#6B667A] dark:text-slate-400 transition-colors">
+            Don't have an account?{' '}
+            <Link
+              to="/register"
+              className="font-semibold text-[#6D4AFF] hover:text-[#8B5CF6] dark:text-yellow-400 dark:hover:text-yellow-300 transition-colors"
+            >
+              Sign up for free
+            </Link>
+          </p>
+          <p className="text-xs text-[#9691A3] dark:text-slate-500">
+            By signing in, you agree to our{' '}
+            <Link to="/terms" className="font-medium hover:underline text-[#6B667A] dark:text-slate-400">
+              Terms &amp; Conditions
+            </Link>
+            {' and '}
+            <Link to="/privacy-policy" className="font-medium hover:underline text-[#6B667A] dark:text-slate-400">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        </motion.div>
       </motion.div>
     </AuthLayout>
   );

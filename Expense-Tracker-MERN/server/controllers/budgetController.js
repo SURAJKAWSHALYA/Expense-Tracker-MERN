@@ -1,6 +1,7 @@
 const Budget = require('../models/Budget');
 const Transaction = require('../models/Transaction');
 const Category = require('../models/Category'); // for population if needed
+const { evaluateBudgetsAndNotify } = require('../services/notificationService');
 
 const getBudgets = async (req, res) => {
     try {
@@ -40,6 +41,7 @@ const getBudgets = async (req, res) => {
 const createBudget = async (req, res) => {
     try {
         const budget = await Budget.create({ ...req.body, user: req.user.id });
+        await evaluateBudgetsAndNotify(req.user._id, budget.category, req.user.currency);
         res.status(201).json({ success: true, data: budget });
     } catch (error) {
         res.status(500).json({ message: 'Server Error', error: error.message });
@@ -53,6 +55,7 @@ const updateBudget = async (req, res) => {
         if (budget.user.toString() !== req.user.id) return res.status(401).json({ message: 'Not authorized' });
 
         budget = await Budget.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        await evaluateBudgetsAndNotify(req.user._id, budget.category, req.user.currency);
         res.status(200).json({ success: true, data: budget });
     } catch (error) {
         res.status(500).json({ message: 'Server Error', error: error.message });

@@ -16,6 +16,7 @@ import Goals from './pages/Goals';
 import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
+import Notifications from './pages/Notifications';
 import EditExpense from './pages/EditExpense';
 import PlaceholderPage from './pages/PlaceholderPage';
 
@@ -48,6 +49,7 @@ function AppRoutes() {
           <Route path="/edit-expense/:id" element={<EditExpense />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/notifications" element={<Notifications />} />
         </Routes>
       </motion.div>
     </AnimatePresence>

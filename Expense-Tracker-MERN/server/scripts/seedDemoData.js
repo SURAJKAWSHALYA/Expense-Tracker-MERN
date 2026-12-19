@@ -12,6 +12,7 @@ const Category = require('../models/Category');
 const Budget = require('../models/Budget');
 const Goal = require('../models/Goal');
 const Transaction = require('../models/Transaction');
+const Notification = require('../models/Notification');
 
 const DEMO_EMAIL = 'demo@coinkeeper.lk';
 const DEMO_NAME = 'Dilshan Demo';
@@ -114,11 +115,12 @@ async function cleanDemoData() {
     );
   }
 
-  const [txRes, budgetRes, goalRes, catRes, userRes] = await Promise.all([
+  const [txRes, budgetRes, goalRes, catRes, notifRes, userRes] = await Promise.all([
     Transaction.deleteMany({ user: demoUser._id }),
     Budget.deleteMany({ user: demoUser._id }),
     Goal.deleteMany({ user: demoUser._id }),
     Category.deleteMany({ user: demoUser._id }),
+    Notification.deleteMany({ user: demoUser._id }),
     User.deleteOne({ _id: demoUser._id, email: DEMO_EMAIL, isDemo: true, accountType: 'demo' }),
   ]);
 
@@ -128,6 +130,7 @@ async function cleanDemoData() {
   console.log(`Budgets Removed     : ${budgetRes.deletedCount}`);
   console.log(`Goals Removed       : ${goalRes.deletedCount}`);
   console.log(`Categories Removed  : ${catRes.deletedCount}`);
+  console.log(`Notifications Removed: ${notifRes.deletedCount}`);
   console.log('Non-demo user accounts and records were not touched.\n');
 }
 
@@ -536,6 +539,7 @@ async function seedDemoData({ useExistingConnection = false } = {}) {
       Budget.deleteMany({ user: demoUser._id }),
       Goal.deleteMany({ user: demoUser._id }),
       Category.deleteMany({ user: demoUser._id }),
+      Notification.deleteMany({ user: demoUser._id }),
     ]);
 
     // 1. Insert 30 Categories
@@ -650,6 +654,161 @@ async function seedDemoData({ useExistingConnection = false } = {}) {
       icon: g.icon,
     }));
     await Goal.insertMany(goalDocs);
+
+    const DEMO_NOTIFICATIONS = [
+      {
+        key: 'budget-exceeded-shopping',
+        type: 'budget_exceeded',
+        category: 'budget',
+        title: 'Shopping Budget budget exceeded',
+        message: 'Spent LKR 12,400 of LKR 10,000 (124%).',
+        severity: 'danger',
+        link: '/budgets',
+        isRead: false,
+        hoursAgo: 2,
+      },
+      {
+        key: 'budget-exceeded-taxi',
+        type: 'budget_exceeded',
+        category: 'budget',
+        title: 'City Taxi Rides budget exceeded',
+        message: 'Spent LKR 6,900 of LKR 6,000 (115%).',
+        severity: 'danger',
+        link: '/budgets',
+        isRead: false,
+        hoursAgo: 4,
+      },
+      {
+        key: 'budget-100-entertainment',
+        type: 'budget_100',
+        category: 'budget',
+        title: 'Entertainment Budget reached 100%',
+        message: 'You have used your full LKR 5,000 budget for Entertainment.',
+        severity: 'warning',
+        link: '/budgets',
+        isRead: false,
+        hoursAgo: 7,
+      },
+      {
+        key: 'budget-80-groceries',
+        type: 'budget_80',
+        category: 'budget',
+        title: 'Food & Groceries reached 83%',
+        message: 'Spent LKR 20,750 of LKR 25,000 (80% alert threshold).',
+        severity: 'warning',
+        link: '/budgets',
+        isRead: false,
+        hoursAgo: 10,
+      },
+      {
+        key: 'budget-80-fuel',
+        type: 'budget_80',
+        category: 'budget',
+        title: 'Transportation & Fuel reached 85%',
+        message: 'Spent LKR 12,800 of LKR 15,000 (80% alert threshold).',
+        severity: 'warning',
+        link: '/budgets',
+        isRead: true,
+        hoursAgo: 18,
+      },
+      {
+        key: 'goal-completed-emergency',
+        type: 'goal_completed',
+        category: 'goal',
+        title: 'Savings goal completed: Emergency Fund',
+        message: 'Congratulations! You reached LKR 150,000 (100%).',
+        severity: 'success',
+        link: '/goals',
+        isRead: false,
+        hoursAgo: 12,
+      },
+      {
+        key: 'goal-progress-phone',
+        type: 'goal_progress',
+        category: 'goal',
+        title: 'Goal progress updated: New Phone',
+        message: 'Saved LKR 96,000 of LKR 120,000 (80%).',
+        severity: 'success',
+        link: '/goals',
+        isRead: false,
+        hoursAgo: 20,
+      },
+      {
+        key: 'goal-created-travel',
+        type: 'goal_created',
+        category: 'goal',
+        title: 'New savings goal: Travel Fund',
+        message: 'Target set to LKR 80,000.',
+        severity: 'info',
+        link: '/goals',
+        isRead: true,
+        hoursAgo: 72,
+      },
+      {
+        key: 'expense-added-tire',
+        type: 'expense_added',
+        category: 'expense',
+        title: 'New expense added: Vehicle Tire & Brake Overhaul',
+        message: 'LKR 34,500 recorded under Vehicle Maintenance.',
+        severity: 'info',
+        link: '/expenses',
+        isRead: false,
+        hoursAgo: 14,
+      },
+      {
+        key: 'expense-updated-arpico',
+        type: 'expense_updated',
+        category: 'expense',
+        title: 'Expense updated: Arpico Organic & Pantry',
+        message: 'Updated expense amount is LKR 5,400.',
+        severity: 'info',
+        link: '/expenses',
+        isRead: true,
+        hoursAgo: 36,
+      },
+      {
+        key: 'income-added-bonus',
+        type: 'income_added',
+        category: 'income',
+        title: 'New income recorded: Year-End Performance Bonus',
+        message: '+LKR 18,500 added to your income records.',
+        severity: 'success',
+        link: '/income',
+        isRead: false,
+        hoursAgo: 16,
+      },
+      {
+        key: 'account-security-verified',
+        type: 'security_alert',
+        category: 'account',
+        title: 'Email address verified',
+        message: 'Your demo account email verification and security status are active.',
+        severity: 'success',
+        link: '/profile',
+        isRead: true,
+        hoursAgo: 96,
+      },
+    ];
+
+    const notificationDocs = DEMO_NOTIFICATIONS.map((n) => {
+      const ts = moment(now).subtract(n.hoursAgo, 'hours').toDate();
+      return {
+        _id: deterministicObjectId(`notif:${n.key}`),
+        user: demoUser._id,
+        type: n.type,
+        category: n.category,
+        title: n.title,
+        message: n.message,
+        severity: n.severity,
+        link: n.link,
+        isRead: n.isRead,
+        readAt: n.isRead ? ts : null,
+        eventKey: `demo:${n.key}`,
+        createdAt: ts,
+        updatedAt: ts,
+      };
+    });
+    await Notification.insertMany(notificationDocs);
 
     const incomeCount = transactions.filter((t) => t.type === 'income').length;
     const expenseCount = transactions.filter((t) => t.type === 'expense').length;

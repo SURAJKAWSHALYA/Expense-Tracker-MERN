@@ -1,4 +1,5 @@
 const Goal = require('../models/Goal');
+const { notifyGoalEvent } = require('../services/notificationService');
 
 const getGoals = async (req, res) => {
     try {
@@ -12,6 +13,7 @@ const getGoals = async (req, res) => {
 const createGoal = async (req, res) => {
     try {
         const goal = await Goal.create({ ...req.body, user: req.user.id });
+        await notifyGoalEvent(req.user._id, 'created', goal, req.user.currency);
         res.status(201).json({ success: true, data: goal });
     } catch (error) {
         res.status(500).json({ message: 'Server Error', error: error.message });
@@ -24,7 +26,11 @@ const updateGoal = async (req, res) => {
         if (!goal) return res.status(404).json({ message: 'Goal not found' });
         if (goal.user.toString() !== req.user.id) return res.status(401).json({ message: 'Not authorized' });
 
+        const previousAmount = goal.currentAmount;
         goal = await Goal.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        if (goal.currentAmount !== previousAmount || goal.currentAmount >= goal.targetAmount) {
+            await notifyGoalEvent(req.user._id, 'progress', goal, req.user.currency);
+        }
         res.status(200).json({ success: true, data: goal });
     } catch (error) {
         res.status(500).json({ message: 'Server Error', error: error.message });
@@ -57,6 +63,8 @@ const addMoney = async (req, res) => {
 
         goal.currentAmount += Number(amount);
         await goal.save();
+
+        await notifyGoalEvent(req.user._id, 'progress', goal, req.user.currency);
 
         res.status(200).json({ success: true, data: goal });
     } catch (error) {

@@ -7,6 +7,7 @@ const appleSignin = require('apple-signin-auth');
 const { sendVerificationEmail } = require('../utils/emailService');
 const { saveAvatarBuffer, deleteLocalAvatar } = require('../middleware/uploadMiddleware');
 const { DEMO_EMAIL, seedDemoData } = require('../scripts/seedDemoData');
+const { notifyAccountEvent } = require('../services/notificationService');
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -260,6 +261,16 @@ const verifyEmail = async (req, res) => {
     user.verificationExpires = undefined;
     await user.save();
 
+    await notifyAccountEvent(
+      user._id,
+      'security_alert',
+      'Email address verified',
+      'Your account email verification was completed successfully.',
+      'success',
+      '/profile',
+      `email_verified:${user._id}`
+    );
+
     // Automatically log them in by generating a token
     const token = generateToken(user._id);
 
@@ -373,6 +384,15 @@ const updateProfile = async (req, res) => {
 
     await user.save();
 
+    await notifyAccountEvent(
+      user._id,
+      'profile_updated',
+      'Profile information updated',
+      'Your personal details or display currency preferences were updated.',
+      'info',
+      '/profile'
+    );
+
     return res.status(200).json({
       message: 'Profile updated successfully.',
       user: formatUserResponse(user)
@@ -410,6 +430,15 @@ const uploadProfilePicture = async (req, res) => {
       await deleteLocalAvatar(previousAvatar);
     }
 
+    await notifyAccountEvent(
+      user._id,
+      'profile_updated',
+      'Profile picture updated',
+      'Your CoinKeeper LK profile avatar was changed.',
+      'info',
+      '/profile'
+    );
+
     return res.status(200).json({
       message: 'Profile picture updated successfully.',
       user: formatUserResponse(user)
@@ -439,6 +468,15 @@ const removeProfilePicture = async (req, res) => {
     if (previousAvatar) {
       await deleteLocalAvatar(previousAvatar);
     }
+
+    await notifyAccountEvent(
+      user._id,
+      'profile_updated',
+      'Profile picture removed',
+      'Your custom profile picture was removed.',
+      'info',
+      '/profile'
+    );
 
     return res.status(200).json({
       message: 'Profile picture removed successfully.',
@@ -491,6 +529,15 @@ const changePassword = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     user.passwordHash = await bcrypt.hash(newPassword, salt);
     await user.save();
+
+    await notifyAccountEvent(
+      user._id,
+      'password_changed',
+      'Password changed',
+      'Your account password was updated. If this was not you, review your security settings immediately.',
+      'warning',
+      '/profile'
+    );
 
     return res.status(200).json({ message: 'Password updated successfully.' });
   } catch (error) {

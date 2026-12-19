@@ -1,4 +1,5 @@
 import API from './api';
+import { triggerNotificationRefresh } from './notificationService';
 
 export const getTransactions = async (filters = {}) => {
   const queryParams = new URLSearchParams();
@@ -50,15 +51,18 @@ export const getTransactions = async (filters = {}) => {
 
 export const createTransaction = async (transactionData) => {
   const response = await API.post('/transactions', transactionData);
+  triggerNotificationRefresh();
   return response.data;
 };
 
 export const updateTransaction = async (id, transactionData) => {
   const response = await API.put(`/transactions/${id}`, transactionData);
+  triggerNotificationRefresh();
   return response.data;
 };
 
 export const deleteTransaction = async (id) => {
   const response = await API.delete(`/transactions/${id}`);
+  triggerNotificationRefresh();
   return response.data;
 };

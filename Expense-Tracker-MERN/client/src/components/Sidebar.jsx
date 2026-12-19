@@ -10,6 +10,7 @@ import {
   ArrowDownUp,
   CreditCard,
   User,
+  Bell,
   Sparkles,
   RotateCcw,
   ArrowLeftRight
@@ -74,6 +75,7 @@ export default function Sidebar({ onClose }) {
     { name: 'Analytics', path: '/analytics', icon: PieChart },
     { name: 'Budgets', path: '/budgets', icon: CreditCard },
     { name: 'Goals', path: '/goals', icon: Target },
+    { name: 'Notifications', path: '/notifications', icon: Bell },
     { name: 'Profile', path: '/profile', icon: User },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];

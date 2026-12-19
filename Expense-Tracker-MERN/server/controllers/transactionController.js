@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Transaction = require('../models/Transaction');
 const Category = require('../models/Category');
+const { notifyTransactionEvent } = require('../services/notificationService');
 
 // @desc    Create new transaction
 // @route   POST /api/transactions
@@ -41,6 +42,8 @@ const createTransaction = async (req, res) => {
         
         // Populate category for response
         await savedTransaction.populate('category', 'name icon');
+
+        await notifyTransactionEvent(req.user._id, 'added', savedTransaction, req.user.currency);
 
         res.status(201).json(savedTransaction);
     } catch (error) {
@@ -203,6 +206,8 @@ const updateTransaction = async (req, res) => {
             { new: true, runValidators: true }
         ).populate('category', 'name icon');
 
+        await notifyTransactionEvent(req.user._id, 'updated', transaction, req.user.currency);
+
         res.status(200).json(transaction);
     } catch (error) {
         res.status(500).json({ message: 'Server Error', error: error.message });
@@ -225,6 +230,7 @@ const deleteTransaction = async (req, res) => {
         }
 
         await transaction.deleteOne();
+        await notifyTransactionEvent(req.user._id, 'deleted', transaction, req.user.currency);
         res.status(200).json({ message: 'Transaction removed successfully', id: req.params.id });
     } catch (error) {
         res.status(500).json({ message: 'Server Error', error: error.message });

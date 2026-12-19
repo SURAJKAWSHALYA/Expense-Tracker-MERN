@@ -1,256 +1,110 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import RightSidebar from '../components/RightSidebar';
 import BrandLogo from '../components/ui/BrandLogo';
 import UserAvatar from '../components/ui/UserAvatar';
-import { Menu, Search, ChevronDown, Bell, Home, Receipt, PlusCircle, PieChart, User, Sun, Moon, AlertTriangle, ShieldAlert, CheckCircle2, CalendarClock, Repeat, Target, Wallet, CheckCheck, Sparkles } from 'lucide-react';
+import { Menu, Search, ChevronDown, Bell, Home, Receipt, PlusCircle, PieChart, User, Sun, Moon, AlertTriangle, ShieldAlert, CheckCircle2, Target, ArrowUpRight, ShieldCheck, CheckCheck, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { getBudgets } from '../services/budgetService';
-import { getGoals } from '../services/goalService';
-import { getTransactions } from '../services/transactionService';
-import { getAnalytics } from '../services/analyticsService';
-import { formatCurrency } from '../utils/currency';
+import {
+  getNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+  deleteNotification,
+} from '../services/notificationService';
 import AddTransactionModal from '../components/AddTransactionModal';
 
-const getNotificationStorageKey = (user) => {
-  const uid = user?._id || user?.id || user?.email || 'default';
-  return `coinkeeper_notifications_read_${uid}`;
-};
-
-const loadStoredReadMap = (storageKey) => {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch {
-    return {};
-  }
-};
+function formatNotifTimestamp(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
 export default function DashboardLayout({ children, rightSidebar = true, showFab = true }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const notificationRef = useRef(null);
 
   const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const currency = user?.currency || 'LKR';
+
+  const fetchNotifications = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await getNotifications({ limit: 8 });
+      setNotifications(Array.isArray(res?.data) ? res.data : []);
+      setUnreadCount(typeof res?.unreadCount === 'number' ? res.unreadCount : 0);
+    } catch {
+      // Ignore background fetch failures gracefully
+    }
+  }, [user]);
 
   useEffect(() => {
-    let active = true;
-    const loadAlerts = async () => {
-      try {
-        const [budgets, goals, txRes, analytics] = await Promise.all([
-          getBudgets().catch(() => []),
-          getGoals().catch(() => []),
-          getTransactions({ limit: 60, sortBy: 'date', sortOrder: 'desc' }).catch(() => ({ data: [] })),
-          getAnalytics('30d').catch(() => null),
-        ]);
+    fetchNotifications();
+    if (!user) return undefined;
 
-        if (!active) return;
+    const intervalId = setInterval(fetchNotifications, 30000);
+    const handleRefresh = () => fetchNotifications();
 
-        const alerts = [];
-        const budgetList = Array.isArray(budgets) ? budgets : [];
-        const goalList = Array.isArray(goals) ? goals : [];
-        const txList = Array.isArray(txRes?.data) ? txRes.data : [];
+    window.addEventListener('coinkeeper:notifications-updated', handleRefresh);
+    window.addEventListener('focus', handleRefresh);
 
-        // 1. Budget Exceeded & Approaching 80% alerts
-        budgetList.forEach((b) => {
-          if (b.status === 'Exceeded') {
-            alerts.push({
-              id: `budget-exceeded-${b._id}`,
-              title: `${b.name} budget exceeded`,
-              detail: `Spent ${formatCurrency(b.spent || 0, currency)} of ${formatCurrency(b.limitAmount || 0, currency)}`,
-              severity: 'danger',
-              kind: 'budget',
-              to: '/budgets',
-              initialRead: false,
-            });
-          } else if (b.status === 'Warning') {
-            alerts.push({
-              id: `budget-warning-${b._id}`,
-              title: `${b.name} approaching 80%`,
-              detail: `${Math.round(b.percentageUsed || 0)}% used (${formatCurrency(b.spent || 0, currency)})`,
-              severity: 'warning',
-              kind: 'budget',
-              to: '/budgets',
-              initialRead: false,
-            });
-          }
-        });
-
-        // 2. Pending / Overdue Bills
-        const now = new Date();
-        const pendingBills = txList
-          .filter((tx) => tx.status === 'pending')
-          .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-        pendingBills.slice(0, 6).forEach((bill, idx) => {
-          const billDate = new Date(bill.date);
-          const isOverdue = billDate < now && billDate.toDateString() !== now.toDateString();
-          alerts.push({
-            id: `bill-${bill._id}`,
-            title: isOverdue ? `Overdue bill: ${bill.title}` : `Upcoming bill: ${bill.title}`,
-            detail: `${formatCurrency(bill.amount, currency)} due ${billDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`,
-            severity: isOverdue ? 'danger' : 'warning',
-            kind: 'bill',
-            to: '/transactions',
-            initialRead: idx >= 3,
-          });
-        });
-
-        // 3. Subscription Reminders
-        const subscriptions = txList.filter((tx) => tx.isRecurring === true);
-        subscriptions.slice(0, 5).forEach((sub, idx) => {
-          alerts.push({
-            id: `sub-${sub._id}`,
-            title: `Subscription reminder: ${sub.title}`,
-            detail: `${formatCurrency(sub.amount, currency)} monthly recurring`,
-            severity: 'info',
-            kind: 'subscription',
-            to: '/transactions',
-            initialRead: idx >= 2,
-          });
-        });
-
-        // 4. Savings Goal Progress
-        goalList.slice(0, 5).forEach((goal, idx) => {
-          const pct = goal.targetAmount > 0 ? Math.min(Math.round((goal.currentAmount / goal.targetAmount) * 100), 100) : 0;
-          const completed = goal.status === 'completed' || pct >= 100;
-          alerts.push({
-            id: `goal-${goal._id}`,
-            title: completed ? `Goal completed: ${goal.name}` : `Goal milestone: ${goal.name}`,
-            detail: `${pct}% funded (${formatCurrency(goal.currentAmount || 0, currency)} / ${formatCurrency(goal.targetAmount || 0, currency)})`,
-            severity: completed ? 'success' : 'info',
-            kind: 'goal',
-            to: '/goals',
-            initialRead: !completed && idx >= 1,
-          });
-        });
-
-        // 5. Monthly Financial Summary
-        if (analytics?.summary) {
-          const inc = analytics.summary.totalIncome || 0;
-          const exp = analytics.summary.totalExpense || 0;
-          if (inc > 0 || exp > 0) {
-            alerts.push({
-              id: `summary-30d`,
-              title: 'Monthly financial summary',
-              detail: `30d Income: ${formatCurrency(inc, currency)} · Expenses: ${formatCurrency(exp, currency)}`,
-              severity: 'info',
-              kind: 'summary',
-              to: '/analytics',
-              initialRead: false,
-            });
-          }
-        }
-
-        // 6. Account Verification Alert
-        if (user && user.isVerified === false) {
-          alerts.push({
-            id: 'verify-account',
-            title: 'Verify your account email',
-            detail: 'Review account verification status in Profile & Security.',
-            severity: 'warning',
-            kind: 'budget',
-            to: '/profile',
-            initialRead: false,
-          });
-        }
-
-        // 7. Recent Income & Expense Activity (capped at 30 notifications total)
-        const recentIncomes = txList.filter((tx) => tx.type === 'income' && tx.status === 'completed');
-        recentIncomes.slice(0, 4).forEach((tx, idx) => {
-          alerts.push({
-            id: `income-${tx._id}`,
-            title: `New income: ${tx.title}`,
-            detail: `+${formatCurrency(tx.amount, currency)} on ${new Date(tx.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`,
-            severity: 'success',
-            kind: 'transaction',
-            to: '/income',
-            initialRead: idx > 0,
-          });
-        });
-
-        const recentExpenses = txList.filter((tx) => tx.type === 'expense' && tx.status === 'completed' && !tx.isRecurring);
-        for (let idx = 0; idx < recentExpenses.length && alerts.length < 30; idx += 1) {
-          const tx = recentExpenses[idx];
-          alerts.push({
-            id: `expense-${tx._id}`,
-            title: `New expense: ${tx.title}`,
-            detail: `${formatCurrency(tx.amount, currency)} (${tx.category?.name || 'Expense'})`,
-            severity: 'info',
-            kind: 'transaction',
-            to: '/expenses',
-            initialRead: idx > 0,
-          });
-        }
-
-        const storageKey = getNotificationStorageKey(user);
-        const storedMap = loadStoredReadMap(storageKey);
-        let changed = false;
-
-        const hydrated = alerts.slice(0, 30).map((item) => {
-          if (!(item.id in storedMap)) {
-            storedMap[item.id] = Boolean(item.initialRead);
-            changed = true;
-          }
-          return {
-            ...item,
-            isRead: Boolean(storedMap[item.id]),
-          };
-        });
-
-        if (changed) {
-          try {
-            localStorage.setItem(storageKey, JSON.stringify(storedMap));
-          } catch {
-            // Ignore localStorage quota issues
-          }
-        }
-
-        setNotifications(hydrated);
-      } catch {
-        // Ignore background alert fetch failures gracefully
-      }
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('coinkeeper:notifications-updated', handleRefresh);
+      window.removeEventListener('focus', handleRefresh);
     };
+  }, [user, fetchNotifications]);
 
-    if (user) loadAlerts();
-    return () => { active = false; };
-  }, [user, currency]);
-
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
-
-  const markAsRead = (id) => {
-    const storageKey = getNotificationStorageKey(user);
-    const storedMap = loadStoredReadMap(storageKey);
-    storedMap[id] = true;
+  const markAsRead = async (id) => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(storedMap));
+      const res = await markNotificationAsRead(id);
+      setNotifications((prev) =>
+        prev.map((item) => (item._id === id ? { ...item, isRead: true } : item))
+      );
+      if (typeof res?.unreadCount === 'number') {
+        setUnreadCount(res.unreadCount);
+      } else {
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      }
     } catch {
-      // Ignore storage failures
+      // Ignore errors gracefully
     }
-    setNotifications((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, isRead: true } : item))
-    );
   };
 
-  const markAllAsRead = () => {
-    const storageKey = getNotificationStorageKey(user);
-    const storedMap = loadStoredReadMap(storageKey);
-    notifications.forEach((item) => {
-      storedMap[item.id] = true;
-    });
+  const markAllAsRead = async () => {
+    if (unreadCount === 0) return;
     try {
-      localStorage.setItem(storageKey, JSON.stringify(storedMap));
+      await markAllNotificationsAsRead();
+      setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })));
+      setUnreadCount(0);
     } catch {
-      // Ignore storage failures
+      // Ignore errors gracefully
     }
-    setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })));
+  };
+
+  const handleDeleteNotification = async (e, id) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      const res = await deleteNotification(id);
+      setNotifications((prev) => prev.filter((item) => item._id !== id));
+      if (typeof res?.unreadCount === 'number') {
+        setUnreadCount(res.unreadCount);
+      }
+    } catch {
+      // Ignore errors gracefully
+    }
   };
 
   useEffect(() => {
@@ -389,24 +243,24 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
                                 : 'bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-indigo-300';
 
                         const renderIcon = () => {
-                          if (item.severity === 'danger' && item.kind === 'budget') return <ShieldAlert size={16} />;
-                          if (item.kind === 'bill') return <CalendarClock size={16} />;
-                          if (item.kind === 'subscription') return <Repeat size={16} />;
-                          if (item.kind === 'goal') return <Target size={16} />;
-                          if (item.kind === 'summary') return <Sparkles size={16} />;
-                          if (item.kind === 'transaction') return <Wallet size={16} />;
-                          return <AlertTriangle size={16} />;
+                          if (item.category === 'budget') {
+                            return item.severity === 'danger' ? <ShieldAlert size={16} /> : <AlertTriangle size={16} />;
+                          }
+                          if (item.category === 'goal') return <Target size={16} />;
+                          if (item.category === 'income') return <ArrowUpRight size={16} />;
+                          if (item.category === 'account') return <ShieldCheck size={16} />;
+                          return <Receipt size={16} />;
                         };
 
                         return (
                           <Link
-                            key={item.id}
-                            to={item.to}
+                            key={item._id}
+                            to={item.link || '/notifications'}
                             onClick={() => {
-                              markAsRead(item.id);
+                              if (!item.isRead) markAsRead(item._id);
                               setNotificationsOpen(false);
                             }}
-                            className={`flex items-start gap-3 p-3 rounded-xl border transition-colors ${
+                            className={`flex items-start gap-3 p-3 rounded-xl border transition-colors group ${
                               item.isRead
                                 ? 'bg-white/60 border-[#E8E5F0]/70 opacity-75 hover:opacity-100 dark:bg-white/[0.02] dark:border-white/5'
                                 : 'bg-[#F8F7FF] hover:bg-[#F0EBFF]/70 border-[#6D4AFF]/25 dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/15'
@@ -422,12 +276,30 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
                                   <span className="w-2 h-2 rounded-full bg-[#6D4AFF] dark:bg-fintech-accent shrink-0" title="Unread" />
                                 )}
                               </div>
-                              <p className="text-[11px] text-[#6B667A] dark:text-fintech-muted mt-0.5 truncate">{item.detail}</p>
+                              <p className="text-[11px] text-[#6B667A] dark:text-fintech-muted mt-0.5 line-clamp-2">{item.message}</p>
+                              <p className="text-[10px] text-[#9691A3] dark:text-fintech-muted/70 mt-1">{formatNotifTimestamp(item.createdAt)}</p>
                             </div>
+                            <button
+                              type="button"
+                              aria-label="Delete notification"
+                              onClick={(e) => handleDeleteNotification(e, item._id)}
+                              className="p-1 rounded-lg text-[#9691A3] hover:text-[#DC2626] hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                            >
+                              <Trash2 size={13} />
+                            </button>
                           </Link>
                         );
                       })
                     )}
+                  </div>
+                  <div className="mt-3 pt-3 border-t border-[#E8E5F0] dark:border-white/10">
+                    <Link
+                      to="/notifications"
+                      onClick={() => setNotificationsOpen(false)}
+                      className="block w-full text-center py-2 rounded-xl text-xs font-bold bg-[#F8F7FF] text-[#6D4AFF] hover:bg-[#F0EBFF] dark:bg-white/5 dark:text-fintech-accent dark:hover:bg-white/10 transition-colors"
+                    >
+                      View All Notifications
+                    </Link>
                   </div>
                 </div>
               )}

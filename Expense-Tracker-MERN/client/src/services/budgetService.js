@@ -1,4 +1,5 @@
 import api from './api';
+import { triggerNotificationRefresh } from './notificationService';
 
 export const getBudgets = async () => {
   const response = await api.get('/budgets');
@@ -7,11 +8,13 @@ export const getBudgets = async () => {
 
 export const createBudget = async (data) => {
   const response = await api.post('/budgets', data);
+  triggerNotificationRefresh();
   return response.data.data;
 };
 
 export const updateBudget = async (id, data) => {
   const response = await api.put(`/budgets/${id}`, data);
+  triggerNotificationRefresh();
   return response.data.data;
 };
 

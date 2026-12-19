@@ -1,4 +1,5 @@
 import API from './api';
+import { triggerNotificationRefresh } from './notificationService';
 
 // Register User
 const register = async (userData) => {
@@ -71,6 +72,7 @@ const getProfile = async () => {
 // Update authenticated user profile
 const updateProfile = async (profileData) => {
   const response = await API.put('/auth/profile', profileData);
+  triggerNotificationRefresh();
   return response.data;
 };
 
@@ -83,18 +85,21 @@ const uploadProfilePicture = async (file) => {
       'Content-Type': 'multipart/form-data'
     }
   });
+  triggerNotificationRefresh();
   return response.data;
 };
 
 // Remove profile picture
 const removeProfilePicture = async () => {
   const response = await API.delete('/auth/profile/avatar');
+  triggerNotificationRefresh();
   return response.data;
 };
 
 // Change password (local accounts)
 const changePassword = async (passwordData) => {
   const response = await API.put('/auth/change-password', passwordData);
+  triggerNotificationRefresh();
   return response.data;
 };
 

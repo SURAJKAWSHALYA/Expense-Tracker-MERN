@@ -59,6 +59,17 @@ export function ThemeProvider({ children }) {
     }
   };
 
+  useEffect(() => {
+    const handleSyncTheme = (event) => {
+      const nextMode = event?.detail;
+      if (VALID_MODES.includes(nextMode)) {
+        setThemeModeState(nextMode);
+      }
+    };
+    window.addEventListener('coinkeeper:sync-theme', handleSyncTheme);
+    return () => window.removeEventListener('coinkeeper:sync-theme', handleSyncTheme);
+  }, []);
+
   const toggleTheme = () => {
     setThemeModeState((prev) => {
       const resolvedPrev = prev === 'system' ? systemTheme : prev;

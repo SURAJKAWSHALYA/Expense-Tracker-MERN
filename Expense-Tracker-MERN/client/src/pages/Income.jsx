@@ -202,9 +202,9 @@ export default function Income() {
               <div className="w-48">
                 <label className="block text-[10px] font-bold text-[#6B667A] dark:text-fintech-muted uppercase mb-1">Date Range</label>
                 <select name="dateRange" value={filters.dateRange} onChange={handleFilterChange} className="w-full bg-white border border-[#E8E5F0] text-[#171326] focus:border-[#6D4AFF] dark:bg-white/5 dark:border-white/10 rounded-lg px-2 py-1.5 text-sm dark:text-white focus:outline-none appearance-none">
-                  <option value="All" className="text-[#171326]">All Time</option>
-                  <option value="This Month" className="text-[#171326]">This Month</option>
-                  <option value="This Year" className="text-[#171326]">This Year</option>
+                  <option value="All" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">All Time</option>
+                  <option value="This Month" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">This Month</option>
+                  <option value="This Year" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">This Year</option>
                 </select>
               </div>
             </div>

@@ -1,5 +1,10 @@
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
+const Category = require('../models/Category');
+const Budget = require('../models/Budget');
+const Goal = require('../models/Goal');
+const Notification = require('../models/Notification');
+const Expense = require('../models/Expense');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
@@ -11,7 +16,29 @@ const { notifyAccountEvent } = require('../services/notificationService');
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-const SUPPORTED_CURRENCIES = new Set(['LKR', 'USD', 'EUR', 'GBP', 'AUD', 'INR', 'SGD']);
+const SUPPORTED_CURRENCIES = new Set(['LKR', 'USD', 'EUR', 'GBP', 'AUD', 'INR', 'SGD', 'AED']);
+const VALID_THEMES = new Set(['light', 'dark', 'system']);
+const VALID_DATE_FORMATS = new Set(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD']);
+const VALID_TIME_FORMATS = new Set(['12h', '24h']);
+const VALID_LANGUAGES = new Set(['en', 'si', 'ta']);
+const VALID_NUMBER_FORMATS = new Set(['standard', 'space', 'compact']);
+
+const normalizeSettings = (raw = {}) => ({
+  theme: VALID_THEMES.has(raw?.theme) ? raw.theme : 'dark',
+  regional: {
+    dateFormat: VALID_DATE_FORMATS.has(raw?.regional?.dateFormat) ? raw.regional.dateFormat : 'DD/MM/YYYY',
+    timeFormat: VALID_TIME_FORMATS.has(raw?.regional?.timeFormat) ? raw.regional.timeFormat : '12h',
+    language: VALID_LANGUAGES.has(raw?.regional?.language) ? raw.regional.language : 'en',
+    numberFormat: VALID_NUMBER_FORMATS.has(raw?.regional?.numberFormat) ? raw.regional.numberFormat : 'standard',
+  },
+  notifications: {
+    budgetAlerts: raw?.notifications?.budgetAlerts !== false,
+    expenseNotifications: raw?.notifications?.expenseNotifications !== false,
+    incomeNotifications: raw?.notifications?.incomeNotifications !== false,
+    goalNotifications: raw?.notifications?.goalNotifications !== false,
+    accountNotifications: raw?.notifications?.accountNotifications !== false,
+  },
+});
 
 const generateToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
@@ -33,6 +60,7 @@ const formatUserResponse = (user) => ({
   bio: user.bio || '',
   authProvider: user.authProvider || 'local',
   isVerified: Boolean(user.isVerified),
+  settings: normalizeSettings(user.settings),
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
 });
@@ -593,6 +621,245 @@ const demoLogin = async (req, res) => {
   }
 };
 
+// @desc    Get authenticated user settings
+// @route   GET /api/auth/settings
+// @access  Private
+const getSettings = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('currency settings');
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    return res.status(200).json({
+      success: true,
+      currency: user.currency || 'LKR',
+      settings: normalizeSettings(user.settings),
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to load settings', error: error.message });
+  }
+};
+
+// @desc    Save authenticated user settings (appearance, currency, regional, notifications)
+// @route   PUT /api/auth/settings
+// @access  Private
+const updateSettings = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select(
+      '-passwordHash -verificationCode -verificationExpires'
+    );
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const { currency, theme, regional, notifications } = req.body || {};
+
+    if (currency !== undefined) {
+      const normalizedCurrency = String(currency).trim().toUpperCase();
+      if (!SUPPORTED_CURRENCIES.has(normalizedCurrency)) {
+        return res.status(400).json({ message: 'Unsupported currency selection.' });
+      }
+      user.currency = normalizedCurrency;
+    }
+
+    const currentSettings = normalizeSettings(user.settings);
+    const nextSettings = {
+      theme: theme !== undefined && VALID_THEMES.has(theme) ? theme : currentSettings.theme,
+      regional: {
+        dateFormat: regional?.dateFormat && VALID_DATE_FORMATS.has(regional.dateFormat)
+          ? regional.dateFormat
+          : currentSettings.regional.dateFormat,
+        timeFormat: regional?.timeFormat && VALID_TIME_FORMATS.has(regional.timeFormat)
+          ? regional.timeFormat
+          : currentSettings.regional.timeFormat,
+        language: regional?.language && VALID_LANGUAGES.has(regional.language)
+          ? regional.language
+          : currentSettings.regional.language,
+        numberFormat: regional?.numberFormat && VALID_NUMBER_FORMATS.has(regional.numberFormat)
+          ? regional.numberFormat
+          : currentSettings.regional.numberFormat,
+      },
+      notifications: {
+        budgetAlerts: notifications?.budgetAlerts !== undefined
+          ? Boolean(notifications.budgetAlerts)
+          : currentSettings.notifications.budgetAlerts,
+        expenseNotifications: notifications?.expenseNotifications !== undefined
+          ? Boolean(notifications.expenseNotifications)
+          : currentSettings.notifications.expenseNotifications,
+        incomeNotifications: notifications?.incomeNotifications !== undefined
+          ? Boolean(notifications.incomeNotifications)
+          : currentSettings.notifications.incomeNotifications,
+        goalNotifications: notifications?.goalNotifications !== undefined
+          ? Boolean(notifications.goalNotifications)
+          : currentSettings.notifications.goalNotifications,
+        accountNotifications: notifications?.accountNotifications !== undefined
+          ? Boolean(notifications.accountNotifications)
+          : currentSettings.notifications.accountNotifications,
+      },
+    };
+
+    user.settings = nextSettings;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Settings saved successfully.',
+      user: formatUserResponse(user),
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to save settings', error: error.message });
+  }
+};
+
+// @desc    Export all personal financial data for authenticated user
+// @route   GET /api/auth/export-data
+// @access  Private
+const exportPersonalData = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const [user, categories, transactions, budgets, goals, notifications] = await Promise.all([
+      User.findById(userId).select('-passwordHash -verificationCode -verificationExpires').lean(),
+      Category.find({ user: userId }).lean(),
+      Transaction.find({ user: userId }).populate('category', 'name').sort({ date: -1 }).lean(),
+      Budget.find({ user: userId }).populate('category', 'name').lean(),
+      Goal.find({ user: userId }).lean(),
+      Notification.find({ user: userId }).sort({ createdAt: -1 }).lean(),
+    ]);
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const totalIncome = transactions
+      .filter((t) => t.type === 'income')
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    const totalExpense = transactions
+      .filter((t) => t.type === 'expense')
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+    return res.status(200).json({
+      success: true,
+      exportedAt: new Date().toISOString(),
+      user: formatUserResponse(user),
+      summary: {
+        currency: user.currency || 'LKR',
+        totalIncome,
+        totalExpense,
+        netSavings: totalIncome - totalExpense,
+        transactionCount: transactions.length,
+        categoryCount: categories.length,
+        budgetCount: budgets.length,
+        goalCount: goals.length,
+      },
+      categories,
+      transactions,
+      budgets,
+      goals,
+      notifications,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to export financial data', error: error.message });
+  }
+};
+
+// @desc    Delete user financial data while keeping account active
+// @route   DELETE /api/auth/data
+// @access  Private
+const deleteAccountData = async (req, res) => {
+  try {
+    const { confirmText } = req.body || {};
+    if (confirmText !== 'DELETE') {
+      return res.status(400).json({ message: 'Please type DELETE to confirm clearing your financial data.' });
+    }
+
+    const userId = req.user._id;
+    const [txRes, catRes, budgetRes, goalRes, notifRes, expRes] = await Promise.all([
+      Transaction.deleteMany({ user: userId }),
+      Category.deleteMany({ user: userId }),
+      Budget.deleteMany({ user: userId }),
+      Goal.deleteMany({ user: userId }),
+      Notification.deleteMany({ user: userId }),
+      Expense.deleteMany({ userId }),
+    ]);
+
+    await notifyAccountEvent(
+      userId,
+      'security_alert',
+      'Account financial data cleared',
+      'All transactions, categories, budgets, and savings goals were removed from your account.',
+      'warning',
+      '/settings'
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: 'All personal financial data has been deleted.',
+      deleted: {
+        transactions: txRes.deletedCount,
+        categories: catRes.deletedCount,
+        budgets: budgetRes.deletedCount,
+        goals: goalRes.deletedCount,
+        notifications: notifRes.deletedCount,
+        expenses: expRes.deletedCount,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to delete account data', error: error.message });
+  }
+};
+
+// @desc    Delete user account and all owned records permanently
+// @route   DELETE /api/auth/account
+// @access  Private
+const deleteAccount = async (req, res) => {
+  try {
+    const { confirmText, password } = req.body || {};
+    if (confirmText !== 'DELETE') {
+      return res.status(400).json({ message: 'Please type DELETE to confirm permanent account deletion.' });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    if (user.isDemo || user.accountType === 'demo') {
+      return res.status(403).json({ message: 'The shared DEMO account cannot be permanently deleted from the UI.' });
+    }
+
+    if (user.authProvider === 'local' && user.passwordHash) {
+      if (!password) {
+        return res.status(400).json({ message: 'Please enter your current password to delete your account.' });
+      }
+      const match = await bcrypt.compare(password, user.passwordHash);
+      if (!match) {
+        return res.status(400).json({ message: 'Incorrect password.' });
+      }
+    }
+
+    if (user.profilePicture) {
+      await deleteLocalAvatar(user.profilePicture);
+    }
+
+    await Promise.all([
+      Transaction.deleteMany({ user: user._id }),
+      Category.deleteMany({ user: user._id }),
+      Budget.deleteMany({ user: user._id }),
+      Goal.deleteMany({ user: user._id }),
+      Notification.deleteMany({ user: user._id }),
+      Expense.deleteMany({ userId: user._id }),
+      User.deleteOne({ _id: user._id }),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Your account and associated financial data have been permanently deleted.',
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to delete account', error: error.message });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
@@ -605,5 +872,10 @@ module.exports = {
   updateProfile,
   uploadProfilePicture,
   removeProfilePicture,
-  changePassword
+  changePassword,
+  getSettings,
+  updateSettings,
+  exportPersonalData,
+  deleteAccountData,
+  deleteAccount
 };

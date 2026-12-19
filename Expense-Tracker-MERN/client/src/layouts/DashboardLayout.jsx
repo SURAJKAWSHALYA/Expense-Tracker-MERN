@@ -1,18 +1,20 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import RightSidebar from '../components/RightSidebar';
 import BrandLogo from '../components/ui/BrandLogo';
 import UserAvatar from '../components/ui/UserAvatar';
-import { Menu, Search, ChevronDown, Bell, Home, Receipt, PlusCircle, PieChart, User, Sun, Moon, AlertTriangle, ShieldAlert, CheckCircle2, Target, ArrowUpRight, ShieldCheck, CheckCheck, Trash2 } from 'lucide-react';
+import { Menu, Search, ChevronDown, Bell, Home, Receipt, PlusCircle, PieChart, User, Sun, Moon, AlertTriangle, ShieldAlert, CheckCircle2, Target, ArrowUpRight, ShieldCheck, CheckCheck, Trash2, Settings as SettingsIcon, HelpCircle, LogOut, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import authService from '../services/authService';
 import {
   getNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
   deleteNotification,
 } from '../services/notificationService';
+import { formatCurrency } from '../utils/currency';
 import AddTransactionModal from '../components/AddTransactionModal';
 
 function formatNotifTimestamp(value) {
@@ -28,15 +30,28 @@ function formatNotifTimestamp(value) {
 }
 
 export default function DashboardLayout({ children, rightSidebar = true, showFab = true }) {
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const notificationRef = useRef(null);
 
-  const { user } = useAuth();
+  // Global search state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const notificationRef = useRef(null);
+  const userMenuRef = useRef(null);
+  const searchRef = useRef(null);
+
+  const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const currency = user?.currency || 'LKR';
 
   const fetchNotifications = useCallback(async () => {
     if (!user) return;
@@ -112,10 +127,46 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
       if (notificationRef.current && !notificationRef.current.contains(event.target)) {
         setNotificationsOpen(false);
       }
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setUserMenuOpen(false);
+      }
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        setSearchOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSearchResults(null);
+      setSearchLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    setSearchLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await authService.globalSearch(trimmed);
+        if (active) {
+          setSearchResults(res?.results || null);
+          setSearchOpen(true);
+        }
+      } catch {
+        if (active) setSearchResults(null);
+      } finally {
+        if (active) setSearchLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searchQuery]);
 
   const mobileNav = [
     { name: 'Home', path: '/dashboard', icon: Home },
@@ -161,16 +212,102 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
               <BrandLogo size="sm" surface="auto" />
             </Link>
 
-            {/* Search Bar */}
-            <div className="relative max-w-md w-full hidden sm:block group min-w-0">
+            {/* Global Search Bar */}
+            <div className="relative max-w-md w-full hidden sm:block group min-w-0" ref={searchRef}>
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#9691A3] dark:text-slate-400 group-focus-within:text-[#6D4AFF] dark:group-focus-within:text-fintech-accent transition-colors">
                 <Search size={18} />
               </div>
               <input 
                 type="text" 
-                placeholder="Search transactions, categories..." 
-                className="w-full bg-[#F5F6FA] dark:bg-white/5 border border-[#E8E5F0] dark:border-transparent rounded-full py-3 pl-11 pr-4 text-sm text-[#171326] dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20 dark:focus:ring-fintech-accent/20 transition-all placeholder:text-[#9691A3] dark:placeholder:text-fintech-muted/50"
+                value={searchQuery}
+                onFocus={() => { if (searchQuery.trim()) setSearchOpen(true); }}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setSearchOpen(false);
+                  }
+                }}
+                placeholder="Search transactions, expenses, income, categories, budgets..." 
+                className="w-full bg-[#F5F6FA] dark:bg-white/5 border border-[#E8E5F0] dark:border-transparent rounded-full py-3 pl-11 pr-9 text-sm text-[#171326] dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20 dark:focus:ring-fintech-accent/20 transition-all placeholder:text-[#9691A3] dark:placeholder:text-fintech-muted/50"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSearchResults(null);
+                    setSearchOpen(false);
+                  }}
+                  className="absolute inset-y-0 right-3 flex items-center text-[#9691A3] hover:text-[#171326] dark:hover:text-white"
+                >
+                  <X size={15} />
+                </button>
+              )}
+
+              {searchOpen && searchQuery.trim() && (
+                <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-fintech-card border border-[#E8E5F0] dark:border-white/10 shadow-xl shadow-[#171326]/10 dark:shadow-black/50 p-3 z-50 max-h-96 overflow-y-auto custom-scrollbar">
+                  {searchLoading ? (
+                    <p className="text-xs text-[#6B667A] dark:text-fintech-muted py-4 text-center">Searching...</p>
+                  ) : !searchResults || (
+                    searchResults.transactions.length === 0 &&
+                    searchResults.expenses.length === 0 &&
+                    searchResults.income.length === 0 &&
+                    searchResults.categories.length === 0 &&
+                    searchResults.budgets.length === 0
+                  ) ? (
+                    <p className="text-xs text-[#6B667A] dark:text-fintech-muted py-4 text-center">
+                      No matching transactions, categories, or budgets found.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {[
+                        { label: 'Transactions', items: searchResults.transactions, route: '/transactions', kind: 'tx' },
+                        { label: 'Expenses', items: searchResults.expenses, route: '/expenses', kind: 'tx' },
+                        { label: 'Income', items: searchResults.income, route: '/income', kind: 'tx' },
+                        { label: 'Categories', items: searchResults.categories, route: '/categories', kind: 'cat' },
+                        { label: 'Budgets', items: searchResults.budgets, route: '/budgets', kind: 'budget' },
+                      ].map((group) => {
+                        if (!group.items || group.items.length === 0) return null;
+                        return (
+                          <div key={group.label}>
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-[#9691A3] dark:text-fintech-muted px-2 mb-1">
+                              {group.label}
+                            </p>
+                            <div className="space-y-1">
+                              {group.items.map((item) => (
+                                <button
+                                  key={`${group.label}-${item._id}`}
+                                  type="button"
+                                  onClick={() => {
+                                    setSearchOpen(false);
+                                    navigate(group.route);
+                                  }}
+                                  className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left hover:bg-[#F8F7FF] dark:hover:bg-white/10 transition-colors"
+                                >
+                                  <span className="text-xs font-semibold text-[#171326] dark:text-white truncate">
+                                    {item.title || item.name}
+                                  </span>
+                                  {group.kind === 'tx' && (
+                                    <span className={`text-[11px] font-bold shrink-0 ${item.type === 'income' ? 'text-[#16A34A] dark:text-fintech-accent' : 'text-[#6B667A] dark:text-slate-300'}`}>
+                                      {formatCurrency(item.amount, currency)}
+                                    </span>
+                                  )}
+                                  {group.kind === 'budget' && (
+                                    <span className="text-[11px] font-bold text-[#6D4AFF] dark:text-fintech-accent shrink-0">
+                                      {formatCurrency(item.limitAmount, currency)}
+                                    </span>
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -305,22 +442,96 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
               )}
             </div>
 
-            <Link
-              to="/profile"
-              title="View profile"
-              className="flex items-center gap-2.5 bg-white dark:bg-white/5 p-1.5 sm:pl-2 sm:pr-4 rounded-full shadow-sm cursor-pointer border border-[#E8E5F0] dark:border-transparent hover:border-[#6D4AFF]/40 dark:hover:border-white/15 transition-all"
-            >
-              <UserAvatar user={user} size="sm" />
-              <span className="text-sm font-semibold text-[#171326] dark:text-slate-200 hidden sm:block max-w-[120px] truncate">
-                {user?.fullName?.split(' ')[0] || user?.name?.split(' ')[0] || 'User'}
-              </span>
-              {(user?.isDemo || user?.accountType === 'demo') && (
-                <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded bg-amber-100 text-amber-800 border border-amber-300/70 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30">
-                  DEMO
+            {/* User Profile Dropdown */}
+            <div className="relative" ref={userMenuRef}>
+              <button
+                type="button"
+                aria-expanded={userMenuOpen}
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                className="flex items-center gap-2.5 bg-white dark:bg-white/5 p-1.5 sm:pl-2 sm:pr-4 rounded-full shadow-sm cursor-pointer border border-[#E8E5F0] dark:border-transparent hover:border-[#6D4AFF]/40 dark:hover:border-white/15 transition-all"
+              >
+                <UserAvatar user={user} size="sm" />
+                <span className="text-sm font-semibold text-[#171326] dark:text-slate-200 hidden sm:block max-w-[120px] truncate">
+                  {user?.fullName?.split(' ')[0] || user?.name?.split(' ')[0] || 'User'}
                 </span>
+                {(user?.isDemo || user?.accountType === 'demo') && (
+                  <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded bg-amber-100 text-amber-800 border border-amber-300/70 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30">
+                    DEMO
+                  </span>
+                )}
+                <ChevronDown size={16} className={`text-[#6B667A] dark:text-fintech-muted hidden sm:block transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {userMenuOpen && (
+                <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-fintech-card border border-[#E8E5F0] dark:border-white/10 shadow-xl shadow-[#171326]/10 dark:shadow-black/50 p-2 z-50">
+                  <div className="px-3 py-2.5 border-b border-[#E8E5F0] dark:border-white/10 mb-1">
+                    <p className="text-xs font-bold text-[#171326] dark:text-white truncate">
+                      {user?.fullName || user?.name || 'User'}
+                    </p>
+                    <p className="text-[11px] text-[#6B667A] dark:text-fintech-muted truncate">
+                      {user?.email || ''}
+                    </p>
+                  </div>
+
+                  <Link
+                    to="/profile"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#171326] hover:bg-[#F8F7FF] hover:text-[#6D4AFF] dark:text-slate-200 dark:hover:bg-white/10 transition-colors"
+                  >
+                    <User size={15} />
+                    My Profile
+                  </Link>
+                  <Link
+                    to="/settings"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#171326] hover:bg-[#F8F7FF] hover:text-[#6D4AFF] dark:text-slate-200 dark:hover:bg-white/10 transition-colors"
+                  >
+                    <SettingsIcon size={15} />
+                    Account Settings
+                  </Link>
+                  <Link
+                    to="/notifications"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-[#171326] hover:bg-[#F8F7FF] hover:text-[#6D4AFF] dark:text-slate-200 dark:hover:bg-white/10 transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Bell size={15} />
+                      Notifications
+                    </span>
+                    {unreadCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-fintech-accent">
+                        {unreadCount}
+                      </span>
+                    )}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      setHelpOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#171326] hover:bg-[#F8F7FF] hover:text-[#6D4AFF] dark:text-slate-200 dark:hover:bg-white/10 transition-colors text-left"
+                  >
+                    <HelpCircle size={15} />
+                    Help &amp; Support
+                  </button>
+
+                  <div className="my-1 border-t border-[#E8E5F0] dark:border-white/10" />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      logout();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-[#DC2626] hover:bg-[#FEF2F2] dark:text-red-400 dark:hover:bg-red-500/10 transition-colors text-left"
+                  >
+                    <LogOut size={15} />
+                    Logout
+                  </button>
+                </div>
               )}
-              <ChevronDown size={16} className="text-[#6B667A] dark:text-fintech-muted hidden sm:block" />
-            </Link>
+            </div>
           </div>
         </header>
 
@@ -386,6 +597,51 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
       {/* Add Transaction Modal */}
       {isAddModalOpen && (
         <AddTransactionModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} />
+      )}
+
+      {/* Help & Support Modal */}
+      {helpOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-[#171326]/40 dark:bg-black/65 backdrop-blur-sm"
+            onClick={() => setHelpOpen(false)}
+          />
+          <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-fintech-card border border-[#E8E5F0] dark:border-white/10 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-fintech-accent">
+                  <HelpCircle size={20} />
+                </div>
+                <h3 className="text-lg font-bold text-[#171326] dark:text-white">Help &amp; Support</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHelpOpen(false)}
+                className="p-1.5 rounded-lg text-[#9691A3] hover:text-[#171326] dark:hover:text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs text-[#6B667A] dark:text-slate-300 leading-relaxed">
+              <p>
+                <strong className="text-[#171326] dark:text-white">Global Search:</strong> Search across transactions, expenses, income, categories, and budgets from the top navigation bar.
+              </p>
+              <p>
+                <strong className="text-[#171326] dark:text-white">Preferences &amp; Exports:</strong> Manage appearance, currency display, regional formats, notification alerts, and CSV/JSON exports in <Link to="/settings" onClick={() => setHelpOpen(false)} className="font-bold text-[#6D4AFF] dark:text-fintech-accent underline">Account Settings</Link>.
+              </p>
+              <p>
+                <strong className="text-[#171326] dark:text-white">Support Contact:</strong> Reach the CoinKeeper LK team at <span className="font-semibold text-[#171326] dark:text-white">support@coinkeeper.lk</span>.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(false)}
+              className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#6D4AFF] hover:bg-[#5B38EB] text-white dark:bg-fintech-accent dark:text-fintech-dark transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

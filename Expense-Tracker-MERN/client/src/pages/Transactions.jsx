@@ -204,33 +204,33 @@ export default function Transactions() {
               <div>
                 <label className="block text-xs font-bold text-[#6B667A] dark:text-fintech-muted uppercase mb-1">Type</label>
                 <select name="type" value={filters.type} onChange={handleFilterChange} className="w-full bg-white border border-[#E8E5F0] text-[#171326] focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:bg-white/5 dark:border-white/10 rounded-xl px-3 py-2 text-sm dark:text-white focus:outline-none appearance-none">
-                  <option value="All" className="text-[#171326]">All Types</option>
-                  <option value="income" className="text-[#171326]">Income</option>
-                  <option value="expense" className="text-[#171326]">Expense</option>
+                  <option value="All" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">All Types</option>
+                  <option value="income" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Income</option>
+                  <option value="expense" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Expense</option>
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#6B667A] dark:text-fintech-muted uppercase mb-1">Date Range</label>
                 <select name="dateRange" value={filters.dateRange} onChange={handleFilterChange} className="w-full bg-white border border-[#E8E5F0] text-[#171326] focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:bg-white/5 dark:border-white/10 rounded-xl px-3 py-2 text-sm dark:text-white focus:outline-none appearance-none">
-                  <option value="All" className="text-[#171326]">All Time</option>
-                  <option value="Today" className="text-[#171326]">Today</option>
-                  <option value="This Week" className="text-[#171326]">This Week</option>
-                  <option value="This Month" className="text-[#171326]">This Month</option>
-                  <option value="This Year" className="text-[#171326]">This Year</option>
+                  <option value="All" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">All Time</option>
+                  <option value="Today" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Today</option>
+                  <option value="This Week" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">This Week</option>
+                  <option value="This Month" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">This Month</option>
+                  <option value="This Year" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">This Year</option>
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#6B667A] dark:text-fintech-muted uppercase mb-1">Sort By</label>
                 <select name="sortBy" value={filters.sortBy} onChange={handleFilterChange} className="w-full bg-white border border-[#E8E5F0] text-[#171326] focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:bg-white/5 dark:border-white/10 rounded-xl px-3 py-2 text-sm dark:text-white focus:outline-none appearance-none">
-                  <option value="date" className="text-[#171326]">Date</option>
-                  <option value="amount" className="text-[#171326]">Amount</option>
+                  <option value="date" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Date</option>
+                  <option value="amount" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Amount</option>
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#6B667A] dark:text-fintech-muted uppercase mb-1">Order</label>
                 <select name="sortOrder" value={filters.sortOrder} onChange={handleFilterChange} className="w-full bg-white border border-[#E8E5F0] text-[#171326] focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:bg-white/5 dark:border-white/10 rounded-xl px-3 py-2 text-sm dark:text-white focus:outline-none appearance-none">
-                  <option value="desc" className="text-[#171326]">Descending (Newest/Highest)</option>
-                  <option value="asc" className="text-[#171326]">Ascending (Oldest/Lowest)</option>
+                  <option value="desc" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Descending (Newest/Highest)</option>
+                  <option value="asc" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Ascending (Oldest/Lowest)</option>
                 </select>
               </div>
             </div>

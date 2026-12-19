@@ -71,6 +71,42 @@ const userSchema = new mongoose.Schema({
   },
   verificationExpires: {
     type: Date
+  },
+  settings: {
+    theme: {
+      type: String,
+      enum: ['light', 'dark', 'system'],
+      default: 'dark'
+    },
+    regional: {
+      dateFormat: {
+        type: String,
+        enum: ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'],
+        default: 'DD/MM/YYYY'
+      },
+      timeFormat: {
+        type: String,
+        enum: ['12h', '24h'],
+        default: '12h'
+      },
+      language: {
+        type: String,
+        enum: ['en', 'si', 'ta'],
+        default: 'en'
+      },
+      numberFormat: {
+        type: String,
+        enum: ['standard', 'space', 'compact'],
+        default: 'standard'
+      }
+    },
+    notifications: {
+      budgetAlerts: { type: Boolean, default: true },
+      expenseNotifications: { type: Boolean, default: true },
+      incomeNotifications: { type: Boolean, default: true },
+      goalNotifications: { type: Boolean, default: true },
+      accountNotifications: { type: Boolean, default: true }
+    }
   }
 }, { timestamps: true }); // timestamps automatically adds createdAt and updatedAt
 

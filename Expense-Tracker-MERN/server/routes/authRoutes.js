@@ -12,7 +12,12 @@ const {
   updateProfile,
   uploadProfilePicture,
   removeProfilePicture,
-  changePassword
+  changePassword,
+  getSettings,
+  updateSettings,
+  exportPersonalData,
+  deleteAccountData,
+  deleteAccount
 } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 const { handleAvatarUpload } = require('../middleware/uploadMiddleware');
@@ -44,5 +49,10 @@ router.put('/profile', protect, updateProfile);
 router.post('/profile/avatar', protect, handleAvatarUpload, uploadProfilePicture);
 router.delete('/profile/avatar', protect, removeProfilePicture);
 router.put('/change-password', protect, changePassword);
+router.get('/settings', protect, getSettings);
+router.put('/settings', protect, updateSettings);
+router.get('/export-data', protect, exportPersonalData);
+router.delete('/data', protect, deleteAccountData);
+router.delete('/account', protect, deleteAccount);
 
 module.exports = router;

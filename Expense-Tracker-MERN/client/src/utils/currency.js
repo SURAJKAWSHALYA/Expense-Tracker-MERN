@@ -5,6 +5,7 @@ export const CURRENCY_OPTIONS = [
   { value: 'GBP', label: 'GBP — British Pound' },
   { value: 'AUD', label: 'AUD — Australian Dollar' },
   { value: 'INR', label: 'INR — Indian Rupee' },
+  { value: 'AED', label: 'AED — UAE Dirham' },
   { value: 'SGD', label: 'SGD — Singapore Dollar' },
 ];
 
@@ -15,6 +16,7 @@ const CURRENCY_PREFIX_MAP = {
   GBP: '£',
   AUD: 'A$',
   INR: '₹',
+  AED: 'AED',
   SGD: 'S$',
 };
 
@@ -57,4 +59,25 @@ export function formatCompactCurrency(value, currency = 'LKR') {
     return `${prefix}${spacer}${(safe / 1000).toFixed(0)}k`;
   }
   return `${prefix}${spacer}${safe}`;
+}
+
+export function formatRegionalDate(value, dateFormat = 'DD/MM/YYYY') {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  if (dateFormat === 'MM/DD/YYYY') return `${mm}/${dd}/${yyyy}`;
+  if (dateFormat === 'YYYY-MM-DD') return `${yyyy}-${mm}-${dd}`;
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+export function formatRegionalTime(value, timeFormat = '12h') {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: timeFormat !== '24h',
+  });
 }

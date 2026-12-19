@@ -29,6 +29,11 @@ html {
   color-scheme: light;
 }
 
+html.light select option {
+  background-color: #ffffff;
+  color: #171326;
+}
+
 html.dark {
   color-scheme: dark;
   --ck-bg-app: #0d0714;
@@ -42,6 +47,11 @@ html.dark {
   --ck-text-primary: #ffffff;
   --ck-text-secondary: #cbd5e1;
   --ck-text-muted: #8b8599;
+}
+
+html.dark select option {
+  background-color: #160d24;
+  color: #ffffff;
 }
 
 body {

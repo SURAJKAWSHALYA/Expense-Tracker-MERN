@@ -665,7 +665,7 @@ export default function Profile() {
                         className="w-full rounded-xl border border-[#E8E5F0] bg-white px-4 py-3 text-sm text-[#171326] outline-none focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:border-white/10 dark:bg-slate-900/50 dark:text-white dark:focus:border-yellow-400 dark:focus:ring-yellow-400/20"
                       >
                         {CURRENCY_OPTIONS.map((c) => (
-                          <option key={c.value} value={c.value} className="text-[#171326]">
+                          <option key={c.value} value={c.value} className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">
                             {c.label}
                           </option>
                         ))}

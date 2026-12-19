@@ -103,6 +103,44 @@ const changePassword = async (passwordData) => {
   return response.data;
 };
 
+// Get settings
+const getSettings = async () => {
+  const response = await API.get('/auth/settings');
+  return response.data;
+};
+
+// Update settings (theme, currency, regional, notifications)
+const updateSettings = async (settingsData) => {
+  const response = await API.put('/auth/settings', settingsData);
+  triggerNotificationRefresh();
+  return response.data;
+};
+
+// Export full personal financial data
+const exportPersonalData = async () => {
+  const response = await API.get('/auth/export-data');
+  return response.data;
+};
+
+// Delete personal financial records while keeping account
+const deleteAccountData = async (confirmText) => {
+  const response = await API.delete('/auth/data', { data: { confirmText } });
+  triggerNotificationRefresh();
+  return response.data;
+};
+
+// Permanently delete account
+const deleteAccount = async (payload) => {
+  const response = await API.delete('/auth/account', { data: payload });
+  return response.data;
+};
+
+// Global search across transactions, expenses, income, categories, and budgets
+const globalSearch = async (query) => {
+  const response = await API.get(`/search?q=${encodeURIComponent(query)}`);
+  return response.data;
+};
+
 const authService = {
   register,
   login,
@@ -116,7 +154,13 @@ const authService = {
   updateProfile,
   uploadProfilePicture,
   removeProfilePicture,
-  changePassword
+  changePassword,
+  getSettings,
+  updateSettings,
+  exportPersonalData,
+  deleteAccountData,
+  deleteAccount,
+  globalSearch
 };
 
 export default authService;

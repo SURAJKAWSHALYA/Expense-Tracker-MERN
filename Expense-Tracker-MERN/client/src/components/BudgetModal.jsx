@@ -98,9 +98,9 @@ export default function BudgetModal({ isOpen, onClose, initialData, onSave }) {
                                     onChange={(e) => setCategory(e.target.value)}
                                     className="w-full bg-white dark:bg-white/5 border border-[#E8E5F0] dark:border-white/10 rounded-xl px-4 py-3 text-[#171326] dark:text-white focus:outline-none focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:focus:border-fintech-primary dark:focus:ring-1 dark:focus:ring-fintech-primary appearance-none"
                                 >
-                                    <option value="" className="text-[#171326]">Select Category...</option>
+                                    <option value="" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Select Category...</option>
                                     {categories.map(c => (
-                                        <option key={c._id} value={c._id} className="text-[#171326]">{c.name}</option>
+                                        <option key={c._id} value={c._id} className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">{c.name}</option>
                                     ))}
                                 </select>
                             </div>
@@ -130,9 +130,9 @@ export default function BudgetModal({ isOpen, onClose, initialData, onSave }) {
                                     onChange={(e) => setPeriod(e.target.value)}
                                     className="w-full bg-white dark:bg-white/5 border border-[#E8E5F0] dark:border-white/10 rounded-xl px-4 py-3 text-[#171326] dark:text-white focus:outline-none focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:focus:border-fintech-primary dark:focus:ring-1 dark:focus:ring-fintech-primary appearance-none"
                                 >
-                                    <option value="monthly" className="text-[#171326]">Monthly</option>
-                                    <option value="yearly" className="text-[#171326]">Yearly</option>
-                                    <option value="custom" className="text-[#171326]">Custom Date Range</option>
+                                    <option value="monthly" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Monthly</option>
+                                    <option value="yearly" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Yearly</option>
+                                    <option value="custom" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Custom Date Range</option>
                                 </select>
                             </div>
 

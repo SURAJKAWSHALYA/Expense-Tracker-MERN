@@ -194,10 +194,10 @@ export default function AddTransactionModal({ isOpen, onClose, initialData = nul
                   onChange={handleChange}
                   className="w-full bg-white dark:bg-white/5 border border-[#E8E5F0] dark:border-white/5 rounded-2xl py-3 pl-10 pr-4 text-sm text-[#171326] dark:text-white focus:outline-none focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:focus:ring-fintech-accent/30 transition-all appearance-none"
                 >
-                  <option value="Card" className="text-[#171326]">Card</option>
-                  <option value="Cash" className="text-[#171326]">Cash</option>
-                  <option value="Bank Transfer" className="text-[#171326]">Bank Transfer</option>
-                  <option value="Crypto" className="text-[#171326]">Crypto</option>
+                  <option value="Card" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Card</option>
+                  <option value="Cash" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Cash</option>
+                  <option value="Bank Transfer" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Bank Transfer</option>
+                  <option value="Crypto" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Crypto</option>
                 </select>
               </div>
             </div>

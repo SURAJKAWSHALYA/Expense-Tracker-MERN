@@ -17,6 +17,9 @@ export const AuthProvider = ({ children }) => {
     const data = await authService.getProfile();
     const hydrated = { token, ...data.user };
     setUser(hydrated);
+    if (data?.user?.settings?.theme) {
+      window.dispatchEvent(new CustomEvent('coinkeeper:sync-theme', { detail: data.user.settings.theme }));
+    }
     return hydrated;
   }, []);
 
@@ -35,6 +38,9 @@ export const AuthProvider = ({ children }) => {
         const data = await authService.getProfile();
         if (active) {
           setUser({ token, ...data.user });
+          if (data?.user?.settings?.theme) {
+            window.dispatchEvent(new CustomEvent('coinkeeper:sync-theme', { detail: data.user.settings.theme }));
+          }
         }
       } catch (err) {
         if (active) {
@@ -73,6 +79,9 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('coinkeeper_return_token');
     const data = await authService.login(userData);
     setUser({ token: data.token, ...data.user });
+    if (data?.user?.settings?.theme) {
+      window.dispatchEvent(new CustomEvent('coinkeeper:sync-theme', { detail: data.user.settings.theme }));
+    }
     return data;
   };
 

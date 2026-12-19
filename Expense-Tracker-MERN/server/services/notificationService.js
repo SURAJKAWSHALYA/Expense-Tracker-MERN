@@ -16,8 +16,17 @@ async function resolveUserCurrency(userId, explicitCurrency) {
   return u?.currency || 'LKR';
 }
 
+const CATEGORY_PREFERENCE_KEY = {
+  budget: 'budgetAlerts',
+  expense: 'expenseNotifications',
+  income: 'incomeNotifications',
+  goal: 'goalNotifications',
+  account: 'accountNotifications',
+};
+
 /**
- * Persist a notification for a user, deduplicating cleanly when eventKey is supplied.
+ * Persist a notification for a user, respecting user notification preferences
+ * and deduplicating cleanly when eventKey is supplied.
  */
 async function createNotification({
   userId,
@@ -33,6 +42,15 @@ async function createNotification({
   if (!userId || !type || !category || !title || !message) return null;
 
   try {
+    const prefKey = CATEGORY_PREFERENCE_KEY[category];
+    if (prefKey) {
+      const userDoc = await User.findById(userId).select('settings.notifications').lean();
+      const prefs = userDoc?.settings?.notifications;
+      if (prefs && prefs[prefKey] === false) {
+        return null;
+      }
+    }
+
     if (eventKey) {
       const existing = await Notification.findOne({ user: userId, eventKey }).lean();
       if (existing) return existing;

@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { useAuth } from '../context/AuthContext';
 import {
   getPlans,
@@ -143,9 +144,19 @@ export default function Billing() {
           </div>
 
           {gateway && (
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E8E5F0] text-[#6B667A] dark:bg-white/5 dark:border-white/10 dark:text-slate-300">
-              <CreditCard size={14} className="text-[#6D4AFF] dark:text-fintech-accent" />
-              PayHere ({gateway.mode} · {gateway.configured ? 'Configured' : 'Merchant Pending Config'})
+            <div className="flex items-center gap-3">
+              <MotionIllustration
+                src="/assets/illustrations/payment-wallet.png"
+                alt="PayHere payment wallet"
+                preset="wallet"
+                glow="cyan"
+                lazy={false}
+                className="hidden sm:inline-flex h-16 w-24 shrink-0"
+              />
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E8E5F0] text-[#6B667A] dark:bg-white/5 dark:border-white/10 dark:text-slate-300">
+                <CreditCard size={14} className="text-[#6D4AFF] dark:text-fintech-accent" />
+                PayHere ({gateway.mode} · {gateway.configured ? 'Configured' : 'Merchant Pending Config'})
+              </div>
             </div>
           )}
         </div>

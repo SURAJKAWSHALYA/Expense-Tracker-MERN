@@ -22,6 +22,7 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import UserAvatar from '../components/ui/UserAvatar';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { useAuth } from '../context/AuthContext';
 import authService from '../services/authService';
 import { validateAvatarFile } from '../utils/avatar';
@@ -519,6 +520,15 @@ export default function Profile() {
                     </p>
                   )}
                 </div>
+
+                <MotionIllustration
+                  src="/assets/illustrations/user-profile.png"
+                  alt="User profile 3D illustration"
+                  preset="welcome"
+                  glow="violet"
+                  lazy={false}
+                  className="hidden lg:inline-flex h-28 w-28 shrink-0"
+                />
               </div>
             </div>
 
@@ -889,32 +899,52 @@ export default function Profile() {
                   </dl>
                 </div>
 
-                <div className="mt-6 rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-fintech-accent">
-                    <ShieldCheck size={14} />
-                    Account Protection
+                <div className="mt-6 rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.04] border border-[#E8E5F0] dark:border-white/5 p-4 flex items-center gap-3">
+                  <MotionIllustration
+                    src="/assets/illustrations/security-shield.png"
+                    alt="Account protection shield"
+                    preset="security"
+                    glow="violet"
+                    showGlow={false}
+                    className="hidden sm:inline-flex h-14 w-14 shrink-0"
+                  />
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-fintech-accent">
+                      <ShieldCheck size={14} />
+                      Account Protection
+                    </div>
+                    <p className="mt-1.5 text-xs text-[#6B667A] dark:text-slate-300 leading-relaxed">
+                      Your profile data and financial records are isolated to your authenticated
+                      account and protected by JWT session validation.
+                    </p>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#6B667A] dark:text-slate-300 leading-relaxed">
-                    Your profile data and financial records are isolated to your authenticated
-                    account and protected by JWT session validation.
-                  </p>
                 </div>
               </div>
 
               {/* Column 3: Security & Password */}
               <div className="md:col-span-2 xl:col-span-1 bg-white dark:bg-fintech-card/80 backdrop-blur-xl rounded-[24px] p-6 sm:p-7 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-glass border border-[#E8E5F0] dark:border-white/10">
-                  <div className="flex items-start gap-3 border-b border-[#E8E5F0] dark:border-white/10 pb-4 mb-5">
-                    <div className="p-2.5 rounded-xl bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-fintech-accent shrink-0">
-                      <KeyRound size={20} />
+                  <div className="flex items-center justify-between gap-3 border-b border-[#E8E5F0] dark:border-white/10 pb-4 mb-5">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2.5 rounded-xl bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-fintech-accent shrink-0">
+                        <KeyRound size={20} />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold text-[#171326] dark:text-white">
+                          Security &amp; Password
+                        </h3>
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted mt-0.5">
+                          Keep your account credentials secure.
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-[#171326] dark:text-white">
-                        Security &amp; Password
-                      </h3>
-                      <p className="text-xs text-[#6B667A] dark:text-fintech-muted mt-0.5">
-                        Keep your account credentials secure.
-                      </p>
-                    </div>
+                    <MotionIllustration
+                      src="/assets/illustrations/account-security.png"
+                      alt="Account verification security"
+                      preset="security"
+                      glow="emerald"
+                      showGlow={false}
+                      className="hidden sm:inline-flex h-12 w-20 shrink-0"
+                    />
                   </div>
 
                   {isLocalAccount ? (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
@@ -136,10 +137,20 @@ export default function Expenses() {
       <div className="flex flex-col gap-6 pb-12">
         
         {/* Header section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Expenses</h1>
-            <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Monitor and analyze your spending.</p>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex items-center gap-4">
+            <MotionIllustration
+              src="/assets/illustrations/expense-shopping.png"
+              alt="Expenses tracking illustration"
+              preset="expense"
+              glow="rose"
+              lazy={false}
+              className="hidden sm:inline-flex h-16 w-28 md:h-20 md:w-32 shrink-0"
+            />
+            <div>
+              <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Expenses</h1>
+              <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Monitor and analyze your spending.</p>
+            </div>
           </div>
           <button 
             onClick={() => { setEditTx({ type: 'expense' }); setIsModalOpen(true); }}
@@ -203,7 +214,17 @@ export default function Expenses() {
         {/* Transactions Section */}
         <div className="glass-card p-4 rounded-2xl">
           <div className="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
-            <h3 className="text-lg font-bold text-[#171326] dark:text-white">Expense History</h3>
+            <div className="flex items-center gap-3">
+              <MotionIllustration
+                src="/assets/illustrations/transaction-cards.png"
+                alt="Expense cards illustration"
+                preset="wallet"
+                glow="violet"
+                showGlow={false}
+                className="hidden sm:inline-flex h-11 w-11 shrink-0"
+              />
+              <h3 className="text-lg font-bold text-[#171326] dark:text-white">Expense History</h3>
+            </div>
             <div className="flex gap-2 w-full md:w-auto">
               <div className="relative w-full md:w-64">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#9691A3] dark:text-fintech-muted"><Search size={14} /></div>

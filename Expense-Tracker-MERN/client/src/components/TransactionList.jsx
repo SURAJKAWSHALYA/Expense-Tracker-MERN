@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Edit2, Trash2, ArrowUp, ArrowDown, Eye, CreditCard, Banknote, Landmark, Smartphone, Receipt } from 'lucide-react';
 import TransactionDetailsModal from './TransactionDetailsModal';
+import MotionIllustration from './ui/MotionIllustration';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
 
@@ -30,10 +31,14 @@ export default function TransactionList({ transactions, onEdit, onDelete, loadin
 
   if (!transactions || transactions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-[#6B667A] dark:text-fintech-muted">
-        <div className="w-16 h-16 bg-[#F8F7FF] border border-[#E8E5F0] text-[#6D4AFF] dark:border-transparent dark:bg-white/5 rounded-full flex items-center justify-center mb-4">
-          <Receipt size={32} />
-        </div>
+      <div className="flex flex-col items-center justify-center py-12 text-[#6B667A] dark:text-fintech-muted text-center px-4">
+        <MotionIllustration
+          src="/assets/illustrations/empty-transactions.png"
+          alt="No transactions found"
+          preset="empty"
+          glow="violet"
+          className="h-32 w-32 mb-4"
+        />
         <p className="text-lg font-medium text-[#171326] dark:text-white mb-1">No transactions found</p>
         <p className="text-sm">Try adjusting your filters or add a new transaction.</p>
       </div>

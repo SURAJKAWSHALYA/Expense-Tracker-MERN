@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
@@ -134,10 +135,20 @@ export default function Income() {
       <div className="flex flex-col gap-6 pb-12">
         
         {/* Header section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Income</h1>
-            <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Track and analyze your income sources.</p>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex items-center gap-4">
+            <MotionIllustration
+              src="/assets/illustrations/income-wallet.png"
+              alt="Income wallet illustration"
+              preset="income"
+              glow="emerald"
+              lazy={false}
+              className="hidden sm:inline-flex h-16 w-28 md:h-20 md:w-32 shrink-0"
+            />
+            <div>
+              <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Income</h1>
+              <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Track and analyze your income sources.</p>
+            </div>
           </div>
           <button 
             onClick={() => { setEditTx({ type: 'income' }); setIsModalOpen(true); }}
@@ -184,10 +195,17 @@ export default function Income() {
                 <div className="w-full h-full flex items-center justify-center bg-[#F8F7FF] dark:bg-white/5 rounded-full"><PieChartIcon size={24} className="text-[#6D4AFF] dark:text-fintech-muted" /></div>
               )}
             </div>
-            <div>
+            <div className="flex-1 min-w-0">
               <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-2">Top Source</p>
-              <p className="text-lg font-bold text-[#171326] dark:text-white capitalize">{sources.length > 0 ? sources.sort((a,b)=>b.value-a.value)[0].name : 'N/A'}</p>
+              <p className="text-lg font-bold text-[#171326] dark:text-white capitalize truncate">{sources.length > 0 ? sources.sort((a,b)=>b.value-a.value)[0].name : 'N/A'}</p>
             </div>
+            <MotionIllustration
+              src="/assets/illustrations/income-growth.png"
+              alt="Income growth statistics"
+              preset="income"
+              glow="violet"
+              className="hidden xl:inline-flex h-20 w-20 shrink-0"
+            />
           </div>
         </div>
 

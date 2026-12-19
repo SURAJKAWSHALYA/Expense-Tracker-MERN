@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../layouts/DashboardLayout';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { getAnalytics } from '../services/analyticsService';
@@ -100,7 +101,7 @@ export default function Dashboard() {
       ) : (
         <div className="flex flex-col gap-8 pb-12">
           
-          <div className="flex justify-between items-end">
+          <div className="flex justify-between items-end gap-4">
             <div>
               <p className="text-[#6B667A] dark:text-fintech-muted font-medium mb-1">
                 Good morning{user?.fullName ? `, ${user.fullName.split(' ')[0]}` : ''}
@@ -109,6 +110,14 @@ export default function Dashboard() {
                 Your Total<br/><span className="text-[#6D4AFF] dark:text-fintech-accent">Balance</span>
               </h1>
             </div>
+            <MotionIllustration
+              src="/assets/illustrations/analytics-dashboard.png"
+              alt="Financial overview analytics"
+              preset="analytics"
+              glow="cyan"
+              lazy={false}
+              className="hidden sm:inline-flex h-20 w-32 md:h-24 md:w-40 shrink-0"
+            />
           </div>
 
           {/* Cards Grid */}
@@ -117,16 +126,26 @@ export default function Dashboard() {
             {/* Balance Card */}
             <div className="col-span-1 md:col-span-2 rounded-3xl p-6 relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-fintech-card dark:to-[#23123b] border border-[#E8E5F0] dark:border-white/5 shadow-[0_8px_28px_rgba(23,19,38,0.05)] dark:shadow-2xl dark:shadow-fintech-primary/10">
               <div className="absolute top-0 right-0 w-32 h-32 bg-[#F0EBFF] dark:bg-fintech-primary/20 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
-              <div className="flex justify-between items-start mb-6 relative z-10">
-                <div>
-                  <p className="text-xs font-semibold tracking-wider text-[#6B667A] dark:text-fintech-muted uppercase">Available Funds (30 Days)</p>
-                  <p className="text-3xl sm:text-4xl font-black mt-2 text-[#171326] dark:text-white">
+              <div className="flex justify-between items-start gap-3 mb-4 relative z-10">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-semibold tracking-wider text-[#6B667A] dark:text-fintech-muted uppercase">Available Funds (30 Days)</p>
+                    <span className="bg-[#F8F7FF] dark:bg-white/10 px-2.5 py-0.5 rounded-full border border-[#E8E5F0] dark:border-white/10 text-[11px] font-semibold text-[#6D4AFF] dark:text-white backdrop-blur-md">
+                      {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
+                    </span>
+                  </div>
+                  <p className="text-3xl sm:text-4xl font-black mt-2 text-[#171326] dark:text-white break-words">
                     {formatCurrency(summary.totalBalance, currency, { minimumFractionDigits: 2 })}
                   </p>
                 </div>
-                <div className="bg-[#F8F7FF] dark:bg-white/10 px-3 py-1 rounded-full border border-[#E8E5F0] dark:border-white/10 text-xs font-semibold text-[#6D4AFF] dark:text-white backdrop-blur-md shrink-0">
-                  {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
-                </div>
+                <MotionIllustration
+                  src="/assets/illustrations/dashboard-wallet.png"
+                  alt="Dashboard financial wallet"
+                  preset="wallet"
+                  glow="violet"
+                  lazy={false}
+                  className="hidden sm:inline-flex h-20 w-32 md:h-24 md:w-36 shrink-0"
+                />
               </div>
               
               <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-[#E8E5F0] dark:border-white/10 relative z-10">
@@ -304,7 +323,16 @@ export default function Dashboard() {
                     </span>
                   </div>
                 )) : (
-                  <p className="text-center text-[#9691A3] dark:text-fintech-muted py-4 text-sm">No recent activity.</p>
+                  <div className="flex flex-col items-center justify-center py-6 text-center">
+                    <MotionIllustration
+                      src="/assets/illustrations/empty-transactions.png"
+                      alt="No recent transactions"
+                      preset="empty"
+                      glow="violet"
+                      className="h-24 w-24 mb-2"
+                    />
+                    <p className="text-[#9691A3] dark:text-fintech-muted text-sm">No recent activity.</p>
+                  </div>
                 )}
               </div>
             </div>

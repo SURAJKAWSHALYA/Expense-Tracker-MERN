@@ -4,6 +4,7 @@ import { getGoals, createGoal, updateGoal, deleteGoal, addMoneyToGoal } from '..
 import GoalModal from '../components/GoalModal';
 import AddMoneyModal from '../components/AddMoneyModal';
 import UpgradePrompt from '../components/ui/UpgradePrompt';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { Plus, Edit2, Trash2, TrendingUp, CheckCircle } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -92,10 +93,20 @@ export default function Goals() {
     return (
         <DashboardLayout>
             <div className="flex flex-col gap-6 pb-12">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-                    <div>
-                        <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Savings Goals</h1>
-                        <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Track your progress towards financial targets.</p>
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div className="flex items-center gap-4">
+                        <MotionIllustration
+                            src="/assets/illustrations/savings-piggybank.png"
+                            alt="Savings piggybank 3D illustration"
+                            preset="savings"
+                            glow="violet"
+                            lazy={false}
+                            className="hidden sm:inline-flex h-20 w-20 md:h-24 md:w-24 shrink-0"
+                        />
+                        <div>
+                            <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Savings Goals</h1>
+                            <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Track your progress towards financial targets.</p>
+                        </div>
                     </div>
                     <button 
                         onClick={() => { setEditGoal(null); setIsGoalModalOpen(true); }}
@@ -126,17 +137,37 @@ export default function Goals() {
                         <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Total Goals</p>
                         <p className="text-2xl font-black text-[#171326] dark:text-white">{goals.length}</p>
                     </div>
-                    <div className="glass-card p-4 rounded-2xl">
-                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Total Saved</p>
-                        <p className="text-2xl font-black text-[#16A34A] dark:text-fintech-accent">{formatCurrency(totalSaved, currency)}</p>
+                    <div className="glass-card p-4 rounded-2xl flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                            <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Total Saved</p>
+                            <p className="text-2xl font-black text-[#16A34A] dark:text-fintech-accent truncate">{formatCurrency(totalSaved, currency)}</p>
+                        </div>
+                        <MotionIllustration
+                            src="/assets/illustrations/savings-growth.png"
+                            alt="Savings growth"
+                            preset="savings"
+                            glow="emerald"
+                            showGlow={false}
+                            className="hidden xl:inline-flex h-14 w-20 shrink-0"
+                        />
                     </div>
                     <div className="glass-card p-4 rounded-2xl">
                         <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Target Total</p>
                         <p className="text-2xl font-black text-[#171326] dark:text-white">{formatCurrency(totalTarget, currency)}</p>
                     </div>
-                    <div className="glass-card p-4 rounded-2xl">
-                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Completed</p>
-                        <p className="text-2xl font-black text-[#6D4AFF] dark:text-fintech-accent">{completedCount}</p>
+                    <div className="glass-card p-4 rounded-2xl flex items-center justify-between gap-2">
+                        <div>
+                            <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Completed</p>
+                            <p className="text-2xl font-black text-[#6D4AFF] dark:text-fintech-accent">{completedCount}</p>
+                        </div>
+                        <MotionIllustration
+                            src="/assets/illustrations/savings-jar.png"
+                            alt="Savings jar"
+                            preset="coin"
+                            glow="amber"
+                            showGlow={false}
+                            className="hidden xl:inline-flex h-14 w-20 shrink-0"
+                        />
                     </div>
                 </div>
 
@@ -228,8 +259,15 @@ export default function Goals() {
                 )}
                 
                 {!loading && goals.length === 0 && (
-                    <div className="py-16 text-center text-[#6B667A] dark:text-fintech-muted bg-white dark:bg-white/5 rounded-2xl border border-[#E8E5F0] dark:border-white/5 border-dashed">
-                        <p>No savings goals yet. Create one to start saving!</p>
+                    <div className="py-12 px-6 text-center text-[#6B667A] dark:text-fintech-muted bg-white dark:bg-white/5 rounded-2xl border border-[#E8E5F0] dark:border-white/5 border-dashed flex flex-col items-center">
+                        <MotionIllustration
+                            src="/assets/illustrations/savings-jar.png"
+                            alt="Start saving with goals"
+                            preset="savings"
+                            glow="amber"
+                            className="h-28 w-44 mb-3"
+                        />
+                        <p className="font-semibold text-[#171326] dark:text-white">No savings goals yet. Create one to start saving!</p>
                     </div>
                 )}
             </div>

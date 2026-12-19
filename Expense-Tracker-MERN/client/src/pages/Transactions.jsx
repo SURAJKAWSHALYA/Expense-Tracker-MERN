@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { getTransactions, deleteTransaction } from '../services/transactionService';
 import TransactionList from '../components/TransactionList';
 import AddTransactionModal from '../components/AddTransactionModal';
@@ -119,10 +120,20 @@ export default function Transactions() {
       <div className="flex flex-col gap-6 pb-12">
         
         {/* Header section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Transactions</h1>
-            <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Manage and track all your financial activity.</p>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex items-center gap-4">
+            <MotionIllustration
+              src="/assets/illustrations/transaction-cards.png"
+              alt="Transactions and cards"
+              preset="wallet"
+              glow="violet"
+              lazy={false}
+              className="hidden sm:inline-flex h-16 w-16 md:h-20 md:w-20 shrink-0"
+            />
+            <div>
+              <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Transactions</h1>
+              <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Manage and track all your financial activity.</p>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2 w-full md:w-auto">
             <button 

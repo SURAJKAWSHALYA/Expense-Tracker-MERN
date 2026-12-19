@@ -3,6 +3,7 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import { getBudgets, createBudget, updateBudget, deleteBudget } from '../services/budgetService';
 import BudgetModal from '../components/BudgetModal';
 import UpgradePrompt from '../components/ui/UpgradePrompt';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { Plus, Edit2, Trash2, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -78,10 +79,20 @@ export default function Budgets() {
     return (
         <DashboardLayout>
             <div className="flex flex-col gap-6 pb-12">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-                    <div>
-                        <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Budgets</h1>
-                        <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Manage your spending limits.</p>
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div className="flex items-center gap-4">
+                        <MotionIllustration
+                            src="/assets/illustrations/budget-calculator.png"
+                            alt="Budget planning calculator"
+                            preset="analytics"
+                            glow="violet"
+                            lazy={false}
+                            className="hidden sm:inline-flex h-16 w-28 md:h-20 md:w-32 shrink-0"
+                        />
+                        <div>
+                            <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">Budgets</h1>
+                            <p className="text-[#6B667A] dark:text-fintech-muted mt-1">Manage your spending limits.</p>
+                        </div>
                     </div>
                     <button 
                         onClick={() => { setEditBudget(null); setIsModalOpen(true); }}
@@ -231,8 +242,15 @@ export default function Budgets() {
                 )}
                 
                 {!loading && budgets.length === 0 && (
-                    <div className="py-16 text-center text-[#6B667A] dark:text-fintech-muted bg-white dark:bg-white/5 rounded-2xl border border-[#E8E5F0] dark:border-white/5 border-dashed">
-                        <p>No budgets found. Create one to start tracking!</p>
+                    <div className="py-12 px-6 text-center text-[#6B667A] dark:text-fintech-muted bg-white dark:bg-white/5 rounded-2xl border border-[#E8E5F0] dark:border-white/5 border-dashed flex flex-col items-center">
+                        <MotionIllustration
+                            src="/assets/illustrations/budget-calculator.png"
+                            alt="Create your first budget"
+                            preset="empty"
+                            glow="violet"
+                            className="h-28 w-44 mb-3"
+                        />
+                        <p className="font-semibold text-[#171326] dark:text-white">No budgets found. Create one to start tracking!</p>
                     </div>
                 )}
             </div>

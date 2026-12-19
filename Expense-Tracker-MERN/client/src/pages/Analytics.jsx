@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { getAnalytics, getProAnalyticsReport } from '../services/analyticsService';
@@ -215,14 +216,24 @@ export default function Analytics() {
     <DashboardLayout>
       <div className="flex flex-col gap-6 pb-12">
         {/* Header + Export Controls */}
-        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-end gap-4">
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">
-              Analytics &amp; Financial Reports
-            </h1>
-            <p className="text-[#6B667A] dark:text-fintech-muted mt-1">
-              Interactive reports, multi-chart insights, and exportable financial statements.
-            </p>
+        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+          <div className="flex items-center gap-4">
+            <MotionIllustration
+              src="/assets/illustrations/analytics-dashboard.png"
+              alt="Analytics dashboard illustration"
+              preset="analytics"
+              glow="cyan"
+              lazy={false}
+              className="hidden sm:inline-flex h-16 w-28 md:h-20 md:w-32 shrink-0"
+            />
+            <div>
+              <h1 className="text-3xl font-black tracking-tight text-[#171326] dark:text-white">
+                Analytics &amp; Financial Reports
+              </h1>
+              <p className="text-[#6B667A] dark:text-fintech-muted mt-1">
+                Interactive reports, multi-chart insights, and exportable financial statements.
+              </p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 print:hidden">
             <button
@@ -415,25 +426,34 @@ export default function Analytics() {
 
             {/* Smart Insights */}
             {data.insights.length > 0 && reportTab === 'overview' && (
-              <div className="glass-card p-5 rounded-2xl bg-[#F8F7FF] dark:bg-fintech-primary/5 border border-[#E8E5F0] dark:border-fintech-primary/20">
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2">
-                    <Lightbulb size={20} className="text-[#D97706] dark:text-fintech-accent" />
-                    <h3 className="font-bold text-[#171326] dark:text-white">Smart Insights &amp; Forecasts</h3>
+              <div className="glass-card p-5 rounded-2xl bg-[#F8F7FF] dark:bg-fintech-primary/5 border border-[#E8E5F0] dark:border-fintech-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2">
+                      <Lightbulb size={20} className="text-[#D97706] dark:text-fintech-accent" />
+                      <h3 className="font-bold text-[#171326] dark:text-white">Smart Insights &amp; Forecasts</h3>
+                    </div>
+                    {(data.summary?.isDemoAnalysis || isDemo) && (
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEF9C3] text-[#D97706] border border-[#D97706]/20 dark:bg-yellow-400/20 dark:text-yellow-300 dark:border-yellow-400/30">
+                        Demo Analysis
+                      </span>
+                    )}
                   </div>
-                  {(data.summary?.isDemoAnalysis || isDemo) && (
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEF9C3] text-[#D97706] border border-[#D97706]/20 dark:bg-yellow-400/20 dark:text-yellow-300 dark:border-yellow-400/30">
-                      Demo Analysis
-                    </span>
-                  )}
+                  <ul className="space-y-2">
+                    {data.insights.map((insight, idx) => (
+                      <li key={idx} className="text-sm text-[#171326]/90 dark:text-slate-300 flex items-start gap-2">
+                        <span className="text-[#6D4AFF] dark:text-fintech-primary mt-1">•</span> {insight}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="space-y-2">
-                  {data.insights.map((insight, idx) => (
-                    <li key={idx} className="text-sm text-[#171326]/90 dark:text-slate-300 flex items-start gap-2">
-                      <span className="text-[#6D4AFF] dark:text-fintech-primary mt-1">•</span> {insight}
-                    </li>
-                  ))}
-                </ul>
+                <MotionIllustration
+                  src="/assets/illustrations/financial-insights.png"
+                  alt="Financial insights 3D chart"
+                  preset="analytics"
+                  glow="amber"
+                  className="hidden sm:inline-flex h-28 w-28 shrink-0"
+                />
               </div>
             )}
 

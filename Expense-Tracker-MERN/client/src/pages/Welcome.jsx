@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import BrandLogo from '../components/ui/BrandLogo';
 import Button from '../components/ui/Button';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { BRAND } from '../config/brand';
@@ -111,15 +112,24 @@ export default function Welcome() {
           transition={{ duration: 0.5, ease: 'easeOut' }}
           className="w-full rounded-[32px] border border-[#E8E5F0] bg-white/90 p-7 text-center shadow-2xl shadow-[#6D4AFF]/10 backdrop-blur-2xl sm:p-11 dark:border-white/10 dark:bg-[#0D0A21]/85 dark:shadow-[0_30px_90px_rgba(0,0,0,0.65)]"
         >
-          {/* Animated SVG Checkmark Emblem */}
-          <div className="mx-auto mb-6 flex justify-center">
+          {/* Layered 3D Celebration & Gift Illustrations + Animated SVG Checkmark */}
+          <div className="mx-auto mb-5 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+            <MotionIllustration
+              src="/assets/illustrations/welcome-gift.png"
+              alt="Welcome starter gift"
+              preset="coin"
+              glow="amber"
+              lazy={false}
+              className="hidden sm:inline-flex h-24 w-24 md:h-28 md:w-28"
+            />
+
             <motion.div
               initial={shouldReduceMotion ? false : { scale: 0.7, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 200, damping: 16 }}
-              className="relative flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-[#6D4AFF]/15 via-cyan-400/15 to-[#84CC16]/20 ring-1 ring-[#6D4AFF]/25 dark:ring-lime-400/35"
+              className="relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-gradient-to-br from-[#6D4AFF]/15 via-cyan-400/15 to-[#84CC16]/20 ring-1 ring-[#6D4AFF]/25 dark:ring-lime-400/35"
             >
-              <svg className="h-14 w-14" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+              <svg className="h-12 w-12 sm:h-14 sm:w-14" viewBox="0 0 56 56" fill="none" aria-hidden="true">
                 <motion.circle
                   cx="28"
                   cy="28"
@@ -150,6 +160,16 @@ export default function Welcome() {
                 </defs>
               </svg>
             </motion.div>
+
+            <MotionIllustration
+              src="/assets/illustrations/welcome-celebration.png"
+              alt="Welcome celebration illustration"
+              preset="welcome"
+              glow="violet"
+              lazy={false}
+              delay={0.12}
+              className="h-28 w-44 sm:h-32 sm:w-48"
+            />
           </div>
 
           {/* Personalized Pill */}

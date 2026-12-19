@@ -3,7 +3,15 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import BrandLogo from '../components/ui/BrandLogo';
 import FintechVisualPanel from '../components/auth/FintechVisualPanel';
+import MotionIllustration from '../components/ui/MotionIllustration';
 import { useTheme } from '../context/ThemeContext';
+
+const MOBILE_ILLUSTRATIONS = {
+  login: { src: '/assets/illustrations/security-shield.png', alt: 'CoinKeeper LK security', preset: 'security' },
+  register: { src: '/assets/illustrations/user-profile.png', alt: 'CoinKeeper LK profile onboarding', preset: 'welcome' },
+  recovery: { src: '/assets/illustrations/email-recovery.png', alt: 'CoinKeeper LK password recovery', preset: 'security' },
+  verify: { src: '/assets/illustrations/account-security.png', alt: 'CoinKeeper LK email verification', preset: 'security' },
+};
 
 export default function AuthLayout({
   children,
@@ -13,6 +21,7 @@ export default function AuthLayout({
 }) {
   const { theme, toggleTheme } = useTheme();
   const shouldReduceMotion = useReducedMotion();
+  const mobileArtwork = MOBILE_ILLUSTRATIONS[variant] || MOBILE_ILLUSTRATIONS.login;
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#F5F6FA] text-[#171326] transition-colors duration-300 dark:bg-[#050714] dark:text-white">
@@ -73,6 +82,17 @@ export default function AuthLayout({
               transition={{ duration: 0.4, ease: 'easeOut' }}
               className="w-full max-w-[500px] rounded-[28px] border border-[#E8E5F0] bg-white/90 p-6 shadow-2xl shadow-[#171326]/[0.06] backdrop-blur-2xl sm:p-8 xl:p-9 dark:border-white/10 dark:bg-[#0D0A21]/80 dark:shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
             >
+              {/* Compact 3D Illustration Banner on Mobile / Tablet */}
+              <div className="mb-4 flex justify-center lg:hidden">
+                <MotionIllustration
+                  src={mobileArtwork.src}
+                  alt={mobileArtwork.alt}
+                  preset={mobileArtwork.preset}
+                  lazy={false}
+                  className="h-28 w-28 sm:h-32 sm:w-32"
+                />
+              </div>
+
               <div className="mb-5 text-center sm:text-left">
                 <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-[#171326] dark:text-white">
                   {title}

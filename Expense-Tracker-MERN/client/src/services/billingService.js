@@ -10,11 +10,44 @@ export const getMySubscription = async () => {
   return response.data.data;
 };
 
-export const createCheckoutSession = async ({ planId, billingCycle, paymentMode }) => {
+export const getBillingHistory = async () => {
+  const response = await API.get('/billing/history');
+  return response.data.data;
+};
+
+export const getOrderStatus = async (orderId) => {
+  const response = await API.get(`/billing/orders/${encodeURIComponent(orderId)}`);
+  return response.data.data;
+};
+
+export const createCheckoutSession = async ({
+  planId,
+  billingCycle,
+  paymentMode,
+  termsAccepted,
+  privacyAccepted,
+}) => {
   const response = await API.post('/billing/checkout', {
     planId,
     billingCycle,
     paymentMode,
+    termsAccepted,
+    privacyAccepted,
+  });
+  return response.data;
+};
+
+export const changePlan = async ({
+  targetPlanId,
+  billingCycle,
+  paymentMode,
+  confirmDowngrade = false,
+}) => {
+  const response = await API.post('/billing/change-plan', {
+    targetPlanId,
+    billingCycle,
+    paymentMode,
+    confirmDowngrade,
   });
   return response.data;
 };
@@ -26,6 +59,16 @@ export const cancelSubscription = async () => {
 
 export const submitContactMessage = async (payload) => {
   const response = await API.post('/billing/contact', payload);
+  return response.data;
+};
+
+export const getAdminOverview = async () => {
+  const response = await API.get('/admin/overview');
+  return response.data.data;
+};
+
+export const triggerExpiringReminders = async () => {
+  const response = await API.post('/admin/notify-expiring');
   return response.data;
 };
 

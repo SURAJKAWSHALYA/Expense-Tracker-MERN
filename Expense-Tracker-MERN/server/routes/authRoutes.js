@@ -17,6 +17,7 @@ const {
   changePassword,
   getSettings,
   updateSettings,
+  getMyConsents,
   exportPersonalData,
   deleteAccountData,
   deleteAccount
@@ -78,6 +79,7 @@ router.delete('/profile/avatar', protect, removeProfilePicture);
 router.put('/change-password', protect, changePassword);
 router.get('/settings', protect, getSettings);
 router.put('/settings', protect, updateSettings);
+router.get('/consents', protect, getMyConsents);
 router.get('/export-data', protect, exportPersonalData);
 router.delete('/data', protect, deleteAccountData);
 router.delete('/account', protect, deleteAccount);

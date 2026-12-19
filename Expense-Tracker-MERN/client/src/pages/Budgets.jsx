@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { getBudgets, createBudget, updateBudget, deleteBudget } from '../services/budgetService';
 import BudgetModal from '../components/BudgetModal';
+import UpgradePrompt from '../components/ui/UpgradePrompt';
 import { Plus, Edit2, Trash2, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -16,6 +17,7 @@ export default function Budgets() {
     const [editBudget, setEditBudget] = useState(null);
     const [deleteConfirm, setDeleteConfirm] = useState(null);
     const [feedback, setFeedback] = useState(null);
+    const [upgradePromptData, setUpgradePromptData] = useState(null);
 
     const fetchBudgets = async () => {
         setLoading(true);
@@ -46,7 +48,12 @@ export default function Budgets() {
             fetchBudgets();
         } catch (err) {
             console.error("Error saving budget:", err);
-            setFeedback({ type: 'error', text: err.response?.data?.message || 'Error saving budget' });
+            if (err.response?.status === 403 && err.response?.data?.code === 'UPGRADE_REQUIRED') {
+                setIsModalOpen(false);
+                setUpgradePromptData(err.response.data);
+            } else {
+                setFeedback({ type: 'error', text: err.response?.data?.message || 'Error saving budget' });
+            }
         }
     };
 
@@ -83,6 +90,22 @@ export default function Budgets() {
                         <Plus size={18} /> Create Budget
                     </button>
                 </div>
+
+                {feedback && (
+                    <div className={`px-4 py-3 rounded-2xl text-sm font-semibold border ${feedback.type === 'success' ? 'bg-[#F0FDF4] text-[#16A34A] border-[#16A34A]/20 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-[#FEF2F2] text-[#DC2626] border-[#DC2626]/20 dark:bg-red-500/15 dark:text-red-300'}`}>
+                        {feedback.text}
+                    </div>
+                )}
+
+                {upgradePromptData && (
+                    <UpgradePrompt
+                        title="Budget Limit Reached"
+                        message={upgradePromptData.message}
+                        requiredPlan={upgradePromptData.requiredPlan || 'Pro'}
+                        upgradeUrl={upgradePromptData.upgradeUrl || '/billing'}
+                        onDismiss={() => setUpgradePromptData(null)}
+                    />
+                )}
 
                 {/* Overview Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

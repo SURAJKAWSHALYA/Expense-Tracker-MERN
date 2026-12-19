@@ -31,8 +31,14 @@ const subscriptionSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['pending', 'active', 'cancelled', 'failed', 'chargeback'],
+      enum: ['pending', 'active', 'trialing', 'past_due', 'cancelled', 'expired', 'failed', 'chargeback'],
       default: 'pending',
+      index: true,
+    },
+    subscriptionCode: {
+      type: String,
+      unique: true,
+      sparse: true,
       index: true,
     },
     amount: {
@@ -65,6 +71,18 @@ const subscriptionSchema = new mongoose.Schema(
     currentPeriodEnd: {
       type: Date,
       default: null,
+    },
+    trialEnd: {
+      type: Date,
+      default: null,
+    },
+    renewalDate: {
+      type: Date,
+      default: null,
+    },
+    metadata: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
     },
     autoRenew: {
       type: Boolean,

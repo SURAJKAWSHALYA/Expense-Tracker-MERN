@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import PublicPageLayout from '../../components/layout/PublicPageLayout';
+import { BRAND } from '../../config/brand';
 
 export default function RefundPolicyPage() {
   return (
@@ -42,7 +43,7 @@ export default function RefundPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-[#171326] dark:text-white">5. How to Request Billing Review</h2>
             <p>
-              To report a duplicate or erroneous charge, contact <span className="font-semibold text-[#171326] dark:text-white">support@coinkeeper.lk</span> with your PayHere order ID via our <Link to="/contact" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">Contact page</Link>.
+              To report a duplicate or erroneous charge, contact <span className="font-semibold text-[#171326] dark:text-white">{BRAND.supportEmail}</span> with your PayHere order ID via our <Link to="/contact" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">Contact page</Link>.
             </p>
           </section>
         </div>

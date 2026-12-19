@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import PublicPageLayout from '../../components/layout/PublicPageLayout';
+import { BRAND } from '../../config/brand';
 
 export default function PrivacyPolicyPage() {
   return (
@@ -63,7 +64,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-[#171326] dark:text-white">6. Contact for Privacy Requests</h2>
             <p>
-              For privacy inquiries or data assistance, email <span className="font-semibold text-[#171326] dark:text-white">support@coinkeeper.lk</span> or submit a request via our <Link to="/contact" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">Contact page</Link>.
+              For privacy inquiries or data assistance, email <span className="font-semibold text-[#171326] dark:text-white">{BRAND.supportEmail}</span> or submit a request via our <Link to="/contact" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">Contact page</Link>.
             </p>
           </section>
         </div>

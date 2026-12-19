@@ -7,15 +7,21 @@ const Goal = require('../models/Goal');
 const Notification = require('../models/Notification');
 const Expense = require('../models/Expense');
 const Subscription = require('../models/Subscription');
+const LegalConsent = require('../models/LegalConsent');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const appleSignin = require('apple-signin-auth');
-const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/emailService');
+const { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } = require('../utils/emailService');
 const { saveAvatarBuffer, deleteLocalAvatar } = require('../middleware/uploadMiddleware');
 const { DEMO_EMAIL, seedDemoData } = require('../scripts/seedDemoData');
 const { notifyAccountEvent } = require('../services/notificationService');
-const { getPlanById } = require('../config/plans');
+const {
+  LEGAL_TERMS_VERSION,
+  LEGAL_PRIVACY_VERSION,
+  getPlanById,
+} = require('../config/plans');
+const { resolveUserSubscription } = require('../middleware/entitlementMiddleware');
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -49,9 +55,55 @@ const generateToken = (userId, rememberMe = true) => {
   });
 };
 
+const WEAK_PASSWORDS = new Set([
+  '123456',
+  '1234567',
+  '12345678',
+  '123456789',
+  'password',
+  'password1',
+  'password123',
+  'qwerty123',
+  'admin123',
+  'letmein1',
+  'welcome1',
+  'coinkeeper',
+]);
+
+function isAdminUser(user) {
+  const adminEmails = String(process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return user?.role === 'admin' || Boolean(user?.email && adminEmails.includes(String(user.email).toLowerCase()));
+}
+
+async function recordUserLegalConsent({
+  user,
+  req,
+  termsVersion,
+  privacyVersion,
+  source = 'register',
+}) {
+  return LegalConsent.create({
+    user: user._id,
+    email: user.email,
+    termsVersion: String(termsVersion || LEGAL_TERMS_VERSION).trim(),
+    privacyVersion: String(privacyVersion || LEGAL_PRIVACY_VERSION).trim(),
+    termsAccepted: true,
+    privacyAccepted: true,
+    acceptedAt: new Date(),
+    ipAddress: req?.ip || '',
+    userAgent: String(req?.headers?.['user-agent'] || '').slice(0, 250),
+    source,
+  });
+}
+
 const formatUserResponse = (user) => {
   const activePlanId = user.subscription?.planId || 'free';
   const plan = getPlanById(activePlanId) || getPlanById('free');
+  const demoAccount = Boolean(user.isDemo || user.accountType === 'demo');
+  const effectivePlan = demoAccount ? (getPlanById('pro') || plan) : plan;
 
   return {
     _id: user._id,
@@ -63,81 +115,156 @@ const formatUserResponse = (user) => {
     location: user.location || '',
     currency: user.currency || 'LKR',
     accountType: user.accountType || (user.isDemo ? 'demo' : 'standard'),
-    isDemo: Boolean(user.isDemo || user.accountType === 'demo'),
+    isDemo: demoAccount,
+    role: isAdminUser(user) ? 'admin' : 'user',
     bio: user.bio || '',
     authProvider: user.authProvider || 'local',
     isVerified: Boolean(user.isVerified),
     subscription: {
       planId: plan.id,
-      planName: plan.name,
+      planName: demoAccount ? 'Free (Demo Showcase)' : plan.name,
       status: user.subscription?.status || 'active',
-      entitlements: plan.entitlements,
-      limits: plan.limits,
+      billingCycle: user.subscription?.billingCycle || null,
+      currentPeriodEnd: user.subscription?.currentPeriodEnd || null,
+      pendingPlanId: user.subscription?.pendingPlanId || null,
+      entitlements: effectivePlan.entitlements,
+      limits: effectivePlan.limits,
     },
+    planIntent: user.planIntent || null,
     settings: normalizeSettings(user.settings),
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
 };
 
-// @desc    Register a new user
+// @desc    Register a new user (with explicit legal consent & Free/Paid plan intent)
 // @route   POST /api/auth/register
 // @access  Public
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const {
+      name,
+      email,
+      password,
+      confirmPassword,
+      termsAccepted,
+      privacyAccepted,
+      termsVersion,
+      privacyVersion,
+      selectedPlanId = 'free',
+      selectedBillingCycle = 'monthly',
+      selectedPaymentMode = 'one_time',
+    } = req.body || {};
 
     if (!name || !email || !password) {
-      return res.status(400).json({ message: 'Please provide all required fields' });
+      return res.status(400).json({ message: 'Please provide your full name, email, and password.' });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedName = String(name).trim();
+    if (trimmedName.length < 2 || trimmedName.length > 80) {
+      return res.status(400).json({ message: 'Full name must be between 2 and 80 characters.' });
+    }
 
-    // Check if user exists
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: 'Please enter a valid email address.' });
+    }
+
+    if (typeof password !== 'string' || password.length < 8) {
+      return res.status(400).json({ message: 'Password must be at least 8 characters long.' });
+    }
+    if (password.length > 128) {
+      return res.status(400).json({ message: 'Password must not exceed 128 characters.' });
+    }
+    if (WEAK_PASSWORDS.has(password.toLowerCase()) || !/[a-zA-Z]/.test(password) || !/[0-9!@#$%^&*(),.?":{}|<>_\-]/.test(password)) {
+      return res.status(400).json({
+        message: 'Please choose a stronger password containing at least 8 characters with letters and a number or symbol.',
+      });
+    }
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return res.status(400).json({ message: 'Passwords do not match.' });
+    }
+
+    if (termsAccepted !== true || privacyAccepted !== true) {
+      return res.status(400).json({
+        message: 'You must explicitly accept the Terms & Conditions and acknowledge the Privacy Policy before creating an account.',
+      });
+    }
+
+    // Check if user exists (prevent duplicate accounts)
     const userExists = await User.findOne({ email: normalizedEmail });
     if (userExists) {
-      return res.status(400).json({ message: 'User already exists with this email' });
+      return res.status(400).json({ message: 'An account already exists with this email address.' });
     }
 
-    // Hash password
+    const requestedPlan = getPlanById(selectedPlanId) || getPlanById('free');
+    const safeBillingCycle = ['monthly', 'yearly'].includes(selectedBillingCycle) ? selectedBillingCycle : 'monthly';
+    const safePaymentMode = ['one_time', 'recurring'].includes(selectedPaymentMode) ? selectedPaymentMode : 'one_time';
+
+    // Hash password securely
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
     const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
     const verificationExpires = new Date(Date.now() + 10 * 60 * 1000);
 
-    // Create user (map frontend 'name' to backend 'fullName')
+    // Always start on Free until email verification AND verified PayHere payment settlement
     const user = await User.create({
-      fullName: name.trim(),
+      fullName: trimmedName,
       email: normalizedEmail,
       passwordHash,
       authProvider: 'local',
       isVerified: false,
+      subscription: {
+        planId: 'free',
+        status: 'active',
+        billingCycle: null,
+        pendingPlanId: requestedPlan.id !== 'free' ? requestedPlan.id : null,
+      },
+      planIntent: {
+        planId: requestedPlan.id,
+        billingCycle: safeBillingCycle,
+        paymentMode: safePaymentMode,
+      },
       verificationCode,
-      verificationExpires
+      verificationExpires,
     });
 
-    if (user) {
-      try {
-        await sendVerificationEmail(user.email, verificationCode);
-      } catch (mailError) {
-        await User.deleteOne({ _id: user._id });
-        const statusCode = mailError.code === 'EMAIL_AUTH_FAILED' || mailError.code === 'EMAIL_SEND_FAILED' ? 503 : 500;
-        return res.status(statusCode).json({
-          message: mailError.message || 'Unable to send verification email. Please try again shortly.',
-        });
-      }
-      res.status(201).json({
-        _id: user.id,
-        name: user.fullName,
-        email: user.email,
-        message: 'Registration successful. Please check your email for the verification code.'
+    const consent = await recordUserLegalConsent({
+      user,
+      req,
+      termsVersion,
+      privacyVersion,
+      source: 'register',
+    });
+
+    try {
+      await sendVerificationEmail(user.email, verificationCode);
+    } catch (mailError) {
+      await Promise.all([
+        LegalConsent.deleteOne({ _id: consent._id }),
+        User.deleteOne({ _id: user._id }),
+      ]);
+      const statusCode = mailError.code === 'EMAIL_AUTH_FAILED' || mailError.code === 'EMAIL_SEND_FAILED' ? 503 : 500;
+      return res.status(statusCode).json({
+        message: mailError.message || 'Unable to send verification email. Please try again shortly.',
       });
-    } else {
-      res.status(400).json({ message: 'Invalid user data' });
     }
+
+    await sendWelcomeEmail(user.email, user.fullName);
+
+    return res.status(201).json({
+      _id: user.id,
+      name: user.fullName,
+      email: user.email,
+      selectedPlan: requestedPlan.id,
+      billingCycle: safeBillingCycle,
+      paymentMode: safePaymentMode,
+      requiresVerification: true,
+      message: 'Registration successful. Please check your email for the 6-digit verification code.',
+    });
   } catch (error) {
-    res.status(500).json({ message: 'Server error during registration', error: error.message });
+    return res.status(500).json({ message: 'Server error during registration', error: error.message });
   }
 };
 
@@ -145,20 +272,18 @@ const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 15 * 60 * 1000;
 
 /**
- * Synchronize user.subscription with the latest Subscription record in MongoDB.
+ * Synchronize user.subscription using centralized entitlement resolution.
  */
 const syncUserSubscriptionState = async (user) => {
-  const latestSub = await Subscription.findOne({ user: user._id }).sort({ createdAt: -1 }).lean();
-  if (latestSub && latestSub.planId && latestSub.status) {
-    if (user.subscription?.planId !== latestSub.planId || user.subscription?.status !== latestSub.status) {
-      user.subscription = {
-        planId: latestSub.planId,
-        status: latestSub.status,
-      };
-      await user.save();
-    }
-  }
-  return latestSub || null;
+  const resolved = await resolveUserSubscription(user);
+  user.subscription = {
+    planId: resolved.planId,
+    status: resolved.status,
+    billingCycle: resolved.billingCycle,
+    currentPeriodEnd: resolved.currentPeriodEnd,
+    pendingPlanId: resolved.pendingPlanId,
+  };
+  return resolved.subscription;
 };
 
 // @desc    Authenticate a user
@@ -246,7 +371,17 @@ const loginUser = async (req, res) => {
 // @access  Public
 const googleLogin = async (req, res) => {
   try {
-    const { tokenId, accessToken } = req.body;
+    const {
+      tokenId,
+      accessToken,
+      termsAccepted,
+      privacyAccepted,
+      termsVersion,
+      privacyVersion,
+      selectedPlanId,
+      selectedBillingCycle,
+      selectedPaymentMode,
+    } = req.body || {};
     let email, name, googleId, picture;
 
     if (tokenId) {
@@ -285,14 +420,37 @@ const googleLogin = async (req, res) => {
     let user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
+      const requestedPlan = getPlanById(selectedPlanId) || getPlanById('free');
+      const safeBillingCycle = ['monthly', 'yearly'].includes(selectedBillingCycle) ? selectedBillingCycle : 'monthly';
+      const safePaymentMode = ['one_time', 'recurring'].includes(selectedPaymentMode) ? selectedPaymentMode : 'one_time';
+
       user = await User.create({
         fullName: name || 'Google User',
         email: normalizedEmail,
         profilePicture: picture || '',
         authProvider: 'google',
         googleId,
-        isVerified: true
+        isVerified: true,
+        subscription: {
+          planId: 'free',
+          status: 'active',
+          pendingPlanId: requestedPlan.id !== 'free' ? requestedPlan.id : null,
+        },
+        planIntent: {
+          planId: requestedPlan.id,
+          billingCycle: safeBillingCycle,
+          paymentMode: safePaymentMode,
+        },
       });
+
+      await recordUserLegalConsent({
+        user,
+        req,
+        termsVersion,
+        privacyVersion,
+        source: 'google',
+      });
+      await sendWelcomeEmail(user.email, user.fullName);
     } else {
       let dirty = false;
       if (!user.profilePicture && picture) {
@@ -308,6 +466,16 @@ const googleLogin = async (req, res) => {
         dirty = true;
       }
       if (dirty) await user.save();
+
+      if (termsAccepted && privacyAccepted) {
+        await recordUserLegalConsent({
+          user,
+          req,
+          termsVersion,
+          privacyVersion,
+          source: 'google',
+        });
+      }
     }
 
     await syncUserSubscriptionState(user);
@@ -401,6 +569,9 @@ const verifyEmail = async (req, res) => {
     user.isVerified = true;
     user.verificationCode = undefined;
     user.verificationExpires = undefined;
+    if (!user.subscription?.planId) {
+      user.subscription = { planId: 'free', status: 'active' };
+    }
     await user.save();
 
     await notifyAccountEvent(
@@ -419,6 +590,7 @@ const verifyEmail = async (req, res) => {
     res.status(200).json({
       message: 'Email verified successfully!',
       token,
+      planIntent: user.planIntent || { planId: 'free', billingCycle: 'monthly', paymentMode: 'one_time' },
       user: formatUserResponse(user)
     });
   } catch (error) {
@@ -1094,6 +1266,27 @@ const deleteAccount = async (req, res) => {
   }
 };
 
+// @desc    Get legal consent records accepted by authenticated user
+// @route   GET /api/auth/consents
+// @access  Private
+const getMyConsents = async (req, res) => {
+  try {
+    const consents = await LegalConsent.find({ user: req.user._id })
+      .sort({ acceptedAt: -1 })
+      .lean();
+    return res.status(200).json({
+      success: true,
+      currentVersions: {
+        terms: LEGAL_TERMS_VERSION,
+        privacy: LEGAL_PRIVACY_VERSION,
+      },
+      data: consents,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to load consent history', error: error.message });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
@@ -1111,6 +1304,7 @@ module.exports = {
   changePassword,
   getSettings,
   updateSettings,
+  getMyConsents,
   exportPersonalData,
   deleteAccountData,
   deleteAccount

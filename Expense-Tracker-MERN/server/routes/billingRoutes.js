@@ -4,7 +4,10 @@ const { protect } = require('../middleware/authMiddleware');
 const {
   getPlans,
   getMySubscription,
+  getBillingHistory,
+  getOrderStatus,
   createCheckoutSession,
+  changePlan,
   handlePayHereWebhook,
   cancelSubscription,
   submitContactMessage,
@@ -19,9 +22,12 @@ router.post(
   handlePayHereWebhook
 );
 
-// Authenticated subscription routes
+// Authenticated subscription & verification routes
 router.get('/subscription', protect, getMySubscription);
+router.get('/history', protect, getBillingHistory);
+router.get('/orders/:orderId', protect, getOrderStatus);
 router.post('/checkout', protect, createCheckoutSession);
+router.post('/change-plan', protect, changePlan);
 router.post('/cancel', protect, cancelSubscription);
 
 module.exports = router;

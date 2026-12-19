@@ -18,7 +18,7 @@ const protect = async (req, res, next) => {
 
     // Fetch authenticated user without sensitive credentials/tokens
     const user = await User.findById(decoded.id).select(
-      '-passwordHash -verificationCode -verificationExpires'
+      '-passwordHash -verificationCode -verificationExpires -resetPasswordTokenHash -resetPasswordExpires'
     );
 
     if (!user) {
@@ -33,4 +33,19 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+const requireAdmin = (req, res, next) => {
+  const adminEmails = String(process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const isEnvAdmin = req.user?.email && adminEmails.includes(String(req.user.email).toLowerCase());
+
+  if (!req.user || (req.user.role !== 'admin' && !isEnvAdmin)) {
+    return res.status(403).json({
+      message: 'Forbidden: Administrator access is required for this resource.',
+    });
+  }
+  return next();
+};
+
+module.exports = { protect, requireAdmin };

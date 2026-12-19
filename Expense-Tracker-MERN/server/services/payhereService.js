@@ -4,12 +4,17 @@ function md5Upper(value) {
   return crypto.createHash('md5').update(String(value)).digest('hex').toUpperCase();
 }
 
+function appendOrderQueryParam(baseUrl, orderId) {
+  const sep = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${sep}order_id=${encodeURIComponent(orderId)}`;
+}
+
 function getPayHereConfig() {
   const merchantId = (process.env.PAYHERE_MERCHANT_ID || '').trim();
   const merchantSecret = (process.env.PAYHERE_MERCHANT_SECRET || '').trim();
   const isSandbox = String(process.env.PAYHERE_SANDBOX || 'true').toLowerCase() !== 'false';
   const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
-  const serverPublicUrl = (process.env.SERVER_PUBLIC_URL || `http://localhost:${process.env.PORT || 5001}`).replace(/\/$/, '');
+  const serverPublicUrl = (process.env.SERVER_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/$/, '');
 
   return {
     provider: 'payhere',
@@ -20,9 +25,9 @@ function getPayHereConfig() {
     checkoutUrl: isSandbox
       ? 'https://sandbox.payhere.lk/pay/checkout'
       : 'https://www.payhere.lk/pay/checkout',
-    returnUrl: process.env.PAYHERE_RETURN_URL || `${clientUrl}/pricing?payment=return`,
-    cancelUrl: process.env.PAYHERE_CANCEL_URL || `${clientUrl}/pricing?payment=cancelled`,
-    notifyUrl: process.env.PAYHERE_NOTIFY_URL || `${serverPublicUrl}/api/billing/payhere-notify`,
+    returnUrl: (process.env.PAYHERE_RETURN_URL || `${clientUrl}/payment/status`).trim(),
+    cancelUrl: (process.env.PAYHERE_CANCEL_URL || `${clientUrl}/payment/cancelled`).trim(),
+    notifyUrl: (process.env.PAYHERE_NOTIFY_URL || `${serverPublicUrl}/api/billing/payhere-notify`).trim(),
   };
 }
 
@@ -37,7 +42,8 @@ function buildCheckoutHash({ merchantId, merchantSecret, orderId, amount, curren
 }
 
 /**
- * Verify PayHere IPN / notify_url md5sig cryptographically.
+ * Verify PayHere IPN / notify_url md5sig cryptographically:
+ * UPPER(MD5(merchant_id + order_id + payhere_amount + payhere_currency + status_code + UPPER(MD5(merchant_secret))))
  */
 function verifyNotifySignature(payload = {}) {
   const { merchantSecret, merchantId } = getPayHereConfig();
@@ -74,8 +80,8 @@ function buildPayHereCheckoutParams({ user, plan, billingCycle, paymentMode, ord
 
   const baseParams = {
     merchant_id: cfg.merchantId,
-    return_url: cfg.returnUrl,
-    cancel_url: cfg.cancelUrl,
+    return_url: appendOrderQueryParam(cfg.returnUrl, orderId),
+    cancel_url: appendOrderQueryParam(cfg.cancelUrl, orderId),
     notify_url: cfg.notifyUrl,
     order_id: orderId,
     items: `CoinKeeper LK ${plan.name} (${billingCycle})`,
@@ -88,6 +94,8 @@ function buildPayHereCheckoutParams({ user, plan, billingCycle, paymentMode, ord
     address: user.location || 'Colombo',
     city: user.location || 'Colombo',
     country: 'Sri Lanka',
+    custom_1: String(user._id),
+    custom_2: plan.id,
     hash: buildCheckoutHash({
       merchantId: cfg.merchantId,
       merchantSecret: cfg.merchantSecret,
@@ -109,9 +117,27 @@ function buildPayHereCheckoutParams({ user, plan, billingCycle, paymentMode, ord
   };
 }
 
+/**
+ * Strip sensitive card/signature tokens before saving diagnostic webhook metadata.
+ */
+function sanitizeNotifyPayload(payload = {}) {
+  return {
+    order_id: payload.order_id || '',
+    payment_id: payload.payment_id || '',
+    subscription_id: payload.subscription_id || '',
+    payhere_amount: payload.payhere_amount || '',
+    payhere_currency: payload.payhere_currency || '',
+    status_code: payload.status_code !== undefined ? String(payload.status_code) : '',
+    method: payload.method || '',
+    message_type: payload.message_type || '',
+    status_message: payload.status_message || '',
+  };
+}
+
 module.exports = {
   getPayHereConfig,
   buildCheckoutHash,
   verifyNotifySignature,
   buildPayHereCheckoutParams,
+  sanitizeNotifyPayload,
 };

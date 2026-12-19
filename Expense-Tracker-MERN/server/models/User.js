@@ -66,6 +66,11 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  role: {
+    type: String,
+    enum: ['user', 'admin'],
+    default: 'user'
+  },
   subscription: {
     planId: {
       type: String,
@@ -74,8 +79,38 @@ const userSchema = new mongoose.Schema({
     },
     status: {
       type: String,
-      enum: ['active', 'pending', 'cancelled', 'failed', 'chargeback'],
+      enum: ['active', 'pending', 'trialing', 'past_due', 'cancelled', 'expired', 'failed', 'chargeback'],
       default: 'active'
+    },
+    billingCycle: {
+      type: String,
+      enum: ['monthly', 'yearly', null],
+      default: null
+    },
+    currentPeriodEnd: {
+      type: Date,
+      default: null
+    },
+    pendingPlanId: {
+      type: String,
+      default: null
+    }
+  },
+  planIntent: {
+    planId: {
+      type: String,
+      enum: ['free', 'pro', 'premium', null],
+      default: null
+    },
+    billingCycle: {
+      type: String,
+      enum: ['monthly', 'yearly', null],
+      default: null
+    },
+    paymentMode: {
+      type: String,
+      enum: ['one_time', 'recurring', null],
+      default: null
     }
   },
   verificationCode: {

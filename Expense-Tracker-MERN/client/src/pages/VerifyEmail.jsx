@@ -36,9 +36,17 @@ export default function VerifyEmail() {
     try {
       const res = await verifyEmail(email, code);
       setMessage(res.message);
-      
-      // Navigate to dashboard after 2 seconds
-      setTimeout(() => navigate('/dashboard'), 2000);
+
+      const intentPlan = res?.planIntent?.planId || location.state?.selectedPlan || 'free';
+      const intentCycle = res?.planIntent?.billingCycle || location.state?.billingCycle || 'monthly';
+      const intentMode = res?.planIntent?.paymentMode || location.state?.paymentMode || 'one_time';
+
+      const targetPath =
+        intentPlan && intentPlan !== 'free'
+          ? `/billing?checkout=${encodeURIComponent(intentPlan)}&cycle=${encodeURIComponent(intentCycle)}&mode=${encodeURIComponent(intentMode)}`
+          : '/dashboard';
+
+      setTimeout(() => navigate(targetPath, { replace: true }), 1500);
     } catch (err) {
       setError(err.response?.data?.message || 'Verification failed');
     } finally {

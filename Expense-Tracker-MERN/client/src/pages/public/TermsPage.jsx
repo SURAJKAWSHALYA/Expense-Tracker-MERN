@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import PublicPageLayout from '../../components/layout/PublicPageLayout';
+import { BRAND } from '../../config/brand';
 
 export default function TermsPage() {
   return (
@@ -58,7 +59,7 @@ export default function TermsPage() {
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-[#171326] dark:text-white">8. Contact</h2>
-            <p>Questions regarding these terms may be sent to <span className="font-semibold text-[#171326] dark:text-white">support@coinkeeper.lk</span> or via our <Link to="/contact" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">Contact page</Link>.</p>
+            <p>Questions regarding these terms may be sent to <span className="font-semibold text-[#171326] dark:text-white">{BRAND.supportEmail}</span> or via our <Link to="/contact" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">Contact page</Link>.</p>
           </section>
         </div>
       </article>

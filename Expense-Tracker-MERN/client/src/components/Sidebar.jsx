@@ -13,7 +13,9 @@ import {
   Bell,
   Sparkles,
   RotateCcw,
-  ArrowLeftRight
+  ArrowLeftRight,
+  Receipt,
+  ShieldCheck
 } from 'lucide-react';
 import clsx from 'clsx';
 import BrandLogo from './ui/BrandLogo';
@@ -76,6 +78,8 @@ export default function Sidebar({ onClose }) {
     { name: 'Budgets', path: '/budgets', icon: CreditCard },
     { name: 'Goals', path: '/goals', icon: Target },
     { name: 'Notifications', path: '/notifications', icon: Bell },
+    { name: 'Billing & Plans', path: '/billing', icon: Receipt },
+    ...(user?.role === 'admin' ? [{ name: 'Admin Billing', path: '/admin', icon: ShieldCheck }] : []),
     { name: 'Profile', path: '/profile', icon: User },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];

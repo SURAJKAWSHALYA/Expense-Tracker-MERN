@@ -334,4 +334,8 @@ const getAnalyticsData = async (req, res) => {
     }
 };
 
-module.exports = { getAnalyticsData };
+const getProAnalyticsReport = async (req, res) => {
+    return getAnalyticsData(req, res);
+};
+
+module.exports = { getAnalyticsData, getProAnalyticsReport };

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { getAnalytics } from '../services/analyticsService';
+import { getAnalytics, getProAnalyticsReport } from '../services/analyticsService';
+import UpgradePrompt from '../components/ui/UpgradePrompt';
 import { getCategories } from '../services/categoryService';
 import { getTransactions } from '../services/transactionService';
 import { formatCurrency, formatCompactCurrency } from '../utils/currency';
@@ -95,6 +96,9 @@ export default function Analytics() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [exportingTx, setExportingTx] = useState(false);
+  const [upgradeGate, setUpgradeGate] = useState(null);
+
+  const PRO_TABS = new Set(['monthly', 'yearly', 'budget', 'savings']);
 
   useEffect(() => {
     getCategories().then(setCategoriesList).catch(() => {});
@@ -103,8 +107,10 @@ export default function Analytics() {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
+      setUpgradeGate(null);
       try {
-        const result = await getAnalytics({
+        const fetcher = PRO_TABS.has(reportTab) ? getProAnalyticsReport : getAnalytics;
+        const result = await fetcher({
           timeRange,
           year,
           month,
@@ -113,13 +119,17 @@ export default function Analytics() {
         });
         setData(result);
       } catch (err) {
-        console.error('Failed to load analytics:', err);
+        if (err.response?.status === 403 && err.response?.data?.code === 'UPGRADE_REQUIRED') {
+          setUpgradeGate(err.response.data);
+        } else {
+          console.error('Failed to load analytics:', err);
+        }
       } finally {
         setLoading(false);
       }
     };
     fetchData();
-  }, [timeRange, year, month, categoryFilter, txTypeFilter]);
+  }, [reportTab, timeRange, year, month, categoryFilter, txTypeFilter]);
 
   const ranges = [
     { value: '7d', label: '7 Days' },
@@ -342,7 +352,18 @@ export default function Analytics() {
           </div>
         </div>
 
-        {loading || !data ? (
+        {upgradeGate ? (
+          <UpgradePrompt
+            title="Pro Financial Report"
+            message={upgradeGate.message}
+            requiredPlan={upgradeGate.requiredPlan || 'Pro'}
+            upgradeUrl={upgradeGate.upgradeUrl || '/billing'}
+            onDismiss={() => {
+              setUpgradeGate(null);
+              setReportTab('overview');
+            }}
+          />
+        ) : loading || !data ? (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="h-32 bg-[#E8E5F0]/70 dark:bg-white/5 rounded-2xl animate-pulse" />

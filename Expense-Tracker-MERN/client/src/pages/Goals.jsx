@@ -3,6 +3,7 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import { getGoals, createGoal, updateGoal, deleteGoal, addMoneyToGoal } from '../services/goalService';
 import GoalModal from '../components/GoalModal';
 import AddMoneyModal from '../components/AddMoneyModal';
+import UpgradePrompt from '../components/ui/UpgradePrompt';
 import { Plus, Edit2, Trash2, TrendingUp, CheckCircle } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -19,6 +20,7 @@ export default function Goals() {
     const [selectedGoal, setSelectedGoal] = useState(null);
     const [deleteConfirm, setDeleteConfirm] = useState(null);
     const [feedback, setFeedback] = useState(null);
+    const [upgradePromptData, setUpgradePromptData] = useState(null);
 
     const fetchGoals = async () => {
         setLoading(true);
@@ -49,7 +51,12 @@ export default function Goals() {
             fetchGoals();
         } catch (err) {
             console.error("Error saving goal:", err);
-            setFeedback({ type: 'error', text: err.response?.data?.message || 'Error saving goal' });
+            if (err.response?.status === 403 && err.response?.data?.code === 'UPGRADE_REQUIRED') {
+                setIsGoalModalOpen(false);
+                setUpgradePromptData(err.response.data);
+            } else {
+                setFeedback({ type: 'error', text: err.response?.data?.message || 'Error saving goal' });
+            }
         }
     };
 
@@ -102,6 +109,16 @@ export default function Goals() {
                     <div className={`px-4 py-3 rounded-2xl text-sm font-semibold border ${feedback.type === 'success' ? 'bg-[#F0FDF4] text-[#16A34A] border-[#16A34A]/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25' : 'bg-[#FEF2F2] text-[#DC2626] border-[#DC2626]/20 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/25'}`}>
                         {feedback.text}
                     </div>
+                )}
+
+                {upgradePromptData && (
+                    <UpgradePrompt
+                        title="Savings Goal Limit Reached"
+                        message={upgradePromptData.message}
+                        requiredPlan={upgradePromptData.requiredPlan || 'Pro'}
+                        upgradeUrl={upgradePromptData.upgradeUrl || '/billing'}
+                        onDismiss={() => setUpgradePromptData(null)}
+                    />
                 )}
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

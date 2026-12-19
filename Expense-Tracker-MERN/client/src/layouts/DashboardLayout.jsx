@@ -15,6 +15,7 @@ import {
   deleteNotification,
 } from '../services/notificationService';
 import { formatCurrency } from '../utils/currency';
+import { BRAND } from '../config/brand';
 import AddTransactionModal from '../components/AddTransactionModal';
 
 function formatNotifTimestamp(value) {
@@ -490,6 +491,14 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
                     Account Settings
                   </Link>
                   <Link
+                    to="/billing"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#171326] hover:bg-[#F8F7FF] hover:text-[#6D4AFF] dark:text-slate-200 dark:hover:bg-white/10 transition-colors"
+                  >
+                    <Receipt size={15} />
+                    Billing &amp; Subscription
+                  </Link>
+                  <Link
                     to="/notifications"
                     onClick={() => setUserMenuOpen(false)}
                     className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-[#171326] hover:bg-[#F8F7FF] hover:text-[#6D4AFF] dark:text-slate-200 dark:hover:bg-white/10 transition-colors"
@@ -630,7 +639,7 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
                 <strong className="text-[#171326] dark:text-white">Preferences &amp; Exports:</strong> Manage appearance, currency display, regional formats, notification alerts, and CSV/JSON exports in <Link to="/settings" onClick={() => setHelpOpen(false)} className="font-bold text-[#6D4AFF] dark:text-fintech-accent underline">Account Settings</Link>.
               </p>
               <p>
-                <strong className="text-[#171326] dark:text-white">Support Contact:</strong> Reach the CoinKeeper LK team at <span className="font-semibold text-[#171326] dark:text-white">support@coinkeeper.lk</span>.
+                <strong className="text-[#171326] dark:text-white">Support Contact:</strong> Reach the CoinKeeper LK team at <span className="font-semibold text-[#171326] dark:text-white">{BRAND.supportEmail}</span>.
               </p>
             </div>
             <button

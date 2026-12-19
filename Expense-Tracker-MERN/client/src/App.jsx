@@ -19,6 +19,9 @@ import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import Notifications from './pages/Notifications';
+import Billing from './pages/Billing';
+import AdminBilling from './pages/AdminBilling';
+import PaymentStatus from './pages/payment/PaymentStatus';
 import EditExpense from './pages/EditExpense';
 import PricingPage from './pages/public/PricingPage';
 import FeaturesPage from './pages/public/FeaturesPage';
@@ -63,6 +66,13 @@ function AppRoutes() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/billing" element={<Billing />} />
+          <Route path="/admin" element={<AdminBilling />} />
+          <Route path="/payment/status" element={<PaymentStatus />} />
+          <Route path="/payment/success" element={<PaymentStatus />} />
+          <Route path="/payment/pending" element={<PaymentStatus />} />
+          <Route path="/payment/failed" element={<PaymentStatus />} />
+          <Route path="/payment/cancelled" element={<PaymentStatus />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/faq" element={<FaqPage />} />

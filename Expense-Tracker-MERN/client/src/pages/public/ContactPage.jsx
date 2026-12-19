@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Mail, MapPin, Send, MessageSquare } from 'lucide-react';
 import PublicPageLayout from '../../components/layout/PublicPageLayout';
+import { BRAND } from '../../config/brand';
 import { submitContactMessage } from '../../services/billingService';
 
 export default function ContactPage() {
@@ -49,7 +50,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <p className="font-bold text-[#171326] dark:text-white">Email Support</p>
-                  <p className="text-[#6B667A] dark:text-slate-300">support@coinkeeper.lk</p>
+                  <p className="text-[#6B667A] dark:text-slate-300">{BRAND.supportEmail}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">

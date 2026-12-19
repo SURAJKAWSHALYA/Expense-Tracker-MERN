@@ -13,13 +13,26 @@ const TRANSPORT_CATEGORIES = new Set(['transport', 'transportation', 'fuel', 'bu
 // @access  Private
 const getAnalyticsData = async (req, res) => {
     try {
-        const { timeRange } = req.query; // '7d', '30d', '3m', '6m', '1y', 'all'
+        const { timeRange = '30d', month, year, category, type, startDate: customStart, endDate: customEnd } = req.query;
         const isDemoUser = Boolean(req.user?.isDemo || req.user?.accountType === 'demo');
 
         let startDate = new Date(0);
-        const endDate = new Date();
+        let endDate = new Date();
 
-        if (timeRange === '7d') startDate = moment().subtract(7, 'days').startOf('day').toDate();
+        if (customStart || customEnd) {
+            startDate = customStart ? moment(customStart).startOf('day').toDate() : new Date(0);
+            endDate = customEnd ? moment(customEnd).endOf('day').toDate() : new Date();
+        } else if (year && year !== 'all') {
+            const yr = parseInt(year, 10);
+            if (month && month !== 'all') {
+                const mo = parseInt(month, 10) - 1;
+                startDate = moment({ year: yr, month: mo, day: 1 }).startOf('month').toDate();
+                endDate = moment(startDate).endOf('month').toDate();
+            } else {
+                startDate = moment({ year: yr, month: 0, day: 1 }).startOf('year').toDate();
+                endDate = moment(startDate).endOf('year').toDate();
+            }
+        } else if (timeRange === '7d') startDate = moment().subtract(7, 'days').startOf('day').toDate();
         else if (timeRange === '30d') startDate = moment().subtract(30, 'days').startOf('day').toDate();
         else if (timeRange === '3m') startDate = moment().subtract(3, 'months').startOf('day').toDate();
         else if (timeRange === '6m') startDate = moment().subtract(6, 'months').startOf('day').toDate();
@@ -31,6 +44,13 @@ const getAnalyticsData = async (req, res) => {
             user: req.user._id,
             date: { $gte: startDate, $lte: endDate }
         };
+
+        if (category && category !== 'all' && mongoose.Types.ObjectId.isValid(category)) {
+            matchStage.category = new mongoose.Types.ObjectId(category);
+        }
+        if (type && (type === 'income' || type === 'expense')) {
+            matchStage.type = type;
+        }
 
         // 1. SUMMARY & OVERVIEW
         const summaryAggr = await Transaction.aggregate([
@@ -113,8 +133,49 @@ const getAnalyticsData = async (req, res) => {
         ]);
         const monthlyData = monthlyAggr.map(m => {
             const monthName = moment(`${m._id.year}-${m._id.month}`, 'YYYY-MM').format('MMM YY');
-            return { month: monthName, income: m.income, expense: m.expense };
+            const net = m.income - m.expense;
+            const rate = m.income > 0 ? Number(((net / m.income) * 100).toFixed(1)) : 0;
+            return { month: monthName, income: m.income, expense: m.expense, netSavings: net, savingsRate: rate };
         });
+
+        // 4B. YEARLY REPORT + INCOME CATEGORY REPORT + AVAILABLE YEARS
+        const [yearlyAggr, incomeCatAggr, yearsAggr] = await Promise.all([
+            Transaction.aggregate([
+                { $match: matchStage },
+                { $group: {
+                    _id: { $year: '$date' },
+                    income: { $sum: { $cond: [{ $eq: ['$type', 'income'] }, '$amount', 0] } },
+                    expense: { $sum: { $cond: [{ $eq: ['$type', 'expense'] }, '$amount', 0] } }
+                }},
+                { $sort: { _id: 1 } }
+            ]),
+            Transaction.aggregate([
+                { $match: { ...matchStage, type: 'income' } },
+                { $group: { _id: '$category', amount: { $sum: '$amount' }, count: { $sum: 1 } } },
+                { $lookup: { from: 'categories', localField: '_id', foreignField: '_id', as: 'catInfo' } },
+                { $unwind: { path: '$catInfo', preserveNullAndEmptyArrays: true } },
+                { $project: {
+                    name: { $ifNull: ['$catInfo.name', 'Other Income'] },
+                    color: { $ifNull: ['$catInfo.color', '#16a34a'] },
+                    amount: 1,
+                    count: 1
+                }},
+                { $sort: { amount: -1 } }
+            ]),
+            Transaction.aggregate([
+                { $match: { user: req.user._id } },
+                { $group: { _id: { $year: '$date' } } },
+                { $sort: { _id: -1 } }
+            ])
+        ]);
+
+        const yearlyData = yearlyAggr.map(y => ({
+            year: String(y._id),
+            income: y.income,
+            expense: y.expense,
+            netSavings: y.income - y.expense
+        }));
+        const availableYears = yearsAggr.map(y => y._id);
 
         // 5. DATA-DRIVEN SMART INSIGHTS & FORECASTS (FROM REAL MONGODB RECORDS)
         const currencyLabel = req.user?.currency || 'LKR';
@@ -192,7 +253,8 @@ const getAnalyticsData = async (req, res) => {
             insights.push(`${prefix}Detected ${recurringAggr[0].count} recurring payments totaling ${currencyLabel} ${recurringAggr[0].total.toLocaleString()} over the last 30 days.`);
         }
 
-        // Budget overruns
+        // Budget overruns & performance report
+        let budgetPerformance = [];
         if (activeBudgets.length > 0) {
             const budgetChecks = await Promise.all(activeBudgets.map(async (b) => {
                 const agg = await Transaction.aggregate([
@@ -200,8 +262,20 @@ const getAnalyticsData = async (req, res) => {
                     { $group: { _id: null, total: { $sum: '$amount' } } }
                 ]);
                 const spent = agg[0]?.total || 0;
-                return { name: b.name, limitAmount: b.limitAmount, spent };
+                const pct = b.limitAmount > 0 ? Math.round((spent / b.limitAmount) * 1000) / 10 : 0;
+                const status = spent > b.limitAmount ? 'Exceeded' : spent === b.limitAmount ? 'Limit Reached' : pct >= (b.alertPercentage || 80) ? 'Warning' : 'Safe';
+                return {
+                    _id: b._id,
+                    name: b.name,
+                    categoryName: b.category?.name || 'Uncategorized',
+                    limitAmount: b.limitAmount,
+                    spent,
+                    remaining: b.limitAmount - spent,
+                    percentageUsed: pct,
+                    status
+                };
             }));
+            budgetPerformance = budgetChecks;
             const exceededCount = budgetChecks.filter(b => b.spent >= b.limitAmount).length;
             const warningCount = budgetChecks.filter(b => b.spent < b.limitAmount && b.spent >= b.limitAmount * 0.8).length;
             if (exceededCount > 0 || warningCount > 0) {
@@ -244,8 +318,12 @@ const getAnalyticsData = async (req, res) => {
                     isDemoAnalysis: isDemoUser
                 },
                 categoryData: categoryAggr,
+                incomeCategoryData: incomeCatAggr,
                 dailyData,
                 monthlyData,
+                yearlyData,
+                budgetPerformance,
+                availableYears,
                 insights
             }
         });

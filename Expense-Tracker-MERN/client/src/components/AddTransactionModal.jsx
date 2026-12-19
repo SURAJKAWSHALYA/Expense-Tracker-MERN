@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Tag, AlignLeft, Calendar, CreditCard } from 'lucide-react';
 import { createTransaction, updateTransaction } from '../services/transactionService';
+import { getCategories } from '../services/categoryService';
 import { useAuth } from '../context/AuthContext';
 import { getCurrencySymbol } from '../utils/currency';
 
@@ -8,6 +9,13 @@ export default function AddTransactionModal({ isOpen, onClose, initialData = nul
   const { user } = useAuth();
   const currencyPrefix = getCurrencySymbol(user?.currency || 'LKR');
   const isWidePrefix = currencyPrefix.length > 2;
+  const [availableCategories, setAvailableCategories] = useState([]);
+
+  useEffect(() => {
+    if (isOpen) {
+      getCategories().then(setAvailableCategories).catch(() => {});
+    }
+  }, [isOpen]);
   const [formData, setFormData] = useState({
     title: '',
     amount: '',
@@ -59,12 +67,33 @@ export default function AddTransactionModal({ isOpen, onClose, initialData = nul
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
+
+    const parsedAmount = Number(formData.amount);
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setError('Please enter a valid amount greater than 0.');
+      return;
+    }
+    if (!formData.title.trim()) {
+      setError('Please enter a transaction title.');
+      return;
+    }
+    if (!formData.category.trim()) {
+      setError('Please select or enter a category.');
+      return;
+    }
+    if (!formData.date || Number.isNaN(new Date(formData.date).getTime())) {
+      setError('Please provide a valid date.');
+      return;
+    }
+
+    setLoading(true);
     try {
       const payload = {
         ...formData,
-        amount: parseFloat(formData.amount)
+        title: formData.title.trim(),
+        category: formData.category.trim(),
+        amount: parsedAmount
       };
 
       if (initialData && initialData._id) {
@@ -159,12 +188,18 @@ export default function AddTransactionModal({ isOpen, onClose, initialData = nul
                 <input
                   type="text"
                   name="category"
+                  list="transaction-category-options"
                   value={formData.category}
                   onChange={handleChange}
                   placeholder="Category"
                   required
                   className="w-full bg-white dark:bg-white/5 border border-[#E8E5F0] dark:border-white/5 rounded-2xl py-3 pl-10 pr-4 text-sm text-[#171326] dark:text-white focus:outline-none focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/20 dark:focus:ring-fintech-accent/30 transition-all placeholder:text-[#9691A3] dark:placeholder:text-fintech-muted"
                 />
+                <datalist id="transaction-category-options">
+                  {availableCategories.map((c) => (
+                    <option key={c._id} value={c.name} />
+                  ))}
+                </datalist>
               </div>
             </div>
 

@@ -116,20 +116,25 @@ export default function Budgets() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {budgets.map(budget => {
                             const isExceeded = budget.status === 'Exceeded';
+                            const isReached = budget.status === 'Limit Reached';
                             const isWarning = budget.status === 'Warning';
                             
-                            let statusColor = 'bg-[#84CC16] dark:bg-fintech-accent'; // Safe
+                            let statusColor = 'bg-[#84CC16] dark:bg-fintech-accent'; // Normal Usage
                             let statusIcon = <CheckCircle size={16} className="text-[#16A34A] dark:text-fintech-accent" />;
-                            let statusText = 'Safe';
+                            let statusText = 'Normal Usage';
                             
                             if (isExceeded) {
                                 statusColor = 'bg-[#DC2626]';
                                 statusIcon = <XCircle size={16} className="text-[#DC2626]" />;
-                                statusText = 'Exceeded';
+                                statusText = 'Budget Exceeded';
+                            } else if (isReached) {
+                                statusColor = 'bg-[#F97316] dark:bg-orange-400';
+                                statusIcon = <AlertTriangle size={16} className="text-[#EA580C] dark:text-orange-400" />;
+                                statusText = 'Limit Reached (100%)';
                             } else if (isWarning) {
                                 statusColor = 'bg-[#FACC15] dark:bg-yellow-500';
                                 statusIcon = <AlertTriangle size={16} className="text-[#D97706] dark:text-yellow-500" />;
-                                statusText = 'Warning';
+                                statusText = 'Approaching Limit';
                             }
 
                             const IconComponent = budget.category?.icon ? (Icons[budget.category.icon] || Icons.ShoppingBag) : Icons.Folder;
@@ -173,8 +178,8 @@ export default function Budgets() {
 
                                         <div>
                                             <div className="flex justify-between text-xs font-bold mb-2">
-                                                <span className="text-[#171326] dark:text-slate-300">{budget.percentageUsed.toFixed(0)}% Used</span>
-                                                <span className={isExceeded ? 'text-[#DC2626] dark:text-red-400' : 'text-[#16A34A] dark:text-fintech-accent'}>
+                                                <span className="text-[#171326] dark:text-slate-300">{(budget.actualPercentage ?? budget.percentageUsed).toFixed(0)}% Used</span>
+                                                <span className={isExceeded ? 'text-[#DC2626] dark:text-red-400' : isReached ? 'text-[#EA580C] dark:text-orange-400' : 'text-[#16A34A] dark:text-fintech-accent'}>
                                                     {isExceeded ? `Over by ${formatCurrency(Math.abs(budget.remaining), currency)}` : `${formatCurrency(budget.remaining, currency)} left`}
                                                 </span>
                                             </div>

@@ -18,6 +18,7 @@ export default function Goals() {
     const [editGoal, setEditGoal] = useState(null);
     const [selectedGoal, setSelectedGoal] = useState(null);
     const [deleteConfirm, setDeleteConfirm] = useState(null);
+    const [feedback, setFeedback] = useState(null);
 
     const fetchGoals = async () => {
         setLoading(true);
@@ -39,14 +40,16 @@ export default function Goals() {
         try {
             if (editGoal) {
                 await updateGoal(editGoal._id, data);
+                setFeedback({ type: 'success', text: 'Savings goal updated successfully.' });
             } else {
                 await createGoal(data);
+                setFeedback({ type: 'success', text: 'Savings goal created successfully.' });
             }
             setIsGoalModalOpen(false);
             fetchGoals();
         } catch (err) {
             console.error("Error saving goal:", err);
-            alert(err.response?.data?.message || 'Error saving goal');
+            setFeedback({ type: 'error', text: err.response?.data?.message || 'Error saving goal' });
         }
     };
 
@@ -54,10 +57,11 @@ export default function Goals() {
         try {
             await addMoneyToGoal(id, amount);
             setIsAddMoneyOpen(false);
+            setFeedback({ type: 'success', text: `Added ${formatCurrency(amount, currency)} to your savings goal.` });
             fetchGoals();
         } catch (err) {
             console.error("Error adding money:", err);
-            alert(err.response?.data?.message || 'Error adding money');
+            setFeedback({ type: 'error', text: err.response?.data?.message || 'Error adding money' });
         }
     };
 
@@ -66,11 +70,17 @@ export default function Goals() {
         try {
             await deleteGoal(deleteConfirm._id);
             setDeleteConfirm(null);
+            setFeedback({ type: 'success', text: 'Savings goal deleted.' });
             fetchGoals();
         } catch (err) {
             console.error("Error deleting goal:", err);
+            setFeedback({ type: 'error', text: err.response?.data?.message || 'Error deleting goal' });
         }
     };
+
+    const totalSaved = goals.reduce((s, g) => s + (Number(g.currentAmount) || 0), 0);
+    const totalTarget = goals.reduce((s, g) => s + (Number(g.targetAmount) || 0), 0);
+    const completedCount = goals.filter((g) => g.targetAmount > 0 && g.currentAmount >= g.targetAmount).length;
 
     return (
         <DashboardLayout>
@@ -86,6 +96,31 @@ export default function Goals() {
                     >
                         <Plus size={18} /> Create Goal
                     </button>
+                </div>
+
+                {feedback && (
+                    <div className={`px-4 py-3 rounded-2xl text-sm font-semibold border ${feedback.type === 'success' ? 'bg-[#F0FDF4] text-[#16A34A] border-[#16A34A]/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25' : 'bg-[#FEF2F2] text-[#DC2626] border-[#DC2626]/20 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/25'}`}>
+                        {feedback.text}
+                    </div>
+                )}
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="glass-card p-4 rounded-2xl">
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Total Goals</p>
+                        <p className="text-2xl font-black text-[#171326] dark:text-white">{goals.length}</p>
+                    </div>
+                    <div className="glass-card p-4 rounded-2xl">
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Total Saved</p>
+                        <p className="text-2xl font-black text-[#16A34A] dark:text-fintech-accent">{formatCurrency(totalSaved, currency)}</p>
+                    </div>
+                    <div className="glass-card p-4 rounded-2xl">
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Target Total</p>
+                        <p className="text-2xl font-black text-[#171326] dark:text-white">{formatCurrency(totalTarget, currency)}</p>
+                    </div>
+                    <div className="glass-card p-4 rounded-2xl">
+                        <p className="text-xs text-[#6B667A] dark:text-fintech-muted font-bold uppercase tracking-wider mb-1">Completed</p>
+                        <p className="text-2xl font-black text-[#6D4AFF] dark:text-fintech-accent">{completedCount}</p>
+                    </div>
                 </div>
 
                 {loading ? (

@@ -10,28 +10,44 @@ const createTransaction = async (req, res) => {
     try {
         const { title, amount, category, type, date, description, paymentMethod, isRecurring, status } = req.body;
 
-        if (!title || !amount || !category || !type) {
-            return res.status(400).json({ message: 'Please provide title, amount, category, and type' });
+        const trimmedTitle = String(title || '').trim();
+        const numericAmount = Number(amount);
+        if (!trimmedTitle || !category || !['income', 'expense'].includes(type)) {
+            return res.status(400).json({ message: 'Please provide valid title, category, and transaction type.' });
+        }
+        if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+            return res.status(400).json({ message: 'Amount must be a valid number greater than 0.' });
+        }
+
+        const parsedDate = date ? new Date(date) : new Date();
+        if (Number.isNaN(parsedDate.getTime())) {
+            return res.status(400).json({ message: 'Please provide a valid date.' });
         }
 
         // Handle category (if it's a string name vs an ObjectId)
         let categoryId = category;
         if (typeof category === 'string' && !category.match(/^[0-9a-fA-F]{24}$/)) {
             // It's a name, find or create category
-            let catDoc = await Category.findOne({ name: category, user: req.user.id });
+            const catName = category.trim();
+            let catDoc = await Category.findOne({ name: catName, user: req.user.id });
             if (!catDoc) {
-                catDoc = await Category.create({ name: category, user: req.user.id, icon: 'LayoutDashboard' });
+                catDoc = await Category.create({ name: catName, user: req.user.id, icon: 'LayoutDashboard' });
             }
             categoryId = catDoc._id;
+        } else {
+            const existingCat = await Category.findOne({ _id: categoryId, user: req.user.id });
+            if (!existingCat) {
+                return res.status(400).json({ message: 'Selected category does not exist.' });
+            }
         }
 
         const transaction = new Transaction({
             user: req.user.id,
-            title,
-            amount,
+            title: trimmedTitle,
+            amount: numericAmount,
             category: categoryId,
             type,
-            date: date || Date.now(),
+            date: parsedDate,
             description,
             paymentMethod,
             isRecurring,
@@ -190,14 +206,43 @@ const updateTransaction = async (req, res) => {
         }
 
         let updateData = { ...req.body };
-        
+
+        if (updateData.title !== undefined) {
+            const trimmedTitle = String(updateData.title).trim();
+            if (!trimmedTitle) {
+                return res.status(400).json({ message: 'Title cannot be empty.' });
+            }
+            updateData.title = trimmedTitle;
+        }
+
+        if (updateData.amount !== undefined) {
+            const numericAmount = Number(updateData.amount);
+            if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+                return res.status(400).json({ message: 'Amount must be a valid number greater than 0.' });
+            }
+            updateData.amount = numericAmount;
+        }
+
+        if (updateData.date !== undefined) {
+            const parsedDate = new Date(updateData.date);
+            if (Number.isNaN(parsedDate.getTime())) {
+                return res.status(400).json({ message: 'Please provide a valid date.' });
+            }
+            updateData.date = parsedDate;
+        }
+
         // Handle category if name is passed
         if (updateData.category && typeof updateData.category === 'string' && !updateData.category.match(/^[0-9a-fA-F]{24}$/)) {
-            let catDoc = await Category.findOne({ name: updateData.category, user: req.user.id });
+            let catDoc = await Category.findOne({ name: updateData.category.trim(), user: req.user.id });
             if (!catDoc) {
-                catDoc = await Category.create({ name: updateData.category, user: req.user.id });
+                catDoc = await Category.create({ name: updateData.category.trim(), user: req.user.id });
             }
             updateData.category = catDoc._id;
+        } else if (updateData.category) {
+            const existingCat = await Category.findOne({ _id: updateData.category, user: req.user.id });
+            if (!existingCat) {
+                return res.status(400).json({ message: 'Selected category does not exist.' });
+            }
         }
 
         transaction = await Transaction.findByIdAndUpdate(

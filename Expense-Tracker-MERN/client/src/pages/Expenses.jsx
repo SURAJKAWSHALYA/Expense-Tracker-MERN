@@ -4,6 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
 import { getTransactions, deleteTransaction } from '../services/transactionService';
+import { getCategories } from '../services/categoryService';
 import TransactionList from '../components/TransactionList';
 import AddTransactionModal from '../components/AddTransactionModal';
 import { Download, Filter, Plus, ArrowDown, Calendar, Search, PieChart as PieChartIcon } from 'lucide-react';
@@ -37,6 +38,12 @@ export default function Expenses() {
   });
 
   const [showFilters, setShowFilters] = useState(false);
+  const [categoryList, setCategoryList] = useState([]);
+  const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    getCategories().then(setCategoryList).catch(() => {});
+  }, []);
 
   const fetchData = async () => {
     setLoading(true);
@@ -108,9 +115,11 @@ export default function Expenses() {
     try {
       await deleteTransaction(deleteConfirm);
       setDeleteConfirm(null);
+      setFeedback({ type: 'success', text: 'Expense deleted successfully.' });
       fetchData();
     } catch (err) {
       console.error("Error deleting", err);
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'Failed to delete expense.' });
     }
   };
 
@@ -139,6 +148,12 @@ export default function Expenses() {
             <Plus size={18} /> Add Expense
           </button>
         </div>
+
+        {feedback && (
+          <div className={`px-4 py-3 rounded-2xl text-sm font-semibold border ${feedback.type === 'success' ? 'bg-[#F0FDF4] text-[#16A34A] border-[#16A34A]/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25' : 'bg-[#FEF2F2] text-[#DC2626] border-[#DC2626]/20 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/25'}`}>
+            {feedback.text}
+          </div>
+        )}
 
         {/* Top Widgets */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -207,13 +222,38 @@ export default function Expenses() {
           </div>
 
           {showFilters && (
-            <div className="flex gap-4 mb-6 pt-4 border-t border-[#E8E5F0] dark:border-white/5">
-              <div className="w-48">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 pt-4 border-t border-[#E8E5F0] dark:border-white/5">
+              <div>
+                <label className="block text-[10px] font-bold text-[#6B667A] dark:text-fintech-muted uppercase mb-1">Category</label>
+                <select name="category" value={filters.category} onChange={handleFilterChange} className="w-full bg-white border border-[#E8E5F0] text-[#171326] focus:border-[#6D4AFF] dark:bg-white/5 dark:border-white/10 rounded-lg px-2 py-1.5 text-sm dark:text-white focus:outline-none appearance-none">
+                  <option value="All" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">All Categories</option>
+                  {categoryList.map((c) => (
+                    <option key={c._id} value={c._id} className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
                 <label className="block text-[10px] font-bold text-[#6B667A] dark:text-fintech-muted uppercase mb-1">Date Range</label>
                 <select name="dateRange" value={filters.dateRange} onChange={handleFilterChange} className="w-full bg-white border border-[#E8E5F0] text-[#171326] focus:border-[#6D4AFF] dark:bg-white/5 dark:border-white/10 rounded-lg px-2 py-1.5 text-sm dark:text-white focus:outline-none appearance-none">
                   <option value="All" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">All Time</option>
+                  <option value="Today" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Today</option>
+                  <option value="This Week" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">This Week</option>
                   <option value="This Month" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">This Month</option>
                   <option value="This Year" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">This Year</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-[#6B667A] dark:text-fintech-muted uppercase mb-1">Sort By</label>
+                <select name="sortBy" value={filters.sortBy} onChange={handleFilterChange} className="w-full bg-white border border-[#E8E5F0] text-[#171326] focus:border-[#6D4AFF] dark:bg-white/5 dark:border-white/10 rounded-lg px-2 py-1.5 text-sm dark:text-white focus:outline-none appearance-none">
+                  <option value="date" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Date</option>
+                  <option value="amount" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Amount</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-[#6B667A] dark:text-fintech-muted uppercase mb-1">Order</label>
+                <select name="sortOrder" value={filters.sortOrder} onChange={handleFilterChange} className="w-full bg-white border border-[#E8E5F0] text-[#171326] focus:border-[#6D4AFF] dark:bg-white/5 dark:border-white/10 rounded-lg px-2 py-1.5 text-sm dark:text-white focus:outline-none appearance-none">
+                  <option value="desc" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Descending</option>
+                  <option value="asc" className="bg-white text-[#171326] dark:bg-[#160d24] dark:text-white">Ascending</option>
                 </select>
               </div>
             </div>
@@ -240,7 +280,13 @@ export default function Expenses() {
 
       <AddTransactionModal 
         isOpen={isModalOpen} 
-        onClose={(refresh) => { setIsModalOpen(false); if(refresh) fetchData(); }} 
+        onClose={(refresh) => {
+          setIsModalOpen(false);
+          if (refresh) {
+            setFeedback({ type: 'success', text: editTx?._id ? 'Expense updated successfully.' : 'Expense added successfully.' });
+            fetchData();
+          }
+        }} 
         initialData={editTx}
       />
 

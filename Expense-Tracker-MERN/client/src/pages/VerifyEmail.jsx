@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { KeyRound, Mail } from 'lucide-react';
 import AuthLayout from '../layouts/AuthLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
@@ -41,12 +42,19 @@ export default function VerifyEmail() {
       const intentCycle = res?.planIntent?.billingCycle || location.state?.billingCycle || 'monthly';
       const intentMode = res?.planIntent?.paymentMode || location.state?.paymentMode || 'one_time';
 
-      const targetPath =
-        intentPlan && intentPlan !== 'free'
-          ? `/billing?checkout=${encodeURIComponent(intentPlan)}&cycle=${encodeURIComponent(intentCycle)}&mode=${encodeURIComponent(intentMode)}`
-          : '/dashboard';
-
-      setTimeout(() => navigate(targetPath, { replace: true }), 1500);
+      setTimeout(() => {
+        navigate('/welcome', {
+          replace: true,
+          state: {
+            planIntent: {
+              planId: intentPlan,
+              billingCycle: intentCycle,
+              paymentMode: intentMode,
+            },
+            userName: res?.user?.fullName || res?.user?.name || '',
+          },
+        });
+      }, 1200);
     } catch (err) {
       setError(err.response?.data?.message || 'Verification failed');
     } finally {
@@ -91,8 +99,9 @@ export default function VerifyEmail() {
   };
 
   return (
-    <AuthLayout 
-      title="Verify your email" 
+    <AuthLayout
+      variant="verify"
+      title="Verify your email"
       subtitle={email ? `We've sent a 6-digit verification code to ${email}` : 'Enter your registered email and 6-digit verification code.'}
     >
       <motion.div 
@@ -119,6 +128,7 @@ export default function VerifyEmail() {
               label="Registered Email Address"
               name="email"
               type="email"
+              icon={Mail}
               placeholder="you@example.com"
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
@@ -133,6 +143,7 @@ export default function VerifyEmail() {
               label="Verification Code"
               name="code"
               type="text"
+              icon={KeyRound}
               placeholder="123456"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}

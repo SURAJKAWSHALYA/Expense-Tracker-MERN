@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound, Lock } from 'lucide-react';
 import AuthLayout from '../layouts/AuthLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
@@ -66,6 +66,7 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout
+      variant="recovery"
       title="Set a new password"
       subtitle="Choose a strong password for your CoinKeeper LK account."
     >
@@ -124,6 +125,7 @@ export default function ResetPassword() {
                 label="New Password"
                 name="password"
                 type="password"
+                icon={Lock}
                 placeholder="At least 6 characters"
                 value={password}
                 onChange={(e) => {
@@ -139,6 +141,7 @@ export default function ResetPassword() {
                 label="Confirm New Password"
                 name="confirmPassword"
                 type="password"
+                icon={Lock}
                 placeholder="Re-enter your new password"
                 value={confirmPassword}
                 onChange={(e) => {

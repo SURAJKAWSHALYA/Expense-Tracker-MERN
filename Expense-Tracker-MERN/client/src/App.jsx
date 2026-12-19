@@ -6,6 +6,7 @@ import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import Welcome from './pages/Welcome';
 import Dashboard from './pages/Dashboard';
 import Register from './pages/Register';
 import VerifyEmail from './pages/VerifyEmail';
@@ -55,6 +56,7 @@ function AppRoutes() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/register" element={<Register />} />
           <Route path="/verify" element={<VerifyEmail />} />
+          <Route path="/welcome" element={<Welcome />} />
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/income" element={<Income />} />
           <Route path="/transactions" element={<Transactions />} />

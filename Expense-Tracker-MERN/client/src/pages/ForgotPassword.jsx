@@ -46,6 +46,7 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
+      variant="recovery"
       title="Forgot your password?"
       subtitle="Enter your registered email address and we will send you a secure single-use reset link."
     >
@@ -56,7 +57,11 @@ export default function ForgotPassword() {
         className="flex flex-col gap-5"
       >
         {successMessage && (
-          <div className="flex items-start gap-3 rounded-xl border border-lime-500/30 bg-lime-50 dark:bg-lime-500/10 p-4 text-sm text-[#16A34A] dark:text-lime-300">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex items-start gap-3 rounded-2xl border border-lime-500/35 bg-lime-50 dark:bg-lime-500/10 p-4 text-sm text-[#16A34A] dark:text-lime-300 shadow-sm"
+          >
             <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p className="font-semibold">{successMessage}</p>
@@ -64,7 +69,7 @@ export default function ForgotPassword() {
                 Please check your inbox and spam folder. Reset links remain valid for 15 minutes and can be used once.
               </p>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {error && (
@@ -79,6 +84,7 @@ export default function ForgotPassword() {
             label="Registered Email Address"
             name="email"
             type="email"
+            icon={Mail}
             placeholder="you@example.com"
             value={email}
             onChange={(e) => {
@@ -91,7 +97,7 @@ export default function ForgotPassword() {
           <Button
             type="submit"
             variant="primary"
-            className="w-full py-2.5"
+            className="w-full py-3"
             loading={loading}
           >
             <Mail className="h-4 w-4" />

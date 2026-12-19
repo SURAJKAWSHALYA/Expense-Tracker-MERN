@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Clock, ShieldAlert, Sparkles } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, Clock, Lock, Mail, ShieldAlert, Sparkles } from 'lucide-react';
 import AuthLayout from '../layouts/AuthLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
@@ -239,8 +239,9 @@ export default function Login() {
 
   return (
     <AuthLayout
+      variant="login"
       title="Welcome back"
-      subtitle="Enter your details to access your CoinKeeper LK workspace."
+      subtitle="Sign in to access your real-time CoinKeeper LK dashboard."
     >
       <motion.div
         variants={containerVariants}
@@ -356,6 +357,7 @@ export default function Login() {
               label="Email address"
               name="email"
               type="email"
+              icon={Mail}
               placeholder="you@example.com"
               value={formData.email}
               onChange={handleChange}
@@ -369,6 +371,7 @@ export default function Login() {
               label="Password"
               name="password"
               type="password"
+              icon={Lock}
               placeholder="••••••••"
               value={formData.password}
               onChange={handleChange}
@@ -400,11 +403,12 @@ export default function Login() {
             <Button
               type="submit"
               variant="primary"
-              className="mt-1 w-full py-2.5"
+              className="mt-1 w-full py-3"
               loading={loading}
               disabled={demoLoading}
             >
               Sign in to your account
+              <ArrowRight size={16} />
             </Button>
           </motion.div>
         </form>

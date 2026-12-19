@@ -418,8 +418,10 @@ const googleLogin = async (req, res) => {
     }
 
     let user = await User.findOne({ email: normalizedEmail });
+    let isNewUser = false;
 
     if (!user) {
+      isNewUser = true;
       const requestedPlan = getPlanById(selectedPlanId) || getPlanById('free');
       const safeBillingCycle = ['monthly', 'yearly'].includes(selectedBillingCycle) ? selectedBillingCycle : 'monthly';
       const safePaymentMode = ['one_time', 'recurring'].includes(selectedPaymentMode) ? selectedPaymentMode : 'one_time';
@@ -483,6 +485,7 @@ const googleLogin = async (req, res) => {
 
     res.status(200).json({
       token,
+      isNewUser,
       user: formatUserResponse(user)
     });
   } catch (error) {
@@ -539,6 +542,7 @@ const appleLogin = async (req, res) => {
 
     res.status(200).json({
       token,
+      isNewUser,
       user: formatUserResponse(user)
     });
   } catch (error) {

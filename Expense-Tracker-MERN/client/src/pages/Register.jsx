@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check, CreditCard, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, CreditCard, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import AuthLayout from '../layouts/AuthLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
@@ -168,7 +168,19 @@ export default function Register() {
           selectedPaymentMode: paymentMode,
         });
         const intentPlan = data?.user?.planIntent?.planId || selectedPlanId;
-        if (intentPlan && intentPlan !== 'free') {
+        if (data?.isNewUser) {
+          navigate('/welcome', {
+            replace: true,
+            state: {
+              planIntent: {
+                planId: intentPlan || 'free',
+                billingCycle,
+                paymentMode,
+              },
+              userName: data?.user?.fullName || data?.user?.name || '',
+            },
+          });
+        } else if (intentPlan && intentPlan !== 'free') {
           navigate(`/billing?checkout=${intentPlan}&cycle=${billingCycle}&mode=${paymentMode}`);
         } else {
           navigate('/dashboard');
@@ -256,8 +268,9 @@ export default function Register() {
 
   return (
     <AuthLayout
+      variant="register"
       title="Create your account"
-      subtitle="Choose your plan, accept our terms, and start managing finances in LKR."
+      subtitle="Pick a plan, accept legal terms, and launch your CoinKeeper LK workspace."
     >
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -378,6 +391,7 @@ export default function Register() {
               label="Full Name"
               name="name"
               type="text"
+              icon={User}
               placeholder="Kasun Perera"
               value={formData.name}
               onChange={handleChange}
@@ -388,6 +402,7 @@ export default function Register() {
               label="Email address"
               name="email"
               type="email"
+              icon={Mail}
               placeholder="you@example.com"
               value={formData.email}
               onChange={handleChange}
@@ -402,6 +417,7 @@ export default function Register() {
                 label="Password"
                 name="password"
                 type="password"
+                icon={Lock}
                 placeholder="Min 8 chars + number"
                 value={formData.password}
                 onChange={handleChange}
@@ -423,6 +439,7 @@ export default function Register() {
               label="Confirm Password"
               name="confirmPassword"
               type="password"
+              icon={Lock}
               placeholder="Re-enter password"
               value={formData.confirmPassword}
               onChange={handleChange}
@@ -492,10 +509,11 @@ export default function Register() {
             </div>
           </div>
 
-          <Button type="submit" variant="primary" className="w-full py-2.5" loading={loading}>
+          <Button type="submit" variant="primary" className="w-full py-3" loading={loading}>
             {selectedPlanId === 'free'
               ? 'Create Free Account'
               : `Create Account & Continue to ${selectedPlanObj?.name || selectedPlanId.toUpperCase()}`}
+            <ArrowRight size={16} />
           </Button>
         </form>
 

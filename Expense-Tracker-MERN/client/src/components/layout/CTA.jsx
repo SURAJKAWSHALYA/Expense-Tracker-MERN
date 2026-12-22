@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import Button from '../ui/Button';
+import MagneticButton from '../landing/MagneticButton';
 
 export default function CTA() {
   return (
@@ -11,17 +11,17 @@ export default function CTA() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.65, ease: 'easeOut' }}
-      className="mx-auto w-full max-w-7xl px-6 pb-24 md:px-8"
+      className="mx-auto w-full max-w-7xl px-5 pb-24 sm:px-8"
     >
-      <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#6D4AFF] to-[#8B5CF6] dark:from-fuchsia-900/40 dark:via-slate-900/40 dark:to-cyan-900/40 p-10 shadow-[0_24px_60px_rgba(109,74,255,0.25)] dark:shadow-2xl backdrop-blur-md border border-[#6D4AFF]/20 dark:border-white/10 sm:p-14 transition-colors duration-300">
+      <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#6D4AFF] to-[#8B5CF6] dark:from-[#2e1065]/90 dark:via-[#160d24]/95 dark:to-[#1e1b4b]/90 p-10 shadow-[0_24px_60px_rgba(109,74,255,0.25)] dark:shadow-2xl backdrop-blur-xl border border-[#6D4AFF]/20 dark:border-white/10 sm:p-14 transition-colors duration-300">
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-white/15 dark:bg-fuchsia-500/20 blur-3xl mix-blend-screen" />
-          <div className="absolute left-0 bottom-0 h-64 w-64 rounded-full bg-[#FACC15]/20 dark:bg-cyan-500/20 blur-3xl mix-blend-screen" />
+          <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-white/15 dark:bg-fintech-primary/20 blur-3xl mix-blend-screen" />
+          <div className="absolute left-0 bottom-0 h-64 w-64 rounded-full bg-[#FACC15]/20 dark:bg-fintech-accent/15 blur-3xl mix-blend-screen" />
         </div>
 
         <div className="relative grid gap-10 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
           <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 dark:border-yellow-400/20 bg-white/15 dark:bg-yellow-400/10 px-4 py-2 text-sm font-medium text-[#FACC15] dark:text-yellow-400 backdrop-blur-sm transition-colors">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 dark:border-yellow-400/25 bg-white/15 dark:bg-yellow-400/10 px-4 py-2 text-sm font-medium text-[#FACC15] dark:text-yellow-400 backdrop-blur-sm transition-colors">
               <Sparkles size={13} />
               Start With Real Financial Clarity
             </div>
@@ -33,12 +33,20 @@ export default function CTA() {
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <Link to="/register">
-                <Button id="cta-get-started" type="button" className="gap-2 bg-[#FACC15] text-[#171326] hover:bg-yellow-300 dark:bg-yellow-400 dark:text-slate-950 dark:hover:bg-yellow-300 rounded-full px-8 py-3.5 text-base font-bold shadow-lg shadow-[#FACC15]/25 dark:shadow-yellow-400/20 transition-colors">
+                <MagneticButton
+                  id="cta-get-started"
+                  type="button"
+                  variant="yellow"
+                  className="px-8 py-3.5 text-base font-bold"
+                >
                   Get Started Free
                   <ArrowRight size={16} />
-                </Button>
+                </MagneticButton>
               </Link>
-              <Link to="/login" className="text-sm font-medium text-[#F0EBFF] dark:text-slate-300 underline-offset-4 hover:text-white hover:underline transition-colors">
+              <Link
+                to="/login"
+                className="text-sm font-medium text-[#F0EBFF] dark:text-slate-300 underline-offset-4 hover:text-white hover:underline transition-colors"
+              >
                 Already have an account? Sign in
               </Link>
             </div>
@@ -50,10 +58,13 @@ export default function CTA() {
               { label: 'Reports & Export', value: '7 Analytics Views', sub: '5 chart types + CSV & print' },
               { label: 'Budget Alerts', value: '80% / 100% / Over', sub: 'Persistent MongoDB notifications' },
             ].map((item) => (
-              <div key={item.label} className="rounded-[20px] bg-white/10 dark:bg-white/5 p-4 ring-1 ring-white/15 dark:ring-white/10">
+              <div
+                key={item.label}
+                className="rounded-[20px] bg-white/10 dark:bg-white/5 p-4 ring-1 ring-white/15 dark:ring-white/10"
+              >
                 <p className="text-[11px] uppercase tracking-[0.22em] text-[#F0EBFF] dark:text-slate-400">{item.label}</p>
                 <p className="mt-1.5 text-xl font-bold text-white">{item.value}</p>
-                <p className="mt-0.5 text-xs text-[#84CC16] dark:text-yellow-300 font-semibold">{item.sub}</p>
+                <p className="mt-0.5 text-xs text-[#b2ff05] dark:text-yellow-300 font-semibold">{item.sub}</p>
               </div>
             ))}
           </div>

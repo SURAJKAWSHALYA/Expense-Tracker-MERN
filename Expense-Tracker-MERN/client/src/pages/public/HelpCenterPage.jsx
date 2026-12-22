@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { BookOpen, Bell, CreditCard, Download, Shield, Target } from 'lucide-react';
 import PublicPageLayout from '../../components/layout/PublicPageLayout';
+import TiltGlassCard from '../../components/landing/TiltGlassCard';
 
 const topics = [
   {
@@ -38,40 +40,56 @@ const topics = [
 export default function HelpCenterPage() {
   return (
     <PublicPageLayout>
-      <div className="mx-auto max-w-6xl px-6 space-y-10">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 space-y-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center max-w-3xl mx-auto space-y-3"
+        >
           <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400">
             Help Center
           </p>
-          <h1 className="text-4xl font-black tracking-tight sm:text-5xl">How to use CoinKeeper LK</h1>
+          <h1 className="text-4xl font-black tracking-tight text-[#171326] dark:text-white sm:text-5xl">
+            How to use CoinKeeper LK
+          </h1>
           <p className="text-sm sm:text-base text-[#6B667A] dark:text-slate-300">
             Practical documentation for every feature available inside CoinKeeper LK.
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {topics.map((t) => {
+          {topics.map((t, idx) => {
             const Icon = t.icon;
             return (
-              <div
+              <motion.div
                 key={t.title}
-                className="rounded-[26px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/45 p-7 space-y-3 shadow-sm"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: (idx % 3) * 0.06 }}
               >
-                <div className="p-3 w-fit rounded-2xl bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-fintech-accent">
-                  <Icon size={20} />
-                </div>
-                <h2 className="text-lg font-bold text-[#171326] dark:text-white">{t.title}</h2>
-                <p className="text-sm leading-6 text-[#6B667A] dark:text-slate-300">{t.desc}</p>
-              </div>
+                <TiltGlassCard className="h-full" glowColor="rgba(139, 92, 246, 0.15)">
+                  <div className="p-7 space-y-3 h-full">
+                    <div className="p-3 w-fit rounded-2xl bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-fintech-accent">
+                      <Icon size={20} />
+                    </div>
+                    <h2 className="text-lg font-bold text-[#171326] dark:text-white">{t.title}</h2>
+                    <p className="text-sm leading-6 text-[#6B667A] dark:text-slate-300">{t.desc}</p>
+                  </div>
+                </TiltGlassCard>
+              </motion.div>
             );
           })}
         </div>
 
-        <div className="rounded-2xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/45 p-6 text-center space-y-3">
-          <p className="text-sm text-[#6B667A] dark:text-slate-300">
-            Check our <Link to="/faq" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">FAQ</Link> or contact us at <Link to="/contact" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">Contact Support</Link> for further help.
-          </p>
-        </div>
+        <TiltGlassCard glowColor="rgba(250, 204, 21, 0.12)">
+          <div className="p-6 text-center space-y-3">
+            <p className="text-sm text-[#6B667A] dark:text-slate-300">
+              Check our <Link to="/faq" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">FAQ</Link> or contact us at <Link to="/contact" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">Contact Support</Link> for further help.
+            </p>
+          </div>
+        </TiltGlassCard>
       </div>
     </PublicPageLayout>
   );

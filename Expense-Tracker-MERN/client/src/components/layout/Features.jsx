@@ -10,6 +10,7 @@ import {
   Bell,
 } from 'lucide-react';
 import { BRAND } from '../../config/brand';
+import TiltGlassCard from '../landing/TiltGlassCard';
 
 const features = [
   {
@@ -32,7 +33,7 @@ const features = [
     title: 'Budget Planning',
     description: 'Create monthly, yearly, or custom-period category budgets with 80%, 100%, and exceeded alerts.',
     icon: CreditCard,
-    color: 'from-amber-500 to-orange-500',
+    color: 'from-amber-500 to-yellow-400',
     tag: 'Budgets',
     to: '/features#budgets',
   },
@@ -40,7 +41,7 @@ const features = [
     title: 'Savings Goals',
     description: 'Set target amounts and deadlines, add funds anytime without duplicating transactions, and track completion.',
     icon: Target,
-    color: 'from-sky-500 to-cyan-500',
+    color: 'from-[#6D4AFF] to-fuchsia-500',
     tag: 'Goals',
     to: '/features#goals',
   },
@@ -48,7 +49,7 @@ const features = [
     title: 'Financial Analytics',
     description: 'Explore Monthly, Yearly, Category, Savings, and Budget Performance reports with 5 interactive chart types and CSV export.',
     icon: PieChart,
-    color: 'from-rose-500 to-pink-600',
+    color: 'from-[#8B5CF6] to-amber-400',
     tag: 'Reports',
     to: '/features#analytics',
   },
@@ -64,7 +65,7 @@ const features = [
     title: 'Notifications',
     description: 'MongoDB-backed notifications for expenses, income, budget thresholds, savings goals, and account security.',
     icon: Bell,
-    color: 'from-emerald-500 to-teal-500',
+    color: 'from-[#16A34A] to-[#b2ff05]',
     tag: 'Alerts',
     to: '/features#notifications',
   },
@@ -88,7 +89,7 @@ export default function Features() {
       whileInView="visible"
       viewport={{ once: true, amount: 0.1 }}
       variants={containerVariants}
-      className="mx-auto w-full max-w-7xl px-6 pb-24 md:px-8"
+      className="mx-auto w-full max-w-7xl px-5 sm:px-8 pb-24"
     >
       <motion.div variants={cardVariants} className="mb-14 text-center">
         <p className="text-sm uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400 transition-colors">
@@ -107,30 +108,36 @@ export default function Features() {
           const Icon = feature.icon;
           return (
             <motion.div key={feature.title} variants={cardVariants}>
-              <Link
-                to={feature.to}
-                className="group relative flex h-full flex-col gap-5 overflow-hidden rounded-[28px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/40 p-8 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-2xl backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:border-[#6D4AFF]/40"
-              >
-                <span className="absolute right-5 top-5 rounded-full bg-[#F8F7FF] border border-[#E8E5F0] dark:border-transparent dark:bg-white/10 px-3 py-1 text-xs font-semibold text-[#6D4AFF] dark:text-white transition-colors">
-                  {feature.tag}
-                </span>
-
-                <div className={`flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br ${feature.color} text-white shadow-lg`}>
-                  <Icon size={22} />
-                </div>
-
-                <div className="space-y-3">
-                  <h3 className="text-xl font-semibold text-[#171326] dark:text-white transition-colors">{feature.title}</h3>
-                  <p className="text-base leading-7 text-[#6B667A] dark:text-slate-300 transition-colors">{feature.description}</p>
-                </div>
-
-                <div className="mt-auto">
-                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#6D4AFF] dark:text-yellow-400 transition group-hover:gap-2 group-hover:text-[#8B5CF6] dark:group-hover:text-yellow-300">
-                    Explore {feature.title}
-                    <span className="transition-transform group-hover:translate-x-0.5">→</span>
+              <TiltGlassCard className="h-full" glowColor="rgba(139, 92, 246, 0.15)">
+                <Link
+                  to={feature.to}
+                  className="group relative flex h-full flex-col gap-5 p-8"
+                >
+                  <span className="absolute right-5 top-5 rounded-full bg-[#F8F7FF] border border-[#E8E5F0] dark:border-white/10 dark:bg-white/10 px-3 py-1 text-xs font-semibold text-[#6D4AFF] dark:text-yellow-400 transition-colors">
+                    {feature.tag}
                   </span>
-                </div>
-              </Link>
+
+                  <div className={`flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br ${feature.color} text-white shadow-lg`}>
+                    <Icon size={22} />
+                  </div>
+
+                  <div className="space-y-3">
+                    <h3 className="text-xl font-semibold text-[#171326] dark:text-white transition-colors">
+                      {feature.title}
+                    </h3>
+                    <p className="text-base leading-7 text-[#6B667A] dark:text-slate-300 transition-colors">
+                      {feature.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-auto">
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#6D4AFF] dark:text-yellow-400 transition group-hover:gap-2 group-hover:text-[#8B5CF6] dark:group-hover:text-yellow-300">
+                      Explore {feature.title}
+                      <span className="transition-transform group-hover:translate-x-0.5">→</span>
+                    </span>
+                  </div>
+                </Link>
+              </TiltGlassCard>
             </motion.div>
           );
         })}

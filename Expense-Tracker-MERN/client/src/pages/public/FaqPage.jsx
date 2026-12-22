@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import PublicPageLayout from '../../components/layout/PublicPageLayout';
 
@@ -47,26 +48,35 @@ export default function FaqPage() {
 
   return (
     <PublicPageLayout>
-      <div className="mx-auto max-w-4xl px-6 space-y-8">
-        <div className="text-center space-y-3">
+      <div className="mx-auto max-w-4xl px-5 sm:px-6 space-y-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center space-y-3"
+        >
           <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400">
             Frequently Asked Questions
           </p>
-          <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
+          <h1 className="text-4xl font-black tracking-tight text-[#171326] dark:text-white sm:text-5xl">
             Clear answers about CoinKeeper LK
           </h1>
           <p className="text-sm sm:text-base text-[#6B667A] dark:text-slate-300">
             Everything described here reflects implemented functionality and published policies.
           </p>
-        </div>
+        </motion.div>
 
         <div className="space-y-3">
           {faqs.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
-              <div
+              <motion.div
                 key={item.q}
-                className="rounded-2xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/45 overflow-hidden transition-colors"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.25) }}
+                className="rounded-2xl border border-[#E8E5F0] dark:border-white/10 bg-white/95 dark:bg-[#160d24]/85 overflow-hidden shadow-sm backdrop-blur-xl transition-colors hover:border-[#6D4AFF]/35 dark:hover:border-fintech-primary/40"
               >
                 <button
                   type="button"
@@ -76,15 +86,25 @@ export default function FaqPage() {
                   <span>{item.q}</span>
                   <ChevronDown
                     size={18}
-                    className={`shrink-0 text-[#6D4AFF] dark:text-yellow-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    className={`shrink-0 text-[#6D4AFF] dark:text-yellow-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-6 pb-5 text-sm leading-7 text-[#6B667A] dark:text-slate-300 border-t border-[#E8E5F0]/60 dark:border-white/5 pt-3">
-                    {item.a}
-                  </div>
-                )}
-              </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: 'easeOut' }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-6 pb-5 text-sm leading-7 text-[#6B667A] dark:text-slate-300 border-t border-[#E8E5F0]/60 dark:border-white/10 pt-3">
+                        {item.a}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
             );
           })}
         </div>

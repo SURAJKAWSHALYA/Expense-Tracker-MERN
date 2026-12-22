@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { CheckCircle2, PieChart, ShieldCheck, Wallet } from 'lucide-react';
 import { BRAND } from '../../config/brand';
+import TiltGlassCard from '../landing/TiltGlassCard';
 
 const highlights = [
   {
@@ -34,7 +35,7 @@ export default function Testimonials() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.55 }}
-      className="mx-auto w-full max-w-7xl px-6 pb-24 md:px-8"
+      className="mx-auto w-full max-w-7xl px-5 sm:px-8 pb-24"
     >
       <div className="mb-14 text-center">
         <p className="text-sm uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400 transition-colors">
@@ -52,22 +53,21 @@ export default function Testimonials() {
         {highlights.map((item) => {
           const Icon = item.icon;
           return (
-            <div
-              key={item.title}
-              className="flex flex-col gap-5 rounded-[28px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/40 p-8 shadow-[0_8px_28px_rgba(23,19,38,0.045)] dark:shadow-2xl backdrop-blur-md transition-colors duration-300"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0EBFF] text-[#6D4AFF] dark:bg-white/10 dark:text-yellow-400">
-                  <Icon size={22} />
+            <TiltGlassCard key={item.title} glowColor="rgba(139, 92, 246, 0.15)">
+              <div className="flex h-full flex-col gap-5 p-8">
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-yellow-400">
+                    <Icon size={22} />
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-[#ECFCCB] text-[#16A34A] dark:bg-fintech-accent/15 dark:text-fintech-accent">
+                    <CheckCircle2 size={12} />
+                    {item.badge}
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-[#ECFCCB] text-[#16A34A] dark:bg-fintech-accent/15 dark:text-fintech-accent">
-                  <CheckCircle2 size={12} />
-                  {item.badge}
-                </span>
+                <h3 className="text-xl font-semibold text-[#171326] dark:text-white">{item.title}</h3>
+                <p className="text-sm leading-7 text-[#6B667A] dark:text-slate-300">{item.description}</p>
               </div>
-              <h3 className="text-xl font-semibold text-[#171326] dark:text-white">{item.title}</h3>
-              <p className="text-sm leading-7 text-[#6B667A] dark:text-slate-300">{item.description}</p>
-            </div>
+            </TiltGlassCard>
           );
         })}
       </div>

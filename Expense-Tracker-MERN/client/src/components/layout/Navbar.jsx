@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Sun, Moon } from 'lucide-react';
-import Button from '../ui/Button';
 import BrandLogo from '../ui/BrandLogo';
+import MagneticButton from '../landing/MagneticButton';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 
@@ -48,13 +48,13 @@ export default function Navbar() {
   return (
     <>
       <motion.header
-        initial={{ y: -30, opacity: 0 }}
+        initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.65, ease: 'easeOut' }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
         className={`sticky top-4 z-30 mx-auto w-[min(1160px,calc(100%-1.5rem))] rounded-full border px-5 sm:px-6 py-3 backdrop-blur-xl transition-all duration-300 ${
           scrolled
-            ? 'border-[#E8E5F0] bg-white/95 dark:border-white/10 dark:bg-slate-900/85 shadow-[0_8px_32px_rgba(23,19,38,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]'
-            : 'border-transparent bg-white/70 dark:bg-slate-900/50'
+            ? 'border-[#E8E5F0] bg-white/95 dark:border-white/15 dark:bg-[#160d24]/90 shadow-[0_8px_32px_rgba(23,19,38,0.08)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)]'
+            : 'border-[#E8E5F0]/80 bg-white/80 dark:border-white/10 dark:bg-[#160d24]/65'
         }`}
       >
         <div className="flex items-center gap-4 lg:gap-6">
@@ -73,7 +73,9 @@ export default function Navbar() {
                   to={item.to}
                   onClick={(e) => handleNavClick(item, e)}
                   className={`relative whitespace-nowrap transition-colors duration-200 hover:text-[#6D4AFF] dark:hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:bg-[#6D4AFF] dark:after:bg-yellow-400 after:transition-all after:duration-300 ${
-                    isActive ? 'text-[#6D4AFF] dark:text-white font-semibold after:w-full' : 'after:w-0 hover:after:w-full'
+                    isActive
+                      ? 'text-[#6D4AFF] dark:text-white font-semibold after:w-full'
+                      : 'after:w-0 hover:after:w-full'
                   }`}
                 >
                   {item.label}
@@ -87,26 +89,30 @@ export default function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F8F7FF] border border-[#E8E5F0] text-[#6D4AFF] hover:bg-[#F0EBFF] dark:border-transparent dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 transition-colors"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F8F7FF] border border-[#E8E5F0] text-[#6D4AFF] hover:bg-[#F0EBFF] dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 transition-colors"
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
+
             {user ? (
               <Link to="/dashboard">
-                <Button type="button" className="whitespace-nowrap px-5 py-2.5 text-sm font-semibold">
+                <MagneticButton type="button" variant="primary" className="px-5 py-2.5 text-sm">
                   Go to Dashboard
-                </Button>
+                </MagneticButton>
               </Link>
             ) : (
               <>
-                <Link to="/login" className="text-sm font-medium text-[#171326] hover:text-[#6D4AFF] dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">
+                <Link
+                  to="/login"
+                  className="text-sm font-medium text-[#171326] hover:text-[#6D4AFF] dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap px-1"
+                >
                   Login
                 </Link>
                 <Link to="/register">
-                  <Button type="button" className="whitespace-nowrap px-5 py-2.5 text-sm font-semibold">
+                  <MagneticButton type="button" variant="primary" className="px-5 py-2.5 text-sm">
                     Get Started
-                  </Button>
+                  </MagneticButton>
                 </Link>
               </>
             )}
@@ -118,7 +124,7 @@ export default function Navbar() {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F8F7FF] border border-[#E8E5F0] text-[#6D4AFF] dark:border-transparent dark:bg-white/5 dark:text-slate-300 transition-colors"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F8F7FF] border border-[#E8E5F0] text-[#6D4AFF] dark:border-white/10 dark:bg-white/5 dark:text-slate-300 transition-colors"
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
@@ -143,7 +149,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-x-4 top-20 z-20 rounded-[28px] border border-[#E8E5F0] bg-white/95 p-6 shadow-xl shadow-[#171326]/10 dark:border-white/10 dark:bg-slate-900/95 dark:shadow-[0_32px_80px_rgba(0,0,0,0.5)] backdrop-blur-xl lg:hidden"
+            className="fixed inset-x-4 top-20 z-20 rounded-[28px] border border-[#E8E5F0] bg-white/95 p-6 shadow-xl shadow-[#171326]/10 backdrop-blur-xl dark:border-white/10 dark:bg-[#160d24]/95 dark:shadow-[0_32px_80px_rgba(0,0,0,0.65)] lg:hidden"
           >
             <nav className="flex flex-col gap-1">
               {navItems.map((item) => (
@@ -160,19 +166,23 @@ export default function Navbar() {
             <div className="mt-5 flex flex-col gap-3 border-t border-[#E8E5F0] dark:border-white/10 pt-5">
               {user ? (
                 <Link to="/dashboard" onClick={() => setMobileOpen(false)}>
-                  <Button type="button" className="w-full">
+                  <MagneticButton type="button" variant="primary" className="w-full">
                     Go to Dashboard
-                  </Button>
+                  </MagneticButton>
                 </Link>
               ) : (
                 <>
-                  <Link to="/login" onClick={() => setMobileOpen(false)} className="text-center text-sm font-medium text-[#171326] hover:text-[#6D4AFF] dark:text-slate-300 dark:hover:text-white transition-colors">
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="text-center text-sm font-medium text-[#171326] hover:text-[#6D4AFF] dark:text-slate-300 dark:hover:text-white py-1 transition-colors"
+                  >
                     Login
                   </Link>
                   <Link to="/register" onClick={() => setMobileOpen(false)}>
-                    <Button type="button" className="w-full">
+                    <MagneticButton type="button" variant="primary" className="w-full">
                       Get Started
-                    </Button>
+                    </MagneticButton>
                   </Link>
                 </>
               )}

@@ -1,16 +1,24 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import PublicPageLayout from '../../components/layout/PublicPageLayout';
 import { BRAND } from '../../config/brand';
 
 export default function TermsPage() {
   return (
     <PublicPageLayout>
-      <article className="mx-auto max-w-4xl px-6 space-y-8">
+      <motion.article
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="mx-auto max-w-4xl px-5 sm:px-6 space-y-8"
+      >
         <header className="space-y-3">
           <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#6D4AFF] dark:text-yellow-400">
             Legal Documentation
           </p>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Terms &amp; Conditions</h1>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#171326] dark:text-white">
+            Terms &amp; Conditions
+          </h1>
           <p className="text-xs font-semibold text-[#6B667A] dark:text-slate-400">
             Last Updated: December 19, 2026
           </p>
@@ -19,7 +27,7 @@ export default function TermsPage() {
           </div>
         </header>
 
-        <div className="rounded-[28px] border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/45 p-7 sm:p-10 space-y-6 text-sm leading-7 text-[#6B667A] dark:text-slate-300">
+        <div className="rounded-[28px] border border-[#E8E5F0] dark:border-white/10 bg-white/95 dark:bg-[#160d24]/85 backdrop-blur-xl shadow-sm dark:shadow-glass p-7 sm:p-10 space-y-6 text-sm leading-7 text-[#6B667A] dark:text-slate-300">
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-[#171326] dark:text-white">1. Acceptance of Terms</h2>
             <p>By creating an account or accessing CoinKeeper LK, you agree to be bound by these Terms &amp; Conditions and our Privacy Policy.</p>
@@ -62,7 +70,7 @@ export default function TermsPage() {
             <p>Questions regarding these terms may be sent to <span className="font-semibold text-[#171326] dark:text-white">{BRAND.supportEmail}</span> or via our <Link to="/contact" className="font-bold text-[#6D4AFF] dark:text-yellow-400 underline">Contact page</Link>.</p>
           </section>
         </div>
-      </article>
+      </motion.article>
     </PublicPageLayout>
   );
 }

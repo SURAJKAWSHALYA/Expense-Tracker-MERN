@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { AlertCircle, ArrowRight, CheckCircle2, Clock, Lock, Mail, ShieldAlert, Sparkles } from 'lucide-react';
-import AuthLayout from '../layouts/AuthLayout';
-import Input from '../components/ui/Input';
-import Button from '../components/ui/Button';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Lock,
+  Mail,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react';
+import AuthInput from '../components/auth/AuthInput';
+import MagneticButton from '../components/landing/MagneticButton';
 import { useAuth } from '../context/AuthContext';
 import { useGoogleLogin } from '@react-oauth/google';
 import AppleSignin from 'react-apple-signin-auth';
@@ -28,7 +36,7 @@ function GoogleSignInButton({ onSuccess, onError, disabled }) {
       type="button"
       onClick={() => triggerGoogleLogin()}
       disabled={disabled}
-      className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm font-medium text-[#171326] dark:text-slate-200 hover:bg-[#F8F7FF] dark:hover:bg-slate-800 transition-colors shadow-sm disabled:opacity-60"
+      className="w-full flex items-center justify-center gap-2.5 rounded-2xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-[#1a0f2e]/80 px-4 py-3 text-sm font-medium text-[#171326] dark:text-slate-200 hover:bg-[#F8F7FF] dark:hover:bg-white/10 transition-colors shadow-sm disabled:opacity-60"
     >
       <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -44,6 +52,7 @@ function GoogleSignInButton({ onSuccess, onError, disabled }) {
 export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const shouldReduceMotion = useReducedMotion();
   const { login, activateDemoMode, googleLogin, appleLogin } = useAuth();
 
   const savedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY) || '';
@@ -226,48 +235,90 @@ export default function Login() {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
-      transition: { staggerChildren: 0.08 },
+      transition: { staggerChildren: 0.065, delayChildren: 0.12 },
     },
   };
 
   const itemVariants = {
     hidden: { opacity: 0, y: 12 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+    },
   };
 
   const hasSocialProviders = isGoogleConfigured || isAppleConfigured;
 
   return (
-    <AuthLayout
-      variant="login"
-      title="Welcome back"
-      subtitle="Sign in to access your real-time CoinKeeper LK dashboard."
+    <motion.div
+      variants={containerVariants}
+      initial={shouldReduceMotion ? false : 'hidden'}
+      animate="show"
+      className="flex flex-col gap-4"
     >
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-        className="flex flex-col gap-4"
-      >
-        {/* Session Expired / Password Reset Banners */}
+      {/* Quick Sign In / Create Account Switcher Pill */}
+      <motion.div variants={itemVariants} className="flex justify-center sm:justify-start">
+        <div className="inline-flex rounded-full border border-[#E8E5F0] bg-[#F8F7FF] p-1 text-xs font-bold dark:border-white/10 dark:bg-[#0d0714]/80">
+          <span className="rounded-full bg-[#6D4AFF] px-4 py-1.5 text-white shadow-sm dark:bg-yellow-400 dark:text-[#171326]">
+            Sign In
+          </span>
+          <Link
+            to="/register"
+            className="rounded-full px-4 py-1.5 text-[#6B667A] transition-colors hover:text-[#171326] dark:text-slate-300 dark:hover:text-white"
+          >
+            Create Account
+          </Link>
+        </div>
+      </motion.div>
+
+      {/* Step 5: Staggered Heading & Description */}
+      <motion.div variants={itemVariants} className="text-center sm:text-left">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#171326] dark:text-white">
+          Welcome Back
+        </h1>
+        <p className="mt-1.5 text-sm text-[#6B667A] dark:text-slate-300">
+          Your financial journey continues here.
+        </p>
+      </motion.div>
+
+      {/* Session Expired / Password Reset / Error Notifications */}
+      <AnimatePresence mode="wait">
         {sessionExpired && !authBanner && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm text-[#D97706] dark:text-amber-300">
+          <motion.div
+            key="session-expired"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="flex items-start gap-2.5 rounded-2xl border border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 p-3.5 text-sm text-[#D97706] dark:text-amber-300"
+          >
             <Clock className="h-4 w-4 shrink-0 mt-0.5" />
             <span>Your session expired. Please sign in again to continue.</span>
-          </div>
+          </motion.div>
         )}
 
         {passwordResetSuccess && !authBanner && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-lime-500/35 bg-lime-50 dark:bg-lime-500/10 p-3 text-sm text-[#16A34A] dark:text-lime-300">
+          <motion.div
+            key="reset-success"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="flex items-start gap-2.5 rounded-2xl border border-lime-500/35 bg-lime-50 dark:bg-lime-500/10 p-3.5 text-sm text-[#16A34A] dark:text-lime-300"
+          >
             <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
             <span>Password updated successfully. Sign in with your new password.</span>
-          </div>
+          </motion.div>
         )}
 
         {authBanner && (
-          <div
+          <motion.div
+            key={authBanner.message}
             role="alert"
-            className={`flex flex-col gap-2 rounded-xl border p-3.5 text-sm ${
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className={`flex flex-col gap-2 rounded-2xl border p-3.5 text-sm ${
               authBanner.type === 'warning'
                 ? 'border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 text-[#D97706] dark:text-amber-300'
                 : 'border-red-300/60 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-[#DC2626] dark:text-red-300'
@@ -293,178 +344,179 @@ export default function Login() {
                 </Link>
               </div>
             )}
-          </div>
-        )}
-
-        {/* Configured OAuth Social Logins */}
-        {hasSocialProviders && (
-          <>
-            <div className="flex flex-col sm:flex-row gap-2">
-              {isGoogleConfigured && (
-                <motion.div variants={itemVariants} className="flex-1">
-                  <GoogleSignInButton
-                    onSuccess={handleGoogleSuccess}
-                    onError={handleGoogleError}
-                    disabled={loading || demoLoading}
-                  />
-                </motion.div>
-              )}
-
-              {isAppleConfigured && (
-                <motion.div variants={itemVariants} className="flex-1">
-                  <AppleSignin
-                    authOptions={{
-                      clientId: APPLE_CLIENT_ID,
-                      scope: 'email name',
-                      redirectURI: window.location.origin + '/login',
-                      state: 'coinkeeper-apple',
-                      nonce: 'coinkeeper-nonce',
-                      usePopup: true,
-                    }}
-                    onSuccess={handleAppleSuccess}
-                    onError={() =>
-                      setAuthBanner({ type: 'error', message: 'Apple sign-in failed or was cancelled.' })
-                    }
-                    render={(props) => (
-                      <button
-                        {...props}
-                        type="button"
-                        disabled={loading || demoLoading}
-                        className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm font-medium text-[#171326] dark:text-slate-200 hover:bg-[#F8F7FF] dark:hover:bg-slate-800 transition-colors shadow-sm disabled:opacity-60"
-                      >
-                        <svg className="h-5 w-5 dark:fill-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.04 2.26-.74 3.58-.8 1.58.07 2.87.69 3.78 1.83-3.27 1.95-2.73 6.43.51 7.73-.66 1.67-1.55 3.3-2.95 3.41zm-2.85-13.62c-.74.92-1.79 1.48-2.85 1.44-.2-1.25.35-2.42 1.05-3.25.75-.92 1.89-1.53 2.97-1.48.24 1.25-.43 2.37-1.17 3.29z" />
-                        </svg>
-                        Apple
-                      </button>
-                    )}
-                  />
-                </motion.div>
-              )}
-            </div>
-
-            <motion.div variants={itemVariants} className="flex items-center gap-4">
-              <div className="flex-1 h-px bg-[#E8E5F0] dark:bg-white/10" />
-              <span className="text-xs text-[#6B667A] font-medium">OR</span>
-              <div className="flex-1 h-px bg-[#E8E5F0] dark:bg-white/10" />
-            </motion.div>
-          </>
-        )}
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-          <motion.div variants={itemVariants}>
-            <Input
-              label="Email address"
-              name="email"
-              type="email"
-              icon={Mail}
-              placeholder="you@example.com"
-              value={formData.email}
-              onChange={handleChange}
-              error={errors.email}
-              autoComplete="email"
-            />
           </motion.div>
+        )}
+      </AnimatePresence>
 
-          <motion.div variants={itemVariants} className="flex flex-col gap-2">
-            <Input
-              label="Password"
-              name="password"
-              type="password"
-              icon={Lock}
-              placeholder="••••••••"
-              value={formData.password}
-              onChange={handleChange}
-              error={errors.password}
-              autoComplete="current-password"
-            />
-            <div className="flex items-center justify-between mt-1 text-sm">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded border-[#E8E5F0] dark:border-white/20 bg-white dark:bg-slate-900/50 text-[#6D4AFF] dark:text-yellow-400 focus:ring-[#6D4AFF]/20 dark:focus:ring-yellow-400/20"
+      {/* Configured OAuth Social Logins */}
+      {hasSocialProviders && (
+        <>
+          <div className="flex flex-col sm:flex-row gap-2">
+            {isGoogleConfigured && (
+              <motion.div variants={itemVariants} className="flex-1">
+                <GoogleSignInButton
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  disabled={loading || demoLoading}
                 />
-                <span className="text-[#6B667A] dark:text-slate-400 transition-colors">
-                  Remember me
-                </span>
-              </label>
-              <Link
-                to="/forgot-password"
-                className="font-medium text-[#6D4AFF] hover:text-[#8B5CF6] dark:text-yellow-400 dark:hover:text-yellow-300 transition-colors"
-              >
-                Forgot password?
-              </Link>
-            </div>
-          </motion.div>
+              </motion.div>
+            )}
 
-          <motion.div variants={itemVariants}>
-            <Button
-              type="submit"
-              variant="primary"
-              className="mt-1 w-full py-3"
-              loading={loading}
-              disabled={demoLoading}
-            >
-              Sign in to your account
-              <ArrowRight size={16} />
-            </Button>
-          </motion.div>
-        </form>
-
-        {/* One-Click Demo Activation */}
-        <motion.div
-          variants={itemVariants}
-          className="rounded-2xl border border-[#6D4AFF]/25 dark:border-fintech-primary/30 bg-[#F8F7FF] dark:bg-white/[0.03] p-4 space-y-2.5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-fintech-accent">
-                Instant Demo Mode
-              </p>
-              <p className="text-xs text-[#6B667A] dark:text-slate-400 mt-0.5">
-                Explore CoinKeeper LK pre-loaded with 354 LKR transactions, budgets, goals &amp; analytics.
-              </p>
-            </div>
+            {isAppleConfigured && (
+              <motion.div variants={itemVariants} className="flex-1">
+                <AppleSignin
+                  authOptions={{
+                    clientId: APPLE_CLIENT_ID,
+                    scope: 'email name',
+                    redirectURI: window.location.origin + '/login',
+                    state: 'coinkeeper-apple',
+                    nonce: 'coinkeeper-nonce',
+                    usePopup: true,
+                  }}
+                  onSuccess={handleAppleSuccess}
+                  onError={() =>
+                    setAuthBanner({ type: 'error', message: 'Apple sign-in failed or was cancelled.' })
+                  }
+                  render={(props) => (
+                    <button
+                      {...props}
+                      type="button"
+                      disabled={loading || demoLoading}
+                      className="w-full flex items-center justify-center gap-2 rounded-2xl border border-[#E8E5F0] dark:border-white/10 bg-white dark:bg-[#1a0f2e]/80 px-4 py-3 text-sm font-medium text-[#171326] dark:text-slate-200 hover:bg-[#F8F7FF] dark:hover:bg-white/10 transition-colors shadow-sm disabled:opacity-60"
+                    >
+                      <svg className="h-5 w-5 dark:fill-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.04 2.26-.74 3.58-.8 1.58.07 2.87.69 3.78 1.83-3.27 1.95-2.73 6.43.51 7.73-.66 1.67-1.55 3.3-2.95 3.41zm-2.85-13.62c-.74.92-1.79 1.48-2.85 1.44-.2-1.25.35-2.42 1.05-3.25.75-.92 1.89-1.53 2.97-1.48.24 1.25-.43 2.37-1.17 3.29z" />
+                      </svg>
+                      Apple
+                    </button>
+                  )}
+                />
+              </motion.div>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={handleActivateDemo}
-            disabled={demoLoading || loading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold bg-[#6D4AFF] hover:bg-[#5B38EB] text-white dark:bg-fintech-accent dark:hover:bg-fintech-accent/90 dark:text-fintech-dark transition-all shadow-md shadow-[#6D4AFF]/20 dark:shadow-fintech-accent/20 disabled:opacity-60"
-          >
-            <Sparkles size={16} />
-            {demoLoading ? 'Activating Demo Data...' : 'Activate Demo Data (LKR)'}
-          </button>
-          {demoError && (
-            <p className="text-xs text-red-600 dark:text-red-400 font-medium">{demoError}</p>
-          )}
+
+          <motion.div variants={itemVariants} className="flex items-center gap-4">
+            <div className="flex-1 h-px bg-[#E8E5F0] dark:bg-white/10" />
+            <span className="text-xs text-[#6B667A] dark:text-slate-400 font-medium">OR</span>
+            <div className="flex-1 h-px bg-[#E8E5F0] dark:bg-white/10" />
+          </motion.div>
+        </>
+      )}
+
+      {/* Email & Password Form */}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <motion.div variants={itemVariants}>
+          <AuthInput
+            label="Email Address"
+            name="email"
+            type="email"
+            icon={Mail}
+            placeholder="you@example.com"
+            value={formData.email}
+            onChange={handleChange}
+            error={errors.email}
+            autoComplete="email"
+          />
         </motion.div>
 
-        <motion.div variants={itemVariants} className="mt-1 space-y-2 text-center">
-          <p className="text-sm text-[#6B667A] dark:text-slate-400 transition-colors">
-            Don't have an account?{' '}
+        <motion.div variants={itemVariants} className="flex flex-col gap-2">
+          <AuthInput
+            label="Password"
+            name="password"
+            type="password"
+            icon={Lock}
+            placeholder="Enter your password"
+            value={formData.password}
+            onChange={handleChange}
+            error={errors.password}
+            autoComplete="current-password"
+          />
+          <div className="flex items-center justify-between mt-1 text-sm">
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="rounded border-[#E8E5F0] dark:border-white/20 bg-white dark:bg-[#0d0714] text-[#6D4AFF] dark:text-yellow-400 focus:ring-[#6D4AFF]/20 dark:focus:ring-yellow-400/20"
+              />
+              <span className="text-[#6B667A] dark:text-slate-400 transition-colors">
+                Remember me
+              </span>
+            </label>
             <Link
-              to="/register"
+              to="/forgot-password"
               className="font-semibold text-[#6D4AFF] hover:text-[#8B5CF6] dark:text-yellow-400 dark:hover:text-yellow-300 transition-colors"
             >
-              Sign up for free
+              Forgot password?
             </Link>
-          </p>
-          <p className="text-xs text-[#9691A3] dark:text-slate-500">
-            By signing in, you agree to our{' '}
-            <Link to="/terms" className="font-medium hover:underline text-[#6B667A] dark:text-slate-400">
-              Terms &amp; Conditions
-            </Link>
-            {' and '}
-            <Link to="/privacy-policy" className="font-medium hover:underline text-[#6B667A] dark:text-slate-400">
-              Privacy Policy
-            </Link>
-            .
-          </p>
+          </div>
         </motion.div>
+
+        {/* Step 6: Glowing Primary CTA Button */}
+        <motion.div variants={itemVariants} className="pt-1">
+          <MagneticButton
+            type="submit"
+            variant="primary"
+            glowHalo
+            loading={loading}
+            disabled={demoLoading}
+            className="w-full py-3.5 text-sm font-bold"
+          >
+            Sign in to your account
+            <ArrowRight size={16} />
+          </MagneticButton>
+        </motion.div>
+      </form>
+
+      {/* One-Click Demo Activation */}
+      <motion.div
+        variants={itemVariants}
+        className="rounded-2xl border border-[#E8E5F0] dark:border-fintech-primary/30 bg-[#F8F7FF]/90 dark:bg-white/[0.03] p-4 space-y-2.5"
+      >
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-fintech-accent">
+            Instant Demo Mode
+          </p>
+          <p className="text-xs text-[#6B667A] dark:text-slate-400 mt-0.5">
+            Explore CoinKeeper LK pre-loaded with 354 LKR transactions, budgets, goals &amp; analytics.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleActivateDemo}
+          disabled={demoLoading || loading}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold bg-[#6D4AFF] hover:bg-[#5B38EB] text-white dark:bg-fintech-accent dark:hover:bg-fintech-accent/90 dark:text-fintech-dark transition-all shadow-md shadow-[#6D4AFF]/20 dark:shadow-fintech-accent/20 disabled:opacity-60"
+        >
+          <Sparkles size={16} />
+          {demoLoading ? 'Activating Demo Data...' : 'Activate Demo Data (LKR)'}
+        </button>
+        {demoError && (
+          <p className="text-xs text-[#DC2626] dark:text-red-400 font-medium">{demoError}</p>
+        )}
       </motion.div>
-    </AuthLayout>
+
+      <motion.div variants={itemVariants} className="mt-1 space-y-2 text-center">
+        <p className="text-sm text-[#6B667A] dark:text-slate-400 transition-colors">
+          Don&apos;t have an account?{' '}
+          <Link
+            to="/register"
+            className="font-semibold text-[#6D4AFF] hover:text-[#8B5CF6] dark:text-yellow-400 dark:hover:text-yellow-300 transition-colors"
+          >
+            Sign up for free
+          </Link>
+        </p>
+        <p className="text-xs text-[#9691A3] dark:text-slate-500">
+          By signing in, you agree to our{' '}
+          <Link to="/terms" className="font-medium hover:underline text-[#6B667A] dark:text-slate-400">
+            Terms &amp; Conditions
+          </Link>
+          {' and '}
+          <Link to="/privacy-policy" className="font-medium hover:underline text-[#6B667A] dark:text-slate-400">
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </motion.div>
+    </motion.div>
   );
 }

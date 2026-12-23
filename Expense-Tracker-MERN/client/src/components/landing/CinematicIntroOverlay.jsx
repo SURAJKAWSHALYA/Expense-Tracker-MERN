@@ -140,8 +140,8 @@ export default function CinematicIntroOverlay({ onComplete }) {
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 flex flex-col items-center gap-3 text-center px-4"
         >
-          <div className="rounded-3xl border border-[#8B5CF6]/35 bg-[#160d24]/85 px-6 py-4 shadow-[0_0_50px_rgba(109,74,255,0.35)] backdrop-blur-xl">
-            <BrandLogo variant="compact" size="xl" surface="dark" showTagline />
+          <div className="rounded-3xl border border-[#8B5CF6]/35 bg-[#160d24]/85 px-7 py-5 shadow-[0_0_50px_rgba(109,74,255,0.35)] backdrop-blur-xl">
+            <BrandLogo variant="full" size="lg" surface="dark" />
           </div>
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-yellow-400">
             Financial Clarity · Real-Time Control

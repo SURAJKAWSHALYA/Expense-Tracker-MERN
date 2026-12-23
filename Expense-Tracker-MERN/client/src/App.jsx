@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from './context/AuthContext';
 
 import LandingPage from './pages/LandingPage';
+import { AuthShellLayout } from './layouts/AuthLayout';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -35,14 +36,25 @@ import TermsPage from './pages/public/TermsPage';
 import RefundPolicyPage from './pages/public/RefundPolicyPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 
+const AUTH_ROUTES = new Set([
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify',
+]);
+
 function AppRoutes() {
   const location = useLocation();
   const { user } = useAuth();
+  const routeKey = AUTH_ROUTES.has(location.pathname)
+    ? `auth-shell:${user?._id || 'guest'}`
+    : `${location.pathname}:${user?._id || 'guest'}`;
 
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
-        key={`${location.pathname}:${user?._id || 'guest'}`}
+        key={routeKey}
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -18 }}
@@ -50,12 +62,14 @@ function AppRoutes() {
       >
         <Routes location={location}>
           <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route element={<AuthShellLayout />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/verify" element={<VerifyEmail />} />
+          </Route>
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/verify" element={<VerifyEmail />} />
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/income" element={<Income />} />

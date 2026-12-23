@@ -67,7 +67,7 @@ export default function LandingPage() {
           />
           <motion.div
             style={shouldReduceMotion ? undefined : { y: goldGlowY, opacity: glowOpacity }}
-            className="will-change-transform absolute -right-32 bottom-10 h-[30rem] w-[30rem] rounded-full bg-[#FACC15]/12 dark:bg-yellow-400/10 blur-[140px]"
+            className="will-change-transform absolute -right-32 bottom-10 h-[30rem] w-[30rem] rounded-full bg-[#FACC15]/10 dark:bg-yellow-400/10 blur-[140px]"
           />
 
           <SpiralParticleCanvas mode="ambient" />

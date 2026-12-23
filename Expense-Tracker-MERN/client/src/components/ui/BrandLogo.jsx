@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import logoMark from '../../assets/logo-mark.png';
-import logoFull from '../../assets/logo-full.png';
+import logoFullDark from '../../assets/logo-full-dark.png';
+import logoFullLight from '../../assets/logo-full-light.png';
 import { BRAND } from '../../config/brand';
 
 const SIZE_CLASSES = {
@@ -9,28 +10,28 @@ const SIZE_CLASSES = {
     gap: 'gap-2',
     title: 'text-base sm:text-lg leading-none',
     tagline: 'text-[9px] tracking-[0.14em]',
-    full: 'w-[156px]',
+    full: 'h-8 sm:h-9 w-auto max-w-[190px]',
   },
   md: {
     icon: 'h-9 w-9',
     gap: 'gap-2.5',
     title: 'text-xl leading-none',
     tagline: 'text-[10px] tracking-[0.16em]',
-    full: 'w-[190px]',
+    full: 'h-9 sm:h-11 w-auto max-w-[230px]',
   },
   lg: {
     icon: 'h-11 w-11',
     gap: 'gap-3',
     title: 'text-[21px] leading-none',
     tagline: 'text-[10px] tracking-[0.16em]',
-    full: 'w-[208px]',
+    full: 'h-11 sm:h-12 w-auto max-w-[270px]',
   },
   xl: {
     icon: 'h-12 w-12',
     gap: 'gap-3.5',
     title: 'text-2xl sm:text-3xl leading-none',
     tagline: 'text-[11px] tracking-[0.18em]',
-    full: 'w-[230px] sm:w-[260px]',
+    full: 'h-12 sm:h-16 w-auto max-w-[310px]',
   },
 };
 
@@ -66,21 +67,39 @@ export default function BrandLogo({
 
   if (variant === 'full') {
     return (
-      <span
-        className={clsx(
-          'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#0c0918] px-3 py-2 select-none',
-          'shadow-lg shadow-[#6D4AFF]/15 dark:shadow-black/40',
-          'ring-1 ring-slate-900/10 dark:ring-white/10',
-          sizes.full,
-          className
+      <span className={clsx('inline-flex shrink-0 items-center select-none', className)}>
+        {surface === 'light' && (
+          <img
+            src={logoFullLight}
+            alt={BRAND.name}
+            className={clsx('object-contain', sizes.full)}
+            draggable="false"
+          />
         )}
-      >
-        <img
-          src={logoFull}
-          alt={BRAND.name}
-          className="h-auto w-full object-contain"
-          draggable="false"
-        />
+        {surface === 'dark' && (
+          <img
+            src={logoFullDark}
+            alt={BRAND.name}
+            className={clsx('object-contain', sizes.full)}
+            draggable="false"
+          />
+        )}
+        {surface === 'auto' && (
+          <>
+            <img
+              src={logoFullLight}
+              alt={BRAND.name}
+              className={clsx('block dark:hidden object-contain', sizes.full)}
+              draggable="false"
+            />
+            <img
+              src={logoFullDark}
+              alt={BRAND.name}
+              className={clsx('hidden dark:block object-contain', sizes.full)}
+              draggable="false"
+            />
+          </>
+        )}
       </span>
     );
   }
@@ -89,9 +108,8 @@ export default function BrandLogo({
     <span className={clsx('inline-flex items-center select-none shrink-0', sizes.gap, className)}>
       <span
         className={clsx(
-          'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22%] bg-[#0c0918]',
+          'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22%]',
           'shadow-md shadow-[#6D4AFF]/15 dark:shadow-violet-500/20',
-          'ring-1 ring-amber-500/45 dark:ring-white/15',
           sizes.icon,
           iconClassName
         )}

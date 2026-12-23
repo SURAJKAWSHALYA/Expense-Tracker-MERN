@@ -92,7 +92,7 @@ export default function Welcome() {
       {/* Top Header */}
       <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-5 sm:px-8 sm:pt-7">
         <Link to="/dashboard" className="inline-flex items-center hover:opacity-90 transition-opacity">
-          <BrandLogo variant="compact" size="md" surface="auto" showTagline />
+          <BrandLogo variant="full" size="sm" surface="auto" />
         </Link>
         <button
           type="button"

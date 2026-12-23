@@ -16,7 +16,6 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
-import BrandLogo from '../ui/BrandLogo';
 import MotionIllustration from '../ui/MotionIllustration';
 import MagneticButton from './MagneticButton';
 import TiltGlassCard from './TiltGlassCard';
@@ -124,7 +123,6 @@ export default function CinematicHero() {
           transition={{ duration: 0.6 }}
           className="flex flex-wrap items-center gap-3"
         >
-          <BrandLogo variant="compact" size="md" surface="auto" />
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E8E5F0] bg-white px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#6D4AFF] shadow-sm dark:border-yellow-400/25 dark:bg-yellow-400/10 dark:text-yellow-400 backdrop-blur-md">
             <Sparkles size={12} className="text-[#D97706] dark:text-yellow-400" />
             Smart Finance in LKR

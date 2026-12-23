@@ -71,7 +71,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-4 lg:col-span-1">
             <Link to="/" className="inline-flex items-center transition-opacity hover:opacity-90">
-              <BrandLogo size="sm" surface="auto" />
+              <BrandLogo variant="full" size="sm" surface="auto" />
             </Link>
             <p className="text-sm leading-6 text-[#6B667A] dark:text-slate-400 transition-colors">
               {BRAND.description}

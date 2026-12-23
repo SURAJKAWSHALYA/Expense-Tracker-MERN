@@ -60,7 +60,7 @@ export default function Navbar() {
         <div className="flex items-center gap-4 lg:gap-6">
           {/* Logo */}
           <Link to="/" className="flex items-center transition-opacity hover:opacity-90 shrink-0">
-            <BrandLogo size="sm" surface="auto" />
+            <BrandLogo variant="full" size="sm" surface="auto" />
           </Link>
 
           {/* Desktop Nav */}

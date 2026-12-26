@@ -1,6 +1,11 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from './context/AuthContext';
+import BiometricLockGate from './components/mobile/BiometricLockGate';
+import { hideNativeSplash, initMobileRuntime } from './native/mobileRuntime';
+import { initMobileNotificationListeners } from './native/notifications';
+import { isNativePlatform } from './native/platform';
 
 import LandingPage from './pages/LandingPage';
 import { AuthShellLayout } from './layouts/AuthLayout';
@@ -104,10 +109,65 @@ function AppRoutes() {
   );
 }
 
+const ROOT_BACK_ROUTES = new Set(['/', '/login', '/dashboard']);
+
+function MobileRuntimeBridge() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pathnameRef = useRef(location.pathname);
+  const lastBackPressRef = useRef(0);
+  const [exitToast, setExitToast] = useState(false);
+
+  useEffect(() => {
+    pathnameRef.current = location.pathname;
+  }, [location.pathname]);
+
+  useEffect(() => {
+    hideNativeSplash();
+    initMobileNotificationListeners((target) => {
+      if (target) navigate(target);
+    });
+
+    const cleanup = initMobileRuntime({
+      onNavigate: (target) => {
+        if (target) navigate(target);
+      },
+      onHardwareBack: (canGoBack, exitApp) => {
+        const current = pathnameRef.current;
+        if (!ROOT_BACK_ROUTES.has(current) && canGoBack) {
+          navigate(-1);
+          return;
+        }
+        const now = Date.now();
+        if (now - lastBackPressRef.current < 2000) {
+          exitApp();
+        } else {
+          lastBackPressRef.current = now;
+          setExitToast(true);
+          setTimeout(() => setExitToast(false), 1800);
+        }
+      },
+    });
+
+    return cleanup;
+  }, [navigate]);
+
+  if (!isNativePlatform() || !exitToast) return null;
+
+  return (
+    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[220] rounded-full bg-[#171326]/90 dark:bg-white/90 px-4 py-2 text-xs font-semibold text-white dark:text-[#171326] shadow-xl backdrop-blur-md">
+      Press back again to exit CoinKeeper LK
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <MobileRuntimeBridge />
+      <BiometricLockGate>
+        <AppRoutes />
+      </BiometricLockGate>
     </BrowserRouter>
   );
 }

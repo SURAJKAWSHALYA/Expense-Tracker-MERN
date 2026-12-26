@@ -1,5 +1,6 @@
 import API from './api';
 import { triggerNotificationRefresh } from './notificationService';
+import { clearAuthToken, setAuthToken } from '../native/tokenStorage';
 
 // Register User
 const register = async (userData) => {
@@ -11,7 +12,7 @@ const register = async (userData) => {
 const login = async (userData) => {
   const response = await API.post('/auth/login', userData);
   if (response.data.token) {
-    localStorage.setItem('token', response.data.token);
+    setAuthToken(response.data.token);
   }
   return response.data;
 };
@@ -20,7 +21,7 @@ const login = async (userData) => {
 const demoLogin = async (options = {}) => {
   const response = await API.post('/auth/demo-login', options);
   if (response.data.token) {
-    localStorage.setItem('token', response.data.token);
+    setAuthToken(response.data.token);
   }
   return response.data;
 };
@@ -29,7 +30,7 @@ const demoLogin = async (options = {}) => {
 const googleLogin = async (tokenData) => {
   const response = await API.post('/auth/google', tokenData);
   if (response.data.token) {
-    localStorage.setItem('token', response.data.token);
+    setAuthToken(response.data.token);
   }
   return response.data;
 };
@@ -38,21 +39,21 @@ const googleLogin = async (tokenData) => {
 const appleLogin = async (identityToken, user) => {
   const response = await API.post('/auth/apple', { identityToken, user });
   if (response.data.token) {
-    localStorage.setItem('token', response.data.token);
+    setAuthToken(response.data.token);
   }
   return response.data;
 };
 
 // Logout User
 const logout = () => {
-  localStorage.removeItem('token');
+  clearAuthToken();
 };
 
 // Verify Email
 const verifyEmail = async (data) => {
   const response = await API.post('/auth/verify', data);
   if (response.data.token) {
-    localStorage.setItem('token', response.data.token);
+    setAuthToken(response.data.token);
   }
   return response.data;
 };

@@ -77,6 +77,9 @@ export default function Dashboard() {
       }
     };
     fetchData();
+    const onSynced = () => fetchData();
+    window.addEventListener('coinkeeper:transactions-synced', onSynced);
+    return () => window.removeEventListener('coinkeeper:transactions-synced', onSynced);
   }, []);
 
   const spendingChartData = chartRange === 'M'

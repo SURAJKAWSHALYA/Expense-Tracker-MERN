@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Coins,
   Edit3,
+  FolderOpen,
   KeyRound,
   Lock,
   Mail,
@@ -27,6 +28,8 @@ import { useAuth } from '../context/AuthContext';
 import authService from '../services/authService';
 import { validateAvatarFile } from '../utils/avatar';
 import { CURRENCY_OPTIONS } from '../utils/currency';
+import { isNativePlatform } from '../native/platform';
+import { pickMobileAvatar } from '../native/media';
 
 const PROVIDER_LABELS = {
   local: 'Local (Email & Password)',
@@ -194,6 +197,20 @@ export default function Profile() {
 
     if (!isEditing) {
       setIsEditing(true);
+    }
+  };
+
+  const handleNativePickAvatar = async (source) => {
+    setAvatarError('');
+    setProfileAlert(null);
+    try {
+      const file = await pickMobileAvatar(source);
+      handleSelectAvatarFile(file);
+    } catch (err) {
+      const msg = String(err?.message || '');
+      if (!msg.toLowerCase().includes('cancel')) {
+        setAvatarError(msg || 'Unable to access camera or photo library.');
+      }
     }
   };
 
@@ -601,6 +618,26 @@ export default function Profile() {
                               <Upload size={13} />
                               {hasExistingOrPreviewAvatar ? 'Change Picture' : 'Upload Picture'}
                             </button>
+                            {isNativePlatform() && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleNativePickAvatar('camera')}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#ECFCCB] text-[#16A34A] hover:bg-[#D9F99D] dark:bg-fintech-accent/20 dark:text-fintech-accent transition-colors"
+                                >
+                                  <Camera size={13} />
+                                  Camera
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleNativePickAvatar('photos')}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-[#E8E5F0] text-[#171326] dark:bg-white/10 dark:border-white/15 dark:text-white transition-colors"
+                                >
+                                  <FolderOpen size={13} />
+                                  Gallery
+                                </button>
+                              </>
+                            )}
                             {hasExistingOrPreviewAvatar && (
                               <button
                                 type="button"

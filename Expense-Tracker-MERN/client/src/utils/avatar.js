@@ -1,3 +1,5 @@
+import { getApiOrigin } from '../native/platform';
+
 export const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
 export const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
@@ -15,8 +17,7 @@ export function resolveAvatarUrl(profilePicture) {
     return trimmed;
   }
 
-  const apiBase = import.meta.env.VITE_API_BASE_URL || '';
-  const origin = apiBase.replace(/\/api\/?$/, '');
+  const origin = getApiOrigin();
   const normalizedPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
   return `${origin}${normalizedPath}`;
 }

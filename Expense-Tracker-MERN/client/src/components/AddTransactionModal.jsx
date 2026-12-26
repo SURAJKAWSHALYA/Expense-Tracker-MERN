@@ -4,6 +4,7 @@ import { createTransaction, updateTransaction } from '../services/transactionSer
 import { getCategories } from '../services/categoryService';
 import { useAuth } from '../context/AuthContext';
 import { getCurrencySymbol } from '../utils/currency';
+import { enqueueTransactionDraft, getIsOnline } from '../native/offlineSync';
 
 export default function AddTransactionModal({ isOpen, onClose, initialData = null }) {
   const { user } = useAuth();
@@ -98,12 +99,24 @@ export default function AddTransactionModal({ isOpen, onClose, initialData = nul
 
       if (initialData && initialData._id) {
         await updateTransaction(initialData._id, payload);
+      } else if (!getIsOnline() && user?._id) {
+        await enqueueTransactionDraft(user._id, payload);
       } else {
         await createTransaction(payload);
       }
       
       onClose(true); // pass true to indicate success/refresh needed
     } catch (err) {
+      if (!err.response && !(initialData && initialData._id) && user?._id) {
+        await enqueueTransactionDraft(user._id, {
+          ...formData,
+          title: formData.title.trim(),
+          category: formData.category.trim(),
+          amount: Number(formData.amount),
+        }).catch(() => {});
+        onClose(true);
+        return;
+      }
       setError(err.response?.data?.message || 'Error saving transaction');
     } finally {
       setLoading(false);
@@ -114,7 +127,7 @@ export default function AddTransactionModal({ isOpen, onClose, initialData = nul
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-[#171326]/35 dark:bg-black/60 backdrop-blur-sm" onClick={() => onClose(false)} />
       
-      <div className="relative w-full max-w-md bg-white dark:bg-fintech-card border border-[#E8E5F0] dark:border-white/10 rounded-[32px] shadow-2xl shadow-[#171326]/10 dark:shadow-fintech-primary/10 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto custom-scrollbar bg-white dark:bg-fintech-card border border-[#E8E5F0] dark:border-white/10 rounded-[32px] shadow-2xl shadow-[#171326]/10 dark:shadow-fintech-primary/10 transform transition-all animate-in fade-in zoom-in-95 duration-200">
         
         <div className="p-6 sm:p-8">
           <div className="flex justify-between items-center mb-6">

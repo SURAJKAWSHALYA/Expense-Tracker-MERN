@@ -13,3 +13,12 @@ yarn-error.log*
 .DS_Store
 server/uploads/avatars/*
 !server/uploads/avatars/.gitkeep
+client/android/local.properties
+client/android/keystore.properties
+client/android/app/*.jks
+client/android/app/*.keystore
+client/android/app/build/
+client/android/.gradle/
+client/ios/App/Pods/
+client/ios/App/App/public/
+client/android/app/src/main/assets/public/

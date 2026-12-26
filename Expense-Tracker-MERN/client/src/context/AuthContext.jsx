@@ -1,6 +1,20 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import authService from '../services/authService';
 import { getMySubscription } from '../services/billingService';
+import {
+  clearAuthToken,
+  clearReturnToken,
+  getAuthToken,
+  getReturnToken,
+  setAuthToken,
+  setReturnToken,
+} from '../native/tokenStorage';
+import {
+  clearUserOfflineData,
+  flushPendingTransactionDrafts,
+  readOfflineCache,
+  writeOfflineCache,
+} from '../native/offlineSync';
 
 const AuthContext = createContext();
 
@@ -23,7 +37,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const refreshUser = useCallback(async () => {
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     if (!token) {
       setUser(null);
       setSubscription(null);
@@ -33,6 +47,10 @@ export const AuthProvider = ({ children }) => {
     const data = await authService.getProfile();
     const hydrated = { token, ...data.user };
     setUser(hydrated);
+    if (data?.user?._id) {
+      writeOfflineCache('session', `profile_${String(token).slice(-12)}`, data.user).catch(() => {});
+      flushPendingTransactionDrafts(data.user._id).catch(() => {});
+    }
     await syncSubscription(data.user);
     if (data?.user?.settings?.theme) {
       window.dispatchEvent(new CustomEvent('coinkeeper:sync-theme', { detail: data.user.settings.theme }));
@@ -40,12 +58,12 @@ export const AuthProvider = ({ children }) => {
     return hydrated;
   }, [syncSubscription]);
 
-  // Hydrate authenticated user profile from backend on initial load
+  // Hydrate authenticated user profile from backend (with safe offline profile cache fallback)
   useEffect(() => {
     let active = true;
 
     const initAuth = async () => {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       if (!token) {
         if (active) setLoading(false);
         return;
@@ -55,6 +73,10 @@ export const AuthProvider = ({ children }) => {
         const data = await authService.getProfile();
         if (active) {
           setUser({ token, ...data.user });
+          if (data?.user?._id) {
+            writeOfflineCache('session', `profile_${String(token).slice(-12)}`, data.user).catch(() => {});
+            flushPendingTransactionDrafts(data.user._id).catch(() => {});
+          }
           try {
             const subData = await getMySubscription();
             if (active) {
@@ -71,12 +93,18 @@ export const AuthProvider = ({ children }) => {
       } catch (err) {
         if (active) {
           if (err?.response?.status === 401) {
-            localStorage.removeItem('token');
+            clearAuthToken();
             setUser(null);
             setSubscription(null);
           } else {
-            // Preserve token if server is temporarily unreachable
-            setUser({ token });
+            // Preserve authenticated session and restore last synced profile when offline
+            const cachedProfile = await readOfflineCache('session', `profile_${String(token).slice(-12)}`).catch(() => null);
+            if (cachedProfile?.data) {
+              setUser({ token, ...cachedProfile.data });
+              setSubscription(cachedProfile.data.subscription || { planId: 'free', status: 'active' });
+            } else {
+              setUser({ token });
+            }
           }
         }
       } finally {
@@ -92,20 +120,28 @@ export const AuthProvider = ({ children }) => {
 
   const updateUser = useCallback((updatedFields) => {
     setUser((prev) => {
-      const token = localStorage.getItem('token') || prev?.token;
+      const token = getAuthToken() || prev?.token;
       if (!updatedFields) return prev;
-      return {
+      const merged = {
         ...prev,
         ...updatedFields,
-        ...(token ? { token } : {})
+        ...(token ? { token } : {}),
       };
+      if (token && merged._id) {
+        writeOfflineCache('session', `profile_${String(token).slice(-12)}`, merged).catch(() => {});
+      }
+      return merged;
     });
   }, []);
 
   const login = async (userData) => {
-    localStorage.removeItem('coinkeeper_return_token');
+    clearReturnToken();
     const data = await authService.login(userData);
     setUser({ token: data.token, ...data.user });
+    if (data?.token && data?.user?._id) {
+      writeOfflineCache('session', `profile_${String(data.token).slice(-12)}`, data.user).catch(() => {});
+      flushPendingTransactionDrafts(data.user._id).catch(() => {});
+    }
     const subData = await syncSubscription(data.user);
     if (data?.user?.settings?.theme) {
       window.dispatchEvent(new CustomEvent('coinkeeper:sync-theme', { detail: data.user.settings.theme }));
@@ -114,10 +150,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const activateDemoMode = async (options = {}) => {
-    const existingToken = localStorage.getItem('token');
+    const existingToken = getAuthToken();
     const alreadyDemo = Boolean(user?.isDemo || user?.accountType === 'demo');
     if (existingToken && !alreadyDemo) {
-      localStorage.setItem('coinkeeper_return_token', existingToken);
+      setReturnToken(existingToken);
     }
     const data = await authService.demoLogin(options);
     setUser({ token: data.token, ...data.user });
@@ -126,10 +162,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const exitDemoMode = async () => {
-    const returnToken = localStorage.getItem('coinkeeper_return_token');
+    const returnToken = getReturnToken();
     if (returnToken) {
-      localStorage.setItem('token', returnToken);
-      localStorage.removeItem('coinkeeper_return_token');
+      setAuthToken(returnToken);
+      clearReturnToken();
       try {
         const restored = await refreshUser();
         if (restored) {
@@ -149,7 +185,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const googleLogin = async (tokenData) => {
-    localStorage.removeItem('coinkeeper_return_token');
+    clearReturnToken();
     const data = await authService.googleLogin(tokenData);
     setUser({ token: data.token, ...data.user });
     const subData = await syncSubscription(data.user);
@@ -160,7 +196,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const appleLogin = async (identityToken, userObj) => {
-    localStorage.removeItem('coinkeeper_return_token');
+    clearReturnToken();
     const data = await authService.appleLogin(identityToken, userObj);
     setUser({ token: data.token, ...data.user });
     const subData = await syncSubscription(data.user);
@@ -171,7 +207,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const verifyEmail = async (email, code) => {
-    localStorage.removeItem('coinkeeper_return_token');
+    clearReturnToken();
     const data = await authService.verifyEmail({ email, code });
     if (data.token) {
       setUser({ token: data.token, ...data.user });
@@ -186,15 +222,19 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem('coinkeeper_return_token');
+    const prevUserId = user?._id;
+    const token = getAuthToken();
+    clearReturnToken();
     authService.logout();
+    if (prevUserId) clearUserOfflineData(prevUserId).catch(() => {});
+    if (token) writeOfflineCache('session', `profile_${String(token).slice(-12)}`, null).catch(() => {});
     setUser(null);
     setSubscription(null);
     window.location.href = '/login';
   };
 
   const isDemoSession = Boolean(user?.isDemo || user?.accountType === 'demo');
-  const canReturnFromDemo = isDemoSession && Boolean(localStorage.getItem('coinkeeper_return_token'));
+  const canReturnFromDemo = isDemoSession && Boolean(getReturnToken());
 
   return (
     <AuthContext.Provider

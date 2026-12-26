@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { syncNativeStatusBar } from '../native/mobileRuntime';
 
 const ThemeContext = createContext();
 
@@ -51,6 +52,7 @@ export function ThemeProvider({ children }) {
     if (themeColorMeta) {
       themeColorMeta.setAttribute('content', theme === 'dark' ? '#0d0714' : '#F5F6FA');
     }
+    syncNativeStatusBar(theme);
   }, [theme, themeMode]);
 
   const setThemeMode = (mode) => {

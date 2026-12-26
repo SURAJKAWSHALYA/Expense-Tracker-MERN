@@ -17,6 +17,8 @@ import {
 import { formatCurrency } from '../utils/currency';
 import { BRAND } from '../config/brand';
 import AddTransactionModal from '../components/AddTransactionModal';
+import MobileOfflineBanner from '../components/mobile/MobileOfflineBanner';
+import { syncUnreadToLocalAlerts } from '../native/notifications';
 
 function formatNotifTimestamp(value) {
   if (!value) return '';
@@ -58,8 +60,10 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
     if (!user) return;
     try {
       const res = await getNotifications({ limit: 8 });
-      setNotifications(Array.isArray(res?.data) ? res.data : []);
+      const list = Array.isArray(res?.data) ? res.data : [];
+      setNotifications(list);
       setUnreadCount(typeof res?.unreadCount === 'number' ? res.unreadCount : 0);
+      syncUnreadToLocalAlerts(list).catch(() => {});
     } catch {
       // Ignore background fetch failures gracefully
     }
@@ -196,7 +200,7 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
       <div className={`flex-1 flex flex-col min-w-0 lg:ml-64 ${rightSidebar ? 'xl:mr-80' : ''} h-screen transition-all duration-300 relative`}>
         
         {/* Top Header */}
-        <header className="h-20 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 bg-white border-b border-[#E8E5F0] dark:bg-transparent dark:border-transparent transition-colors duration-300 relative z-30">
+        <header className="min-h-[5rem] pt-safe px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 bg-white border-b border-[#E8E5F0] dark:bg-transparent dark:border-transparent transition-colors duration-300 relative z-30">
           <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
             <button 
               onClick={() => setMobileMenuOpen(true)}
@@ -547,12 +551,13 @@ export default function DashboardLayout({ children, rightSidebar = true, showFab
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-6 pb-28 lg:pb-10 relative z-0">
           <div className={`${rightSidebar ? 'max-w-7xl mx-auto' : 'w-full'} h-full`}>
+            <MobileOfflineBanner />
             {children}
           </div>
         </main>
 
         {/* Mobile Bottom Navigation */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-fintech-card/80 backdrop-blur-lg border-t border-[#E8E5F0] dark:border-white/5 pb-safe z-40">
+        <div className="lg:hidden mobile-bottom-nav fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-fintech-card/80 backdrop-blur-lg border-t border-[#E8E5F0] dark:border-white/5 pb-safe z-40">
           <div className="flex justify-around items-center h-20 px-4">
             {mobileNav.map((item, idx) => {
               if (item.isCenter) {

@@ -114,3 +114,40 @@ npm run build
 - **Analytics:** `GET /api/analytics` (supports `timeRange`, `year`, `month`, `category`, `type`, `startDate`, `endDate`)
 - **Notifications:** `GET /api/notifications`, `GET /api/notifications/unread-count`, `PATCH /api/notifications/read-all`, `PATCH /api/notifications/:id/read`, `DELETE /api/notifications/clear-all`, `DELETE /api/notifications/:id`
 - **Global Search:** `GET /api/search?q=`
+
+---
+
+## Mobile App (Capacitor — Android & iOS)
+
+CoinKeeper LK wraps the existing React frontend into native Android and iOS apps (`lk.coinkeeper.app`) connected to the same Express API and MongoDB Atlas database.
+
+### Sync Web Build to Native Projects
+```bash
+cd client
+npm run build
+
+# Android sync (works on Windows/macOS/Linux)
+npx cap sync android
+
+# Copy web bundle to iOS (run full `npx cap sync ios` on macOS before Xcode build
+# so CapApp-SPM symlinks and Package.swift resolve cleanly)
+npx cap copy ios
+```
+
+### Build Android APK & Google Play AAB (`client/android`)
+Requires **JDK 21** (e.g., Android Studio JBR) and the project **Gradle 9.8.2** wrapper:
+```powershell
+cd client/android
+$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat assembleDebug assembleRelease bundleRelease --no-daemon
+```
+- **Debug APK:** `client/android/app/build/outputs/apk/debug/app-debug.apk`
+- **Release APK:** `client/android/app/build/outputs/apk/release/app-release.apk`
+- **Play Store AAB:** `client/android/app/build/outputs/bundle/release/app-release.aab`
+- Release signing reads `client/android/keystore.properties` (gitignored alongside `client/android/app/coinkeeper-release.jks` and `client/android/local.properties`). Back up your upload keystore and passwords securely outside the repository.
+- Before building production mobile binaries, set `VITE_API_URL` in `client/.env` (for example `https://your-api-domain.com/api`) so mobile builds point to your deployed HTTPS backend.
+
+### iOS Archive & TestFlight (Requires macOS + Xcode)
+1. Clone or pull the repo on macOS and install `client` dependencies (`npm ci`).
+2. Run `npm run build && npx cap sync ios` inside `client/` to populate `ios/App/CapApp-SPM` symlinks and `Package.swift`.
+3. Open `client/ios/App/App.xcodeproj` in Xcode (`npm run cap:ios`), select your Apple Developer Team under **Signing & Capabilities**, enable **Push Notifications** if distributing remote APNs alerts, and choose **Product -> Archive** for App Store Connect / TestFlight.

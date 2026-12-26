@@ -22,7 +22,24 @@ import {
   Laptop,
   Save,
   AlertTriangle,
+  Fingerprint,
+  Smartphone,
+  RefreshCw,
 } from 'lucide-react';
+import {
+  getApiBaseUrl,
+  getApiBaseUrlOverride,
+  isNativePlatform,
+  setApiBaseUrlOverride,
+} from '../native/platform';
+import {
+  authenticateWithBiometrics,
+  getBiometricAvailability,
+  isBiometricLockEnabled,
+  setBiometricLockEnabled,
+} from '../native/biometric';
+import { requestMobileNotificationPermissions } from '../native/notifications';
+import { flushPendingTransactionDrafts, getPendingTransactionDrafts } from '../native/offlineSync';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -124,6 +141,61 @@ export default function Settings() {
   // Demo mode state
   const [demoLoading, setDemoLoading] = useState(false);
   const [demoFeedback, setDemoFeedback] = useState('');
+
+  // Mobile Capacitor controls state
+  const isNative = isNativePlatform();
+  const [bioAvailable, setBioAvailable] = useState(false);
+  const [bioLabel, setBioLabel] = useState('Biometric Lock');
+  const [bioEnabled, setBioEnabled] = useState(false);
+  const [mobileApiUrl, setMobileApiUrl] = useState(() => getApiBaseUrlOverride() || getApiBaseUrl());
+  const [mobileDraftsCount, setMobileDraftsCount] = useState(0);
+  const [mobileStatusMsg, setMobileStatusMsg] = useState('');
+
+  useEffect(() => {
+    if (!isNative) return;
+    getBiometricAvailability().then((info) => {
+      setBioAvailable(Boolean(info?.isAvailable));
+      if (info?.label) setBioLabel(info.label);
+    });
+    isBiometricLockEnabled().then(setBioEnabled);
+    if (user?._id) {
+      getPendingTransactionDrafts(user._id).then((q) => setMobileDraftsCount(q.length));
+    }
+  }, [isNative, user?._id]);
+
+  const handleToggleBiometric = async () => {
+    setMobileStatusMsg('');
+    const next = !bioEnabled;
+    if (next) {
+      const check = await authenticateWithBiometrics(`Confirm ${bioLabel} to enable App Lock`);
+      if (!check.success) {
+        setMobileStatusMsg(check.error || 'Biometric verification failed.');
+        return;
+      }
+    }
+    await setBiometricLockEnabled(next);
+    setBioEnabled(next);
+    setMobileStatusMsg(next ? `${bioLabel} app lock enabled.` : 'Biometric app lock disabled.');
+  };
+
+  const handleSaveMobileApiUrl = async () => {
+    await setApiBaseUrlOverride(mobileApiUrl);
+    setMobileStatusMsg(`API Server URL updated to ${getApiBaseUrl()}.`);
+  };
+
+  const handleResetMobileApiUrl = async () => {
+    await setApiBaseUrlOverride('');
+    const resetVal = getApiBaseUrl();
+    setMobileApiUrl(resetVal);
+    setMobileStatusMsg(`API Server URL reset to default (${resetVal}).`);
+  };
+
+  const handleSyncOfflineDrafts = async () => {
+    if (!user?._id) return;
+    const res = await flushPendingTransactionDrafts(user._id);
+    setMobileDraftsCount(res.remaining || 0);
+    setMobileStatusMsg(`Synced ${res.synced || 0} draft(s). Remaining queued: ${res.remaining || 0}.`);
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -795,6 +867,116 @@ export default function Settings() {
                 </div>
               </div>
             </div>
+
+            {/* Mobile Native Device Security & Connectivity (Capacitor Android/iOS) */}
+            {isNative && (
+              <div className="p-5 rounded-2xl bg-[#F8F7FF] dark:bg-white/[0.03] border border-[#E8E5F0] dark:border-white/10 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Smartphone size={16} className="text-[#6D4AFF] dark:text-fintech-accent" />
+                    <h3 className="text-sm font-bold text-[#171326] dark:text-white">
+                      Mobile Security, Notifications &amp; Server Connection
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-fintech-accent">
+                    Native App
+                  </span>
+                </div>
+
+                {mobileStatusMsg && (
+                  <p className="text-xs font-semibold text-[#16A34A] dark:text-fintech-accent">
+                    {mobileStatusMsg}
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-white/5 border border-[#E8E5F0] dark:border-white/10">
+                    <div>
+                      <p className="text-xs font-bold text-[#171326] dark:text-white flex items-center gap-1.5">
+                        <Fingerprint size={14} className="text-[#6D4AFF] dark:text-fintech-accent" />
+                        {bioLabel} App Lock
+                      </p>
+                      <p className="text-[11px] text-[#6B667A] dark:text-fintech-muted mt-0.5">
+                        {bioAvailable ? 'Require biometric unlock when returning to app.' : 'Biometric hardware not configured on this device.'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      disabled={!bioAvailable}
+                      aria-checked={bioEnabled}
+                      onClick={handleToggleBiometric}
+                      className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors disabled:opacity-40 ${
+                        bioEnabled ? 'bg-[#6D4AFF] dark:bg-fintech-accent' : 'bg-[#CBD5E1] dark:bg-white/15'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-[#0d0714] shadow transition ${
+                          bioEnabled ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-white/5 border border-[#E8E5F0] dark:border-white/10">
+                    <div>
+                      <p className="text-xs font-bold text-[#171326] dark:text-white">Offline Draft Queue</p>
+                      <p className="text-[11px] text-[#6B667A] dark:text-fintech-muted mt-0.5">
+                        Pending queued transactions: {mobileDraftsCount}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const r = await requestMobileNotificationPermissions();
+                          setMobileStatusMsg(r.granted ? 'Device alerts permission granted.' : 'Notification permission not enabled.');
+                        }}
+                        className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#F0EBFF] text-[#6D4AFF] dark:bg-fintech-primary/20 dark:text-indigo-200"
+                      >
+                        Enable Alerts
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSyncOfflineDrafts}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#ECFCCB] text-[#16A34A] dark:bg-fintech-accent/20 dark:text-fintech-accent"
+                      >
+                        <RefreshCw size={12} /> Sync
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6B667A] dark:text-fintech-muted">
+                    Backend API Base URL (Emulator: http://10.0.2.2:5000/api or Production HTTPS)
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="url"
+                      value={mobileApiUrl}
+                      onChange={(e) => setMobileApiUrl(e.target.value)}
+                      placeholder="https://your-backend-domain.com/api"
+                      className="flex-1 rounded-xl px-3.5 py-2 text-xs bg-white dark:bg-white/5 border border-[#E8E5F0] dark:border-white/10 text-[#171326] dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSaveMobileApiUrl}
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-[#6D4AFF] text-white dark:bg-fintech-accent dark:text-fintech-dark"
+                    >
+                      Save URL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetMobileApiUrl}
+                      className="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-[#E8E5F0] text-[#6B667A] dark:bg-white/5 dark:border-white/10 dark:text-slate-300"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

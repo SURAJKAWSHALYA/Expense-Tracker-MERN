@@ -57,6 +57,9 @@ export default function Transactions() {
 
   useEffect(() => {
     fetchData();
+    const onSynced = () => fetchData();
+    window.addEventListener('coinkeeper:transactions-synced', onSynced);
+    return () => window.removeEventListener('coinkeeper:transactions-synced', onSynced);
   }, [filters]);
 
   const handleFilterChange = (e) => {

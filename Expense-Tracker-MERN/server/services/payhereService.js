@@ -13,8 +13,17 @@ function getPayHereConfig() {
   const merchantId = (process.env.PAYHERE_MERCHANT_ID || '').trim();
   const merchantSecret = (process.env.PAYHERE_MERCHANT_SECRET || '').trim();
   const isSandbox = String(process.env.PAYHERE_SANDBOX || 'true').toLowerCase() !== 'false';
-  const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
-  const serverPublicUrl = (process.env.SERVER_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/$/, '');
+  const primaryClientUrl = String(process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')[0]
+    .trim()
+    .replace(/\/+$/, '');
+  const serverPublicUrl = String(
+    process.env.SERVER_PUBLIC_URL ||
+      process.env.RENDER_EXTERNAL_URL ||
+      `http://localhost:${process.env.PORT || 5000}`
+  )
+    .trim()
+    .replace(/\/+$/, '');
 
   return {
     provider: 'payhere',
@@ -25,8 +34,8 @@ function getPayHereConfig() {
     checkoutUrl: isSandbox
       ? 'https://sandbox.payhere.lk/pay/checkout'
       : 'https://www.payhere.lk/pay/checkout',
-    returnUrl: (process.env.PAYHERE_RETURN_URL || `${clientUrl}/payment/status`).trim(),
-    cancelUrl: (process.env.PAYHERE_CANCEL_URL || `${clientUrl}/payment/cancelled`).trim(),
+    returnUrl: (process.env.PAYHERE_RETURN_URL || `${primaryClientUrl}/payment/status`).trim(),
+    cancelUrl: (process.env.PAYHERE_CANCEL_URL || `${primaryClientUrl}/payment/cancelled`).trim(),
     notifyUrl: (process.env.PAYHERE_NOTIFY_URL || `${serverPublicUrl}/api/billing/payhere-notify`).trim(),
   };
 }

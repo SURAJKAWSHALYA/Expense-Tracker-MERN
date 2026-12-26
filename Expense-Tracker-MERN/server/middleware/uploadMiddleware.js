@@ -3,7 +3,11 @@ const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 
-const AVATARS_DIR = path.join(__dirname, '..', 'uploads', 'avatars');
+const CUSTOM_UPLOADS_DIR = String(process.env.UPLOADS_DIR || '').trim();
+const UPLOADS_ROOT = CUSTOM_UPLOADS_DIR
+  ? path.resolve(CUSTOM_UPLOADS_DIR)
+  : path.join(__dirname, '..', 'uploads');
+const AVATARS_DIR = path.join(UPLOADS_ROOT, 'avatars');
 const MAX_AVATAR_SIZE = 2 * 1024 * 1024; // 2 MB
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 
@@ -98,6 +102,7 @@ const deleteLocalAvatar = async (profilePictureUrl) => {
 };
 
 module.exports = {
+  UPLOADS_ROOT,
   AVATARS_DIR,
   MAX_AVATAR_SIZE,
   handleAvatarUpload,

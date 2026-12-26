@@ -1,8 +1,16 @@
 const errorHandler = (err, req, res, next) => {
-  console.error(err.stack); // Log the error for the developer
+  const isCorsError = typeof err?.message === 'string' && err.message.includes('not allowed by CORS');
+  if (!isCorsError && process.env.NODE_ENV !== 'production') {
+    console.error(err.stack);
+  } else {
+    console.error(err.message);
+  }
 
-  // Check if we already set a status code, if not, default to 500 (Server Error)
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  // Respect explicit status codes, map CORS rejections to 403, otherwise 500
+  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  if (isCorsError) {
+    statusCode = 403;
+  }
 
   res.status(statusCode).json({
     message: err.message,

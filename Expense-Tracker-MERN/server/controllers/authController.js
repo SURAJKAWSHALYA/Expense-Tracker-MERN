@@ -522,8 +522,10 @@ const appleLogin = async (req, res) => {
     }
 
     let user = await User.findOne({ email: normalizedEmail });
+    let isNewUser = false;
 
     if (!user) {
+      isNewUser = true;
       user = await User.create({
         fullName: name,
         email: normalizedEmail,
@@ -671,7 +673,10 @@ const forgotPassword = async (req, res) => {
     user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
     await user.save();
 
-    const clientBase = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const clientBase = String(process.env.CLIENT_URL || 'http://localhost:5173')
+      .split(',')[0]
+      .trim()
+      .replace(/\/+$/, '');
     const resetUrl = `${clientBase}/reset-password?token=${rawToken}`;
 
     try {

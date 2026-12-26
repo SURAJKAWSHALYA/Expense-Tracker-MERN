@@ -3,6 +3,13 @@ const path = require('path');
 const cors = require('cors');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const connectDB = require('./config/db');
+const { UPLOADS_ROOT } = require('./middleware/uploadMiddleware');
+
+// Validate essential production secrets before connecting or accepting requests
+if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
+  console.error('❌ Missing required environment variables: MONGO_URI and JWT_SECRET must be set.');
+  process.exit(1);
+}
 
 // Connect to MongoDB
 connectDB();
@@ -24,27 +31,37 @@ const adminRoutes = require('./routes/adminRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Render / reverse-proxy compatibility so rate limiting & req.ip read X-Forwarded-For accurately
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
 // Regular Middlewares
+const parseOriginList = (raw) =>
+  String(raw || '')
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+const isProduction = process.env.NODE_ENV === 'production';
 const allowedOrigins = new Set([
-  'http://localhost:5173',
-  'http://localhost:4173',
+  ...(!isProduction ? ['http://localhost:5173', 'http://localhost:4173'] : []),
   'https://localhost',
   'http://localhost',
   'capacitor://localhost',
   'ionic://localhost',
-  ...(process.env.CLIENT_URL
-    ? String(process.env.CLIENT_URL).split(',').map((u) => u.trim()).filter(Boolean)
-    : []),
+  ...parseOriginList(process.env.CLIENT_URL),
+  ...parseOriginList(process.env.CORS_ALLOWED_ORIGINS),
 ]);
 
 app.use(express.json());
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
-    if (allowedOrigins.has(origin)) return callback(null, true);
+    const normalizedOrigin = origin.replace(/\/+$/, '');
+    if (allowedOrigins.has(normalizedOrigin)) return callback(null, true);
     if (
-      process.env.NODE_ENV !== 'production' &&
-      /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+)(:\d+)?$/.test(origin)
+      !isProduction &&
+      /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+)(:\d+)?$/.test(normalizedOrigin)
     ) {
       return callback(null, true);
     }
@@ -53,8 +70,8 @@ app.use(cors({
   credentials: true,
 }));
 
-// Static uploads directory for user profile pictures
-app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+// Static uploads directory for user profile pictures (respects UPLOADS_DIR when persistent disk is mounted)
+app.use('/uploads', express.static(UPLOADS_ROOT, {
   setHeaders: (res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'public, max-age=86400');

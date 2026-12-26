@@ -33,8 +33,14 @@ export async function hydrateApiBaseUrl() {
   return getApiBaseUrl();
 }
 
-export async function setApiBaseUrlOverride(rawUrl) {
+function normalizeApiUrl(rawUrl) {
   const cleaned = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!cleaned) return '';
+  return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
+}
+
+export async function setApiBaseUrlOverride(rawUrl) {
+  const cleaned = normalizeApiUrl(rawUrl);
   cachedApiOverride = cleaned;
   try {
     if (cleaned) {
@@ -54,9 +60,17 @@ export function getApiBaseUrlOverride() {
 
 export function getApiBaseUrl() {
   if (cachedApiOverride) return cachedApiOverride;
-  const envUrl = String(import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  const envUrl = normalizeApiUrl(
+    import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || ''
+  );
   if (envUrl) return envUrl;
-  return 'http://localhost:5000/api';
+  if (import.meta.env.DEV) {
+    return 'http://localhost:5000/api';
+  }
+  if (!isNativePlatform() && typeof window !== 'undefined' && window.location?.origin) {
+    return `${window.location.origin}/api`;
+  }
+  return '';
 }
 
 export function getApiOrigin() {

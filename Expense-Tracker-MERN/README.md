@@ -145,7 +145,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - **Release APK:** `client/android/app/build/outputs/apk/release/app-release.apk`
 - **Play Store AAB:** `client/android/app/build/outputs/bundle/release/app-release.aab`
 - Release signing reads `client/android/keystore.properties` (gitignored alongside `client/android/app/coinkeeper-release.jks` and `client/android/local.properties`). Back up your upload keystore and passwords securely outside the repository.
-- Before building production mobile binaries, set `VITE_API_URL` in `client/.env` (for example `https://your-api-domain.com/api`) so mobile builds point to your deployed HTTPS backend.
+- Before building production mobile binaries, set `VITE_API_URL` in `client/.env.production` (see [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)) so web and Capacitor builds target your deployed HTTPS backend instead of localhost.
 
 ### iOS Archive & TestFlight (Requires macOS + Xcode)
 1. Clone or pull the repo on macOS and install `client` dependencies (`npm ci`).
